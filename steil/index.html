@@ -1,0 +1,1629 @@
+<!doctype html>
+<html lang="nl" data-versie="7d62ae3d">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Steil</title>
+<meta name="description" content="Steil: trainen voor boulderen in dertien weken, met een klimwand die elke week steiler wordt.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F4F6F8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0E1424" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Steil">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icoon-180.png">
+<link rel="icon" type="image/png" href="icoon-192.png">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* ---------- Kleuren en letter ----------
+   Blauwe mat, berkenmultiplex en gekleurde grepen: zo ziet een boulderhal eruit. */
+@font-face { font-family: Archivo; src: url(archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
+:root {
+  color-scheme: light dark;
+  --krijt: #F4F6F8; --vlak: #FFFFFF; --inkt: #141B2E; --inkt2: #56607A; --lijn: #D9DEE7; --rand: #828CA4;
+  --mat: #1F43E0; --mat-diep: #16319F; --op-mat: #FFFFFF; --mat-tekst: #1F43E0;
+  --berk: #E9C48C; --berk2: #CF9F5E; --koraal: #FF5A36; --geel: #FFC21A; --mint: #12A77F; --roze: #E33E8F;
+  --groen: #1F9D55; --oranje: #E8740C; --rood: #D3302F; --groen-diep: #15703C; --rood-tekst: #B3231F;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --krijt: #0E1424; --vlak: #182036; --inkt: #EDF1FA; --inkt2: #A3AEC7; --lijn: #2A3552; --rand: #56648A;
+    --mat: #3F5FF5; --mat-diep: #2745C9; --mat-tekst: #A5B6FF;
+    --berk: #DDB77F; --berk2: #BF9052; --groen-diep: #1B8549; --rood-tekst: #FF9A90;
+  }
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--krijt); -webkit-text-size-adjust: 100%; }
+body { margin: 0 auto; max-width: 560px; color: var(--inkt); font: 400 17px/1.45 Archivo, system-ui, sans-serif; overflow-wrap: break-word; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+h1 { font-size: 40px; line-height: 1.02; font-weight: 800; font-stretch: 78%; letter-spacing: -.01em; text-wrap: balance; }
+h2 { font-size: 23px; line-height: 1.15; font-weight: 750; font-stretch: 84%; text-wrap: balance; }
+h3 { font-size: 18px; line-height: 1.25; font-weight: 700; }
+b { font-weight: 700; }
+.sub { margin-top: 8px; color: var(--inkt2); text-wrap: pretty; }
+
+/* ---------- Knoppen ---------- */
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; margin: 0; text-align: left; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--mat-tekst); outline-offset: 2px; }
+.knop { min-height: 48px; padding: 8px 20px; border-radius: 13px; background: var(--mat); color: var(--op-mat); font-weight: 750; font-stretch: 88%; text-align: center; }
+.knop:active { background: var(--mat-diep); }
+.knop.groot { display: block; width: 100%; min-height: 60px; margin-top: 22px; font-size: 21px; }
+.knop.groot + .knop.groot { margin-top: 12px; }
+.knop.rand { background: none; color: var(--inkt); box-shadow: inset 0 0 0 2px var(--rand); }
+.knop.gevaar { background: var(--rood); color: #fff; }
+.linkjes { display: flex; flex-wrap: wrap; gap: 2px 24px; margin-top: 8px; }
+.linkje { min-height: 48px; color: var(--mat-tekst); font-weight: 600; font-size: 16px; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.rondknop { display: grid; place-items: center; width: 48px; height: 48px; margin: 0 -12px; border-radius: 50%; flex: none; }
+.rondknop:disabled { opacity: .25; }
+.ic { display: inline-grid; }
+.ic svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 2.3; stroke-linecap: round; stroke-linejoin: round; }
+.ic .vol { fill: currentColor; stroke: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.chip { min-height: 48px; padding: 0 18px; border-radius: 24px; box-shadow: inset 0 0 0 2px var(--rand); font-weight: 650; }
+.chip[aria-pressed=true] { background: var(--inkt); color: var(--krijt); box-shadow: none; }
+.keuze { display: block; width: 100%; padding: 14px 0 15px; border-top: 1px solid var(--lijn); }
+.keuze b, .keuze span { display: block; }
+.keuze b { font-size: 19px; }
+.keuze span { color: var(--inkt2); }
+.fout { color: var(--rood-tekst); font-weight: 600; }
+.fout:empty { display: none; }
+
+/* ---------- Tabbalk ---------- */
+.balk { position: fixed; z-index: 10; bottom: 0; left: 0; right: 0; max-width: 560px; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 12px env(safe-area-inset-bottom); background: var(--vlak); border-top: 1px solid var(--lijn); }
+.tab { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 58px; color: var(--inkt2); font-size: 13px; font-weight: 600; text-align: center; }
+.tab[aria-current] { color: var(--inkt); }
+.tab[aria-current] .ic { color: var(--mat-tekst); }
+
+/* ---------- Vandaag ---------- */
+main { padding-top: env(safe-area-inset-top); }
+.vandaag, .gewoon { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
+.boven { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 20px 0; }
+.boven .rondknop { margin: -4px -10px 0 0; }
+.datum { font-weight: 700; }
+.fase { color: var(--inkt2); }
+.wandvak { overflow: hidden; }
+.wandvak:first-child { padding-top: 14px; }
+.wand { display: block; width: 100%; height: auto; overflow: visible; }
+.matje { fill: var(--mat); }
+.matnaad { stroke: var(--mat-diep); stroke-width: 2.5; }
+.stut { stroke: var(--inkt2); stroke-width: 5; stroke-linecap: round; fill: none; opacity: .75; }
+.straks { stroke: var(--rand); stroke-width: 1.5; stroke-dasharray: 1 5; stroke-linecap: round; }
+.straks-t { fill: var(--inkt2); font-size: 13px; font-weight: 600; text-anchor: end; }
+.laag0 { fill: var(--berk); }
+.laag1 { fill: var(--berk2); }
+.gat { fill: #141B2E; opacity: .5; }
+.graad { fill: var(--inkt2); font-size: 17px; font-weight: 750; font-stretch: 78%; }
+.inhoud { padding: 24px 20px 0; }
+.delen { margin-top: 18px; border-bottom: 1px solid var(--lijn); }
+.delen li { display: flex; justify-content: space-between; align-items: baseline; gap: 18px; padding: 11px 0; border-top: 1px solid var(--lijn); }
+.delen b { font-weight: 650; text-align: right; font-variant-numeric: tabular-nums; text-wrap: balance; }
+.delen span { flex: none; }
+.nieuws span { max-width: 45%; }
+.delen.hoog li { display: block; }
+.delen.hoog b { display: block; text-align: left; }
+.delen.hoog span { color: var(--inkt2); }
+.nieuws { margin-top: 10px; }
+.vandaag h2 { margin-top: 26px; }
+.mee { margin-top: 16px; }
+.let-op { margin-top: 16px; padding: 12px 14px; border-radius: 12px; background: color-mix(in srgb, var(--geel) 24%, var(--krijt)); }
+.open { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--lijn); }
+.open .knop { margin-top: 12px; }
+.gewicht { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--lijn); }
+.gewicht label { font-weight: 700; }
+.gewicht-rij { display: flex; align-items: center; gap: 12px; margin-top: 8px; }
+.gewicht input { width: 104px; height: 48px; padding: 0 14px; border: 2px solid var(--rand); border-radius: 12px; background: var(--vlak); color: var(--inkt); font: 700 21px Archivo, sans-serif; }
+.gewicht .knop { margin-left: auto; }
+
+/* ---------- Eerst op je beginscherm ---------- */
+.installeer { counter-reset: stap; margin-top: 20px; }
+.installeer li { counter-increment: stap; position: relative; padding: 0 0 18px 48px; }
+.installeer li::before { content: counter(stap); position: absolute; left: 0; top: -5px; font-size: 38px; line-height: 1; font-weight: 800; font-stretch: 72%; color: var(--mat-tekst); }
+.installeer b, .installeer span { display: block; }
+.installeer span { color: var(--inkt2); }
+
+/* ---------- Stoplicht vooraf ---------- */
+.kop-terug { display: flex; align-items: center; gap: 14px; padding: 8px 20px 0; }
+.check { min-height: 100dvh; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.check > h1 { padding: 10px 20px 0; }
+.stoplicht { margin-top: 22px; }
+.stop { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 92px; padding: 14px 20px; border-top: 1px solid var(--lijn); }
+.stop:last-child { border-bottom: 1px solid var(--lijn); }
+.stop i { width: 42px; height: 42px; border-radius: 50%; flex: none; background: var(--k); }
+.stop b, .stop small { display: block; }
+.stop b { font-size: 21px; }
+.stop small { font-size: 16px; color: var(--inkt2); }
+.stop.groen { --k: var(--groen); } .stop.oranje { --k: var(--oranje); } .stop.rood { --k: var(--rood); }
+.stop:active, .stop[aria-pressed=true] { background: color-mix(in srgb, var(--k) 15%, transparent); }
+.check-vervolg { padding: 24px 20px 0; }
+.check-vervolg .fout { margin-top: 10px; }
+
+/* ---------- Training ---------- */
+.sessie { display: flex; flex-direction: column; min-height: 100dvh; padding: 0 20px calc(env(safe-area-inset-bottom) + 6px); }
+.ses-kop { position: sticky; z-index: 5; top: 0; margin: 0 -20px; padding: calc(env(safe-area-inset-top) + 4px) 20px 8px; background: var(--krijt); }
+.ses-rij { display: flex; justify-content: space-between; align-items: center; color: var(--inkt2); font-weight: 650; }
+.streepjes { display: flex; gap: 4px; }
+.streepjes i { flex: 1; height: 5px; border-radius: 3px; background: var(--lijn); }
+.streepjes .af { background: var(--mat); }
+.streepjes .nu { background: var(--inkt); }
+.ses-in { flex: 1; display: flex; flex-direction: column; padding-top: 14px; }
+.ses-in > h2 { margin-top: 24px; }
+.ses-in h1 { font-size: 36px; }
+.voet { position: sticky; z-index: 4; bottom: 0; margin: auto -20px 0; padding: 18px 20px calc(env(safe-area-inset-bottom) + 4px); background: linear-gradient(transparent, var(--krijt) 16px); }
+.voet .knop.groot { margin-top: 0; }
+.ses-in > .linkjes { justify-content: center; margin-top: 0; }
+.titelrij { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+.klokje { flex: none; color: var(--inkt2); font-weight: 650; font-variant-numeric: tabular-nums; }
+.klokje.om { color: var(--rood-tekst); }
+.groot-tekst { margin-top: 14px; font-size: 23px; line-height: 1.28; font-weight: 600; font-stretch: 92%; text-wrap: pretty; }
+.goed { margin-top: 12px; color: var(--inkt2); }
+
+.film { display: flex; justify-content: center; gap: 8px; height: 172px; }
+.film { overflow: hidden; }
+.film svg { height: 100%; width: auto; max-width: 100%; overflow: visible; }
+.film.stil svg { overflow: hidden; }
+.film.stil svg { max-width: 48%; }
+.pop { fill: none; stroke: var(--inkt); stroke-width: 8.5; stroke-linecap: round; stroke-linejoin: round; }
+.pop circle { fill: var(--inkt); stroke: none; }
+.pop .pop-ver { stroke: var(--rand); }
+.pop .pop-schoen { fill: var(--koraal); }
+.pop .pop-ver2 { fill: color-mix(in srgb, var(--koraal) 55%, var(--vlak)); }
+.pop-romp { stroke-width: 10; }
+.pop-klein { stroke-width: 4; }
+.pop-klein .pop-romp { stroke-width: 5; }
+.wand .pop-klein .pop-ver { stroke: var(--inkt2); }
+.ding { stroke: var(--inkt2); stroke-width: 5; stroke-linecap: round; fill: none; }
+.grond { stroke: var(--lijn); stroke-width: 4; stroke-linecap: round; }
+.bank { stroke: var(--berk2); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; fill: none; }
+.wandje { stroke: var(--berk2); stroke-width: 9; }
+.halter path { stroke: var(--inkt2); stroke-width: 4; }
+.halter rect { fill: var(--inkt2); }
+.filmknop { position: relative; display: block; width: 100%; margin-bottom: 14px; padding: 8px 0; border-radius: 16px; background: var(--vlak); overflow: hidden; }
+.deel-vallen .filmknop { padding-bottom: 0; }
+.filmknop-i { position: absolute; top: 10px; right: 12px; color: var(--inkt2); }
+
+.setnr { display: flex; gap: 14px; align-items: baseline; margin-top: 12px; font-size: 19px; }
+.setnr span { color: var(--inkt2); }
+.teller { display: grid; grid-template-columns: 76px 1fr 76px; align-items: center; margin: 4px 0; }
+.teller button { width: 76px; height: 76px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--rand); font-size: 38px; font-weight: 500; line-height: 1; text-align: center; }
+.teller button:active { background: var(--lijn); }
+.getal { text-align: center; font-size: 124px; line-height: 1.02; font-weight: 800; font-stretch: 68%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.vorige { min-height: 1.45em; color: var(--inkt2); text-align: center; }
+.keuzes { display: grid; gap: 12px; margin-top: 22px; }
+.keuze-groot { min-height: 70px; padding: 0 22px; border-radius: 14px; background: var(--vlak); box-shadow: inset 0 0 0 2px var(--rand); font-size: 21px; font-weight: 700; font-stretch: 90%; }
+.keuze-groot:active { background: var(--lijn); }
+.keuze-groot.ja { background: var(--groen-diep); color: #fff; box-shadow: none; }
+.vraag .film { margin-bottom: 14px; }
+.voet .keuzes { grid-template-columns: 1fr 1fr; margin-top: 0; }
+.voet .keuze-groot { padding: 0 10px; text-align: center; }
+
+.vinklijst { margin-top: 14px; }
+.vinklijst button { display: flex; gap: 16px; width: 100%; min-height: 64px; padding: 12px 0; border-top: 1px solid var(--lijn); }
+.vinklijst i { display: grid; place-items: center; width: 32px; height: 32px; flex: none; border-radius: 10px; box-shadow: inset 0 0 0 2px var(--rand); }
+.vinklijst i .ic { visibility: hidden; color: var(--op-mat); }
+.vinklijst [aria-pressed=true] i { background: var(--mat); box-shadow: none; }
+.vinklijst [aria-pressed=true] .ic { visibility: visible; }
+.vinklijst b, .vinklijst small { display: block; }
+.vinklijst small { font-size: 16px; color: var(--inkt2); }
+.vinklijst [aria-pressed=true] b { color: var(--inkt2); }
+
+.grootgetal { display: flex; align-items: baseline; justify-content: center; gap: 12px; margin: 14px 0; }
+.grootgetal b { font-size: 124px; line-height: 1; font-weight: 800; font-stretch: 68%; font-variant-numeric: tabular-nums; }
+.grootgetal span { font-size: 24px; color: var(--inkt2); }
+
+.niv { display: inline-grid; place-items: center; min-width: 38px; height: 38px; padding: 0 4px; border-radius: 11px; background: var(--inkt); color: var(--krijt); font-size: 21px; font-weight: 800; font-stretch: 78%; flex: none; }
+.niv.groot { min-width: 74px; height: 74px; border-radius: 20px; font-size: 44px; }
+.niveaus { margin-top: 14px; border-bottom: 1px solid var(--lijn); }
+.niveaus li { display: grid; grid-template-columns: 40px 1fr 70px 70px; align-items: center; gap: 10px; padding: 6px 0; border-top: 1px solid var(--lijn); }
+.niveaus small { font-size: 16px; color: var(--inkt2); }
+.tel { display: flex; align-items: center; justify-content: center; gap: 4px; height: 48px; border-radius: 12px; box-shadow: inset 0 0 0 2px var(--rand); color: var(--inkt2); }
+.tel b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.tel b:empty { display: none; }
+.tel .ic svg { width: 22px; height: 22px; }
+.tel.vol { background: var(--lijn); color: var(--inkt); box-shadow: none; }
+.tel.ja.vol { background: var(--groen-diep); color: #fff; }
+.tussenstand { font-weight: 650; }
+
+.vijf { display: grid; grid-template-columns: repeat(5, 1fr); gap: 9px; margin: 22px 0; }
+.rondje { display: grid; grid-template-columns: repeat(2, 9px); justify-content: center; align-content: center; gap: 7px 6px; height: 78px; border-radius: 18px; background: var(--vlak); box-shadow: inset 0 0 0 2px var(--rand); }
+.rondje b { grid-column: 1 / -1; text-align: center; font-size: 26px; line-height: 1; font-weight: 800; font-stretch: 78%; }
+.rondje i { width: 9px; height: 9px; border-radius: 50%; background: var(--rand); }
+.rondje.n1 i:nth-of-type(1), .rondje.n2 i { background: currentColor; }
+.rondje.n2 { background: var(--mat); color: var(--op-mat); box-shadow: none; }
+
+.routekop { display: flex; align-items: center; gap: 18px; margin-top: 18px; }
+.routekop b, .routekop div > span { display: block; }
+.routekop b { font-size: 24px; line-height: 1.2; }
+.routekop div > span { color: var(--inkt2); }
+.nivkeuze { margin-top: 6px; text-align: center; }
+.nivkeuze .getal { font-size: 84px; }
+.nivkeuze small { font-size: 16px; color: var(--inkt2); }
+.chips.drie { display: grid; grid-template-columns: repeat(3, 1fr); }
+.drie .chip { padding: 0; text-align: center; }
+.gedaan { margin-top: 20px; border-bottom: 1px solid var(--lijn); }
+.gedaan li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--lijn); }
+.gedaan b { margin-left: auto; font-weight: 600; color: var(--inkt2); }
+.gedaan .ja b { color: var(--inkt); font-weight: 700; }
+
+/* ---------- Rust ---------- */
+.rust { position: fixed; z-index: 50; inset: 0; display: grid; place-items: center; overflow: hidden; background: var(--mat); color: #fff; }
+.rust-vul { position: absolute; inset: 0; background: var(--mat-diep); transform: scaleY(0); transform-origin: bottom; transition: transform .25s linear; }
+.rust-in { position: relative; width: 100%; max-width: 560px; padding: 0 20px; text-align: center; }
+.rust-kop { font-size: 24px; font-weight: 700; }
+.rust-tijd { font-size: min(46vw, 230px); line-height: 1.05; font-weight: 800; font-stretch: 66%; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.rust-wat { min-height: 1.45em; font-size: 20px; }
+.rust-knoppen { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 34px; }
+.rust .knop { min-height: 64px; color: #fff; box-shadow: inset 0 0 0 2px rgb(255 255 255 / .6); font-size: 20px; }
+.rust.af { background: var(--groen-diep); }
+.rust.af .rust-vul { display: none; }
+
+/* ---------- Week ---------- */
+.gewoon { padding-left: 20px; padding-right: 20px; }
+.gewoon > h1 { padding-top: 18px; }
+.gewoon > h2 { margin-top: 32px; }
+.gewoon .kop-terug { padding: 8px 0 0; }
+.weekkop { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 10px; text-align: center; }
+.weekkop > div { flex: 1; }
+.weekkop > div:first-child { text-align: left; padding-top: 8px; }
+.themavak { margin-top: 20px; }
+.themavak p { margin-top: 4px; color: var(--inkt2); }
+.dagen { margin-top: 20px; border-bottom: 1px solid var(--lijn); }
+.dagen li { border-top: 1px solid var(--lijn); color: var(--inkt2); }
+.dagen li > * { display: grid; grid-template-columns: 30px 30px 1fr auto; align-items: center; gap: 8px; width: 100%; min-height: 52px; }
+.dagen .dt { font-variant-numeric: tabular-nums; }
+.dagen .komt, .dagen .gedaan { color: var(--inkt); font-weight: 650; }
+.dagen .nu > * { margin: 0 -20px; padding: 0 20px; width: calc(100% + 40px); background: var(--vlak); box-shadow: inset 5px 0 0 var(--mat); }
+.dagen .sg { font-weight: 500; color: var(--inkt2); }
+.dagen .gedaan .sg { color: var(--inkt); font-weight: 650; }
+.dagen .niet .sg { color: var(--mat-tekst); text-decoration: underline; text-underline-offset: 4px; }
+.vraagje { margin-top: 24px; }
+.gewoon h2 + .vraagje { margin-top: 6px; }
+.weken { margin-top: 4px; }
+.fasekop { padding: 20px 0 6px; }
+.fasekop b { color: var(--inkt2); }
+.weken button { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 62px; border-top: 1px solid var(--lijn); }
+.weken button b, .weken button small { display: block; }
+.weken button small { font-size: 15px; color: var(--inkt2); }
+.weken .niv { background: var(--lijn); color: var(--inkt); }
+.weken .nu .niv { background: var(--mat); color: var(--op-mat); }
+
+/* ---------- Voortgang ---------- */
+.grafiek { margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--lijn); }
+.grafiek .titelrij span { color: var(--inkt2); text-align: right; font-variant-numeric: tabular-nums; }
+.leeg { margin-top: 4px; color: var(--inkt2); }
+.leeg b { color: var(--inkt); font-size: 21px; font-weight: 750; font-stretch: 84%; }
+.lijn { margin-top: 4px; }
+.lijn svg { display: block; width: 100%; height: auto; overflow: visible; }
+.basis { stroke: var(--lijn); stroke-width: 1.5; }
+.lijntje { fill: none; stroke: var(--mat-tekst); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.punt { fill: var(--mat-tekst); stroke: var(--krijt); stroke-width: 2; }
+.waarde { fill: var(--inkt); font-size: 17px; font-weight: 750; font-stretch: 84%; font-variant-numeric: tabular-nums; }
+.waarde.begin { fill: var(--inkt2); font-size: 14px; font-weight: 600; text-anchor: middle; }
+.raak { fill: transparent; cursor: pointer; }
+.lijn-uit { font-size: 15px; color: var(--inkt2); }
+.logboek, .lijst { margin-top: 8px; border-bottom: 1px solid var(--lijn); }
+.logboek button, .lijst button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 56px; border-top: 1px solid var(--lijn); }
+.logboek button > span:first-child { width: 58px; color: var(--inkt2); font-variant-numeric: tabular-nums; }
+.logboek .ic, .lijst .ic { margin-left: auto; color: var(--inkt2); }
+.logboek .ic svg, .lijst .ic svg { width: 20px; height: 20px; }
+.lijst b, .lijst small { display: block; }
+.lijst small { font-size: 15px; color: var(--inkt2); }
+
+/* ---------- Instellingen ---------- */
+.schakel { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; border-bottom: 1px solid var(--lijn); }
+.schakel input { appearance: none; -webkit-appearance: none; position: relative; width: 56px; height: 34px; margin: 0; flex: none; border-radius: 17px; background: var(--rand); cursor: pointer; transition: background .15s; }
+.schakel input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 28px; height: 28px; border-radius: 50%; background: #fff; transition: transform .15s; }
+.schakel input:checked { background: var(--mat); }
+.schakel input:checked::after { transform: translateX(22px); }
+.mini { display: flex; align-items: center; }
+.mini button { width: 48px; height: 48px; border-radius: 50%; box-shadow: inset 0 0 0 2px var(--rand); font-size: 25px; line-height: 1; text-align: center; }
+.mini output { min-width: 66px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+.versie { margin-top: 20px; font-size: 14px; color: var(--inkt2); overflow-wrap: anywhere; }
+
+/* ---------- Vellen en meldingen ---------- */
+.vel { width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; background: var(--vlak); color: var(--inkt); overflow-y: auto; overscroll-behavior: contain; }
+.vel::backdrop { background: rgb(8 12 24 / .55); }
+.vel-in { padding: 0 20px calc(env(safe-area-inset-bottom) + 24px); }
+.vel-kop { position: sticky; z-index: 2; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 -20px 6px; padding: 14px 20px 6px; background: var(--vlak); }
+.vel-kop h2 { font-size: 27px; font-weight: 800; font-stretch: 78%; }
+.vel p + p { margin-top: 10px; }
+.vel h3 { margin-top: 20px; }
+.vel .film { height: 200px; margin: 6px 0 10px; }
+.vel .pop .pop-ver2 { fill: color-mix(in srgb, var(--koraal) 55%, var(--vlak)); }
+.vel p + .keuze { margin-top: 14px; }
+.vel .let-op { background: color-mix(in srgb, var(--geel) 24%, var(--vlak)); }
+.stappen { counter-reset: stap; margin-top: 6px; }
+.stappen li { position: relative; padding: 5px 0 5px 30px; }
+ol.stappen li { counter-increment: stap; }
+ol.stappen li::before { content: counter(stap); position: absolute; left: 0; font-weight: 800; font-stretch: 78%; font-size: 20px; line-height: 1.2; color: var(--mat-tekst); }
+ul.stappen li { padding-left: 20px; }
+ul.stappen li::before { content: ''; position: absolute; left: 2px; top: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--koraal); }
+.blokje h3 { margin-top: 14px; }
+.kopietekst { width: 100%; margin-top: 14px; padding: 12px; border: 2px solid var(--rand); border-radius: 12px; background: var(--krijt); color: var(--inkt); font: 400 16px/1.4 Archivo, sans-serif; }
+.meld { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 74px); max-width: 528px; margin: auto; padding: 14px 18px; border-radius: 14px; background: var(--inkt); color: var(--krijt); font-weight: 600; }
+.meld.nieuw { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.meld button { min-height: 48px; margin: -10px 0; font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }
+.hx { position: fixed; left: -200px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+.weg { display: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .vel[open] { animation: op .22s cubic-bezier(.2, .8, .3, 1); }
+  .vel[open]::backdrop { animation: in .22s; }
+  .meld { animation: in .15s; }
+  .knop, .keuze-groot, .chip, .tel { transition: background .12s; }
+}
+@keyframes op { from { transform: translateY(40%); } }
+@keyframes in { from { opacity: 0; } }
+@media (max-height: 740px) { /* kleine telefoon: tekening en cijfer iets kleiner, zodat de knop in beeld blijft */
+  .filmknop .film { height: 126px; }
+  .getal, .grootgetal b { font-size: 100px; }
+}
+@media (max-width: 350px) { h1 { font-size: 34px; } .niveaus li { grid-template-columns: 40px 1fr 58px 58px; } }
+
+</style>
+</head>
+<body>
+<div id="app"></div>
+<noscript>Steil werkt alleen met JavaScript aan.</noscript>
+<script>
+(() => {
+'use strict';
+// ---------- Trainingsregels ----------
+// Zuivere functies zonder scherm of opslag, zodat tests/regels.test.js ze kan doorrekenen.
+const Regels = (() => {
+  // ---- datums als 'JJJJ-MM-DD', altijd in lokale tijd (12 uur 's middags, dus geen last van zomertijd)
+  const twee = n => String(n).padStart(2, '0');
+  const iso = d => `${d.getFullYear()}-${twee(d.getMonth() + 1)}-${twee(d.getDate())}`;
+  const datum = s => new Date(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10), 12);
+  const plus = (s, n) => { const d = datum(s); d.setDate(d.getDate() + n); return iso(d); };
+  const verschil = (a, b) => Math.round((datum(b) - datum(a)) / 86400000);
+  const weekdag = s => (datum(s).getDay() + 6) % 7; // 0 = maandag, 6 = zondag
+  const maandag = s => plus(s, -weekdag(s));
+  const DI = 1, WO = 2, DO = 3, ZO = 6;
+
+  const WEKEN = 13;
+  const TESTWEKEN = [4, 8, 13]; // op zondag; de eerste testdag is de start
+  const NIVEAUS = { 1: '2a tot 3c', 2: '4a tot 5a', 3: '5a tot 5b', 4: '5b tot 5c', 5: '5c tot 6a', 6: '6a tot 6b', 7: '6b tot 6c', 8: '6c tot 7a', 9: '7a tot 7b', 10: '7b tot 8a' };
+
+  const nieuw = vandaag => ({
+    v: 1, gemaakt: vandaag, start: '2026-12-27', basis: null, gitaar: null, dipstation: null, klimniveau: null,
+    kracht: { pull: null, dip: null, push: null, split: null },
+    sessies: [], bezig: null, gewicht: [], dagen: {}, blok: null, terug: false, oranjeSinds: null, tipOp: null, backupOp: null,
+    inst: { geluid: true, trillen: true, rust: 90, rustRoute: 150 },
+  });
+
+  const fase = w => (w < 1 ? 'start' : w <= 4 ? 'wennen' : w <= 8 ? 'opbouwen' : w === 9 ? 'rust' : w <= WEKEN ? 'doorpakken' : 'klaar');
+  const FASEN = { start: 'Start', wennen: 'Wennen', opbouwen: 'Opbouwen', rust: 'Rustweek', doorpakken: 'Doorpakken', klaar: 'Klaar' };
+  const weekNr = (st, dag) => (st.basis ? Math.floor(verschil(st.basis, dag) / 7) + 1 : 0);
+
+  // ---- kracht: van testuitslag naar doel
+  const klem = (x, a, b) => Math.max(a, Math.min(b, x));
+  const vanMax = {
+    pull: m => (m <= 2 ? { modus: 'zakken', herh: 3, kg: 0 } : m <= 4 ? { modus: 'gewoon', herh: 2, kg: 0 } : m <= 9 ? { modus: 'gewoon', herh: m - 2, kg: 0 } : { modus: 'gewicht', herh: 6, kg: 2.5 }),
+    dip: m => (m <= 2 ? { modus: 'zakken', herh: 4, kg: 0 } : m <= 5 ? { modus: 'gewoon', herh: m - 1, kg: 0 } : { modus: 'gewoon', herh: klem(m - 2, 4, 10), kg: 0 }),
+    push: m => ({ modus: 'gewoon', herh: klem(m - 3, 5, 12), kg: 0 }),
+  };
+  // per oefening: grenzen, en wat de volgende stap is als je de bovengrens haalt
+  const GRENS = {
+    pull: { zakken: [3, 5], gewoon: [1, 8], gewicht: [6, 8] },
+    dip: { zakken: [3, 6], gewoon: [2, 12], gewicht: [6, 10] },
+    push: { gewoon: [5, 15], gewicht: [8, 15] },
+    split: { stap1: [8, 12], stap2: [8, 12], stap3: [8, 12] },
+  };
+  const grens = (oef, k) => GRENS[oef][k.modus];
+  function zwaarder(oef, k) {
+    if (oef === 'split') {
+      if (k.modus === 'stap1') return { modus: 'stap2', herh: 8, kg: 0 };
+      if (k.modus === 'stap2') return { modus: 'stap3', herh: 8, kg: 5 };
+      return { modus: 'stap3', herh: 8, kg: k.kg + 2.5 };
+    }
+    if (k.modus === 'zakken') return Object.assign({}, k); // bij zakken wacht je op de testdag
+    if (oef === 'push') return { modus: 'gewicht', herh: 8, kg: k.kg + (k.kg ? 2.5 : 5) };
+    return { modus: 'gewicht', herh: 6, kg: k.kg + 2.5 };
+  }
+  function lichter(oef, k) {
+    const [laag, hoog] = grens(oef, k);
+    if (k.herh > laag) return Object.assign({}, k, { herh: k.herh - 1 });
+    if (oef === 'split') {
+      if (k.modus === 'stap3') return k.kg > 5 ? { modus: 'stap3', herh: hoog, kg: k.kg - 2.5 } : { modus: 'stap2', herh: hoog, kg: 0 };
+      if (k.modus === 'stap2') return { modus: 'stap1', herh: hoog, kg: 0 };
+      return Object.assign({}, k);
+    }
+    if (k.modus === 'gewicht') {
+      const eerste = oef === 'push' ? 5 : 2.5;
+      if (k.kg > eerste) return { modus: 'gewicht', herh: hoog, kg: k.kg - 2.5 };
+      return { modus: 'gewoon', herh: GRENS[oef].gewoon[1], kg: 0 };
+    }
+    return Object.assign({}, k);
+  }
+  const RANG = { zakken: 0, gewoon: 1, stap1: 1, stap2: 2, gewicht: 3, stap3: 3 };
+  const punten = k => RANG[k.modus] * 1000 + k.kg * 20 + k.herh;
+  const beste = (a, b) => (!a ? b : !b ? a : punten(b) > punten(a) ? b : a);
+
+  // na een oefening: wat wordt het doel de volgende keer?
+  // reserve: 'geen' | 'paar' | 'veel' (hoeveel had je er nog gekund)
+  function naOefening(oef, k, sets, aantal, reserve, vast) {
+    const gehaald = sets.length >= aantal && sets.every(n => n >= k.herh);
+    const uit = (nw, reden) => ({ k: Object.assign({ mis: 0 }, nw), gehaald, reden });
+    if (vast) return uit(Object.assign({}, k, { mis: k.mis || 0 }), vast);
+    if (!gehaald) {
+      const mis = (k.mis || 0) + 1;
+      if (mis >= 2) return uit(lichter(oef, k), 'terug');
+      return { k: Object.assign({}, k, { mis }), gehaald, reden: 'nogeens' };
+    }
+    if (reserve === 'geen') return uit(k, 'gelijk');
+    const hoog = grens(oef, k)[1];
+    if (k.herh >= hoog) return k.modus === 'zakken' ? uit(k, 'testdag') : uit(zwaarder(oef, k), 'zwaarder');
+    return uit(Object.assign({}, k, { herh: Math.min(hoog, k.herh + (reserve === 'veel' ? 2 : 1)) }), 'meer');
+  }
+
+  // ---- hoeveel sets
+  const SETS = {
+    pull: { wennen: 2, opbouwen: 3, doorpakken: 3 },
+    dip: { wennen: 3, opbouwen: 3, doorpakken: 4 },
+    push: { wennen: 3, opbouwen: 3, doorpakken: 4 },
+    split: { wennen: 3, opbouwen: 3, doorpakken: 4 },
+  };
+  function aantalSets(oef, k, week, o = {}) {
+    if (o.soort === 'kort') return 2;
+    if (o.soort === 'thuis' || o.soort === 'krachtthuis') return 3;
+    const f = fase(week), basis = SETS[oef][f === 'rust' ? 'opbouwen' : f === 'klaar' ? 'doorpakken' : SETS[oef][f] ? f : 'wennen'];
+    const extra = oef === 'pull' && k && k.modus === 'gewoon' && k.herh <= 2 ? 1 : 0;
+    if (f === 'rust' || o.half) return Math.max(1, Math.round((basis + extra) / 2));
+    return basis + extra;
+  }
+  // push-ups na de dips, zolang je er nog weinig haalt
+  const pushErbij = (k, o = {}) => (!k || o.half || o.soort === 'kort' ? 0 : k.modus === 'zakken' ? 2 : k.modus === 'gewoon' && k.herh < 6 ? 1 : 0);
+  // in de week dat er een set bij komt, blijven de herhalingen gelijk
+  const nieuweSet = (oef, week) => (oef === 'pull' && week === 5) || (oef !== 'pull' && week === 10);
+
+  // ---- sessies terugzoeken
+  const klaar = st => st.sessies;
+  const klimt = s => ['vol', 'kort', 'lol', 'test'].includes(s.soort);
+  const opDag = (st, dag) => klaar(st).filter(s => s.datum === dag);
+  const laatsteKlim = (st, voor) => klaar(st).filter(s => klimt(s) && s.datum < voor).map(s => s.datum).sort().pop() || null;
+  const heeftKracht = s => ['dip', 'push', 'split'].some(o => s.kracht && s.kracht[o] && s.kracht[o].sets.length);
+
+  const gitaarles = (st, dag) => (st.gitaar === 'nooit' ? false : st.gitaar ? verschil(st.gitaar, dag) % 14 === 0 : null); // null = onbekend
+  // week 1 begint op de maandag van de week waarin je test; test je op vrijdag of later, dan op de maandag erna
+  const basisNa = dag => (weekdag(dag) >= 4 ? plus(dag, 7 - weekdag(dag)) : maandag(dag));
+  const testZondag = (st, w) => plus(st.basis, w * 7 - 1);
+  function testNodig(st, dag) {
+    if (!st.basis) return true;
+    for (const w of [...TESTWEKEN].reverse()) {
+      const z = testZondag(st, w);
+      if (dag >= z) return !klaar(st).some(s => s.soort === 'test' && s.datum >= z);
+    }
+    return false;
+  }
+  const afgerond = (st, dag) => !!st.basis && weekNr(st, dag) >= WEKEN && klaar(st).some(s => s.soort === 'test' && s.datum >= testZondag(st, WEKEN));
+
+  // het kale rooster, los van wat je echt deed: voor het weekoverzicht
+  function rooster(st, dag) {
+    const wd = weekdag(dag), w = weekNr(st, dag);
+    if (!st.basis) return dag === st.start ? 'test' : 'rust';
+    if (w < 1) return 'rust';
+    if (w > WEKEN) return 'rust';
+    if (wd === ZO) return TESTWEKEN.includes(w) ? 'test' : 'vol';
+    if (wd === DI) return 'vol';
+    if (wd === DO && w >= 6 && w !== 9 && gitaarles(st, dag) !== true) return 'lol';
+    return 'rust';
+  }
+
+  const gemistDinsdag = (st, dag) => { // woensdag of donderdag: is er dinsdag niet geklommen?
+    const di = plus(maandag(dag), DI);
+    if (!st.basis || di < st.basis || weekNr(st, di) > WEKEN) return false;
+    const testdag = klaar(st).find(s => s.soort === 'test');
+    if (testdag && di <= testdag.datum) return false;
+    return !klaar(st).some(s => klimt(s) && s.datum >= di && s.datum < dag) && !klaar(st).some(s => s.soort === 'thuis' && s.datum >= di && s.datum < dag);
+  };
+  // dinsdag wel geklommen, maar (een deel van) de kracht overgeslagen
+  function openKracht(st, dag) {
+    const wd = weekdag(dag);
+    if (wd !== WO && wd !== DO) return [];
+    const di = plus(maandag(dag), DI), s = opDag(st, di).find(x => ['vol', 'kort'].includes(x.soort));
+    if (!s) return [];
+    if (klaar(st).some(x => x.datum > di && x.datum <= dag && heeftKracht(x))) return [];
+    return [...new Set((s.over || []).map(o => (o === 'push' ? 'dip' : o)).filter(o => o === 'dip' || o === 'split'))];
+  }
+
+  // wat doe je op deze dag?
+  function plan(st, dag) {
+    const w = weekNr(st, dag), wd = weekdag(dag), keuze = (st.dagen[dag] || {}).keuze;
+    const uit = o => Object.assign({ soort: 'rust', week: w, fase: fase(w), half: false }, o);
+    if (st.blok) return uit({ soort: 'blok' });
+    if (!st.basis) {
+      if (dag < st.start) return uit({ soort: 'wacht' });
+      if (dag === st.start || [DI, DO, ZO].includes(wd)) return uit(keuze === 'niet' ? { reden: 'kan-niet' } : { soort: 'test' });
+      return uit({ soort: 'wacht' });
+    }
+    if (afgerond(st, dag)) return uit({ soort: 'klaar' });
+    if (w < 1) return uit({}); // eerder getest dan gepland: rust tot week 1
+    const vorige = laatsteKlim(st, dag);
+    const pauze = !!vorige && (verschil(vorige, dag) >= 14 || klaar(st).some(s => s.half === 'pauze' && s.datum < dag && verschil(s.datum, dag) < 7));
+    const half = fase(w) === 'rust' ? 'rustweek' : pauze ? 'pauze' : false;
+    let soort = 'rust', reden = null;
+    if (w > WEKEN) { if ([DI, DO, ZO].includes(wd)) soort = 'test'; } // laatste testdag gemist: die staat nog open
+    else if (wd === DI || wd === ZO) soort = testNodig(st, dag) ? 'test' : 'vol';
+    else if (wd === DO) {
+      const les = gitaarles(st, dag);
+      if (gemistDinsdag(st, dag)) { reden = 'dinsdag-gemist'; soort = les === true ? 'thuis' : 'vol'; if (soort === 'vol' && testNodig(st, dag)) soort = 'test'; }
+      else if (w >= 6 && w !== 9 && les !== true) { soort = 'lol'; if (les === null) reden = 'gitaarles-onbekend'; }
+    }
+    if (soort === 'test' && half === 'pauze') { soort = 'vol'; reden = 'test-later'; } // niet voluit testen in je eerste week terug
+    if (keuze === 'niet') return uit({ reden: 'kan-niet', half });
+    if (st.terug && ['vol', 'lol', 'test'].includes(soort)) return uit({ soort: 'kort', reden: 'terug', half });
+    if (keuze && soort !== 'test') soort = keuze;
+    return uit({ soort, reden, half, open: soort === 'rust' || soort === 'lol' ? openKracht(st, dag) : [] });
+  }
+  function volgende(st, dag, max = 21) {
+    for (let i = 1; i <= max; i++) { const d = plus(dag, i), p = plan(st, d); if (['test', 'vol', 'lol', 'kort', 'thuis'].includes(p.soort)) return { dag: d, plan: p }; }
+    return null;
+  }
+
+  // wat staat er op de komende dagen, als je alles doet wat gepland is? Geeft { dag: plan }.
+  const TRAINT = ['test', 'vol', 'lol', 'kort', 'thuis'];
+  function vooruit(st0, van, tot) {
+    const st = JSON.parse(JSON.stringify(st0)), uit = {};
+    for (let d = van; d <= tot; d = plus(d, 1)) {
+      const p = uit[d] = plan(st, d);
+      if (!TRAINT.includes(p.soort) || opDag(st, d).length) continue;
+      if (p.soort === 'test' && !st.basis) st.basis = basisNa(d);
+      if (p.reden === 'terug') st.terug = false;
+      st.sessies.push({ id: 'straks', datum: d, soort: p.soort, half: p.half, kracht: {}, routes: [], over: [] });
+    }
+    return uit;
+  }
+
+  // ---- onderdelen van een training
+  const klacht = (check, ...plekken) => !!check && check.kleur === 'oranje' && plekken.some(p => (check.waar || []).includes(p));
+  function onderdelen(st, soort, o = {}) {
+    const c = o.check, eerste = !klaar(st).some(s => s.soort === 'test');
+    const pullUit = klacht(c, 'vingers', 'ellebogen', 'schouders'), duwUit = klacht(c, 'schouders'), beenUit = klacht(c, 'benen');
+    const duw = st.dipstation === false ? 'push' : 'dip';
+    let l;
+    if (soort === 'test') l = ['warm', ...(eerste ? ['vallen'] : []), 'pullmax', 'klimtest', 'dipmax', 'splittest'];
+    else if (soort === 'vol') l = ['warm', 'pull', 'techniek', 'hard', duw, 'split'];
+    else if (soort === 'kort') l = ['warm', 'vrij', duw, 'split'];
+    else if (soort === 'lol') l = ['warm', 'vrij', ...(o.open || []).map(x => (x === 'dip' ? duw : x))];
+    else if (soort === 'thuis') l = ['warmthuis', 'pull', 'push', 'split'];
+    else if (soort === 'krachtthuis') l = ['warmthuis', ...(o.open || ['dip', 'split']).map(x => (x === 'dip' ? 'push' : x))];
+    else l = [];
+    return l.filter(x => !(pullUit && (x === 'pull' || x === 'pullmax')) && !(duwUit && ['dip', 'push', 'dipmax'].includes(x)) && !(beenUit && ['split', 'splittest', 'vallen'].includes(x)));
+  }
+  const routes = (st, o = {}) => ({ aantal: o.half ? 2 : 4, pogingen: o.half ? 3 : 5, steil: o.half ? 1 : 3 });
+  const zwaarNiveau = (st, check) => klem((st.klimniveau || 1) + (check && check.kleur === 'oranje' ? 0 : 1), 1, 10);
+  const techniekNiveau = st => klem((st.klimniveau || 1) - 1, 1, 10);
+
+  // ---- klimniveau
+  function niveauUitTest(tellingen) { // { niveau: { ja, nee } }
+    const n = Object.keys(tellingen).map(Number).sort((a, b) => b - a);
+    return n.find(x => tellingen[x].ja >= 2) || n.find(x => tellingen[x].ja >= 1) || 1;
+  }
+  function nieuwNiveau(st) { // drie routes boven je niveau gehaald in de laatste vier klimtrainingen: een niveau erbij
+    const nu = st.klimniveau || 1;
+    const sinds = klaar(st).filter(s => s.soort === 'test' || s.niveauOp).map(s => s.datum).sort().pop() || '';
+    const recent = klaar(st).filter(s => klimt(s) && s.soort !== 'test' && s.datum > sinds).slice(-4);
+    if (recent.length < 3) return nu; // niet te snel zwaarder: je vingers moeten meekomen
+    const hoger = recent.flatMap(s => s.routes || []).filter(r => r.gehaald && r.niveau > nu);
+    return hoger.length >= 3 ? nu + 1 : nu;
+  }
+
+  // ---- een training afronden: geeft de nieuwe staat en wat er veranderde
+  function rondAf(st0, s0, vandaag) {
+    const st = JSON.parse(JSON.stringify(st0)), s = JSON.parse(JSON.stringify(s0)), nieuws = [];
+    s.klaar = true;
+    const week = weekNr(st, s.datum);
+    if (s.soort === 'test') {
+      const t = s.test || {}, eerst = !st.basis;
+      if (eerst) st.basis = basisNa(s.datum);
+      if (t.pull != null) st.kracht.pull = eerst ? vanMax.pull(t.pull) : beste(st.kracht.pull, vanMax.pull(t.pull));
+      if (t.dip != null) st.kracht.dip = eerst ? vanMax.dip(t.dip) : beste(st.kracht.dip, vanMax.dip(t.dip));
+      if (t.push != null) st.kracht.push = eerst ? vanMax.push(t.push) : beste(st.kracht.push, vanMax.push(t.push));
+      if (t.split) st.kracht.split = eerst ? { modus: t.split, herh: 8, kg: 0 } : beste(st.kracht.split, { modus: t.split, herh: 8, kg: 0 });
+      if (t.klim && Object.keys(t.klim).length) st.klimniveau = eerst ? niveauUitTest(t.klim) : Math.max(st.klimniveau || 1, niveauUitTest(t.klim));
+      vulAan(st);
+    } else if (s.kracht) {
+      for (const oef of ['pull', 'dip', 'push', 'split']) {
+        const u = s.kracht[oef];
+        if (!u || !u.sets.length || !st.kracht[oef] || u.extra) continue;
+        const vast = fase(week) === 'rust' ? 'rustweek' : s.half ? 'pauze' : s.soort === 'kort' ? 'kort' : s.check && s.check.kleur === 'oranje' ? 'oranje' : u.sets.length < u.aantal && u.sets.every(n => n >= st.kracht[oef].herh) ? 'gestopt' : nieuweSet(oef, week) ? 'nieuwe-set' : null;
+        const r = naOefening(oef, st.kracht[oef], u.sets, u.aantal, u.reserve, vast);
+        nieuws.push({ oef, was: st.kracht[oef], wordt: r.k, reden: r.reden });
+        st.kracht[oef] = r.k;
+      }
+    }
+    if (s.check) {
+      if (s.check.kleur === 'oranje') st.oranjeSinds = st.oranjeSinds || s.datum;
+      else if (s.check.kleur === 'groen') st.oranjeSinds = null;
+    }
+    if (st.terug && klimt(s)) st.terug = false;
+    st.sessies.push(s);
+    st.sessies.sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : (a.begin || 0) - (b.begin || 0)));
+    if (klimt(s) && s.soort !== 'test') {
+      const nw = nieuwNiveau(st);
+      if (nw > (st.klimniveau || 1)) { st.klimniveau = nw; st.sessies.find(x => x.id === s.id).niveauOp = true; nieuws.push({ niveau: nw }); }
+    }
+    st.bezig = null;
+    return { st, nieuws };
+  }
+  // doelen voor oefeningen die niet getest zijn, zodat er altijd iets te doen is
+  function vulAan(st) {
+    const k = st.kracht;
+    if (!k.pull) k.pull = vanMax.pull(3);
+    if (!k.dip) k.dip = vanMax.dip(3);
+    if (!k.push) k.push = { modus: 'gewoon', herh: 10, kg: 0 };
+    if (!k.split) k.split = { modus: 'stap1', herh: 8, kg: 0 };
+    if (!st.klimniveau) st.klimniveau = 2;
+    return st;
+  }
+
+  // ---- klachten en gewicht
+  const oranjeTeLang = (st, dag) => !!st.oranjeSinds && verschil(st.oranjeSinds, dag) >= 14;
+  function gewichtTip(st, dag) { // drie weken lang niet zwaarder geworden
+    const g = st.gewicht, gem = l => l.reduce((s, x) => s + x.kg, 0) / l.length;
+    const nu = g.filter(x => verschil(x.datum, dag) <= 10 && x.datum <= dag), toen = g.filter(x => { const d = verschil(x.datum, dag); return d >= 18 && d <= 35; });
+    if (!nu.length || !toen.length) return false;
+    if (st.tipOp && verschil(st.tipOp, dag) < 21) return false;
+    return gem(nu) - gem(toen) < 0.3;
+  }
+
+  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, NIVEAUS, FASEN, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, onderdelen, routes, zwaarNiveau, techniekNiveau, niveauUitTest, nieuwNiveau, rondAf, vulAan, oranjeTeLang, gewichtTip };
+})();
+if (typeof module !== 'undefined') module.exports = Regels;
+
+// ---------- Teksten ----------
+const THEMAS = [
+  { titel: 'Stille voeten', doe: 'Kijk naar je voet tot hij staat. Hoor je hem landen, dan doe je de pas over.', goed: 'Je klimt een hele route zonder dat je je voeten hoort.' },
+  { titel: 'Precies op je tenen', doe: 'Zet de punt van je schoen op de tree, niet je middenvoet.', goed: 'Je kunt op je tenen draaien zonder je voet te verzetten.' },
+  { titel: 'Gestrekte armen', doe: 'Hang aan gestrekte armen zodra je nadenkt of uitrust.', goed: 'Je armen buigen pas op het moment dat je beweegt.' },
+  { titel: 'Heup naar de wand', doe: 'Draai één heup in voordat je reikt. Zo kom je verder met minder kracht.', goed: 'De greep voelt dichterbij dan toen je er recht voor hing.' },
+  { titel: 'Voeten vasthouden op steil', doe: 'Trek met je tenen aan de tree en span je buik en billen aan. Kies deze week een licht overhangende wand.', goed: 'Je voeten blijven staan terwijl je een hand verplaatst.' },
+  { titel: 'Vrij been als tegengewicht', doe: 'Strek je vrije been opzij in plaats van een tree te zoeken. Klimmers noemen dit flaggen.', goed: 'Je draait niet meer weg van de wand.' },
+  { titel: 'Route lezen', doe: 'Wijs vanaf de grond elke hand en voet aan en klim hem daarna precies zo.', goed: 'Je hoeft onderweg niet te stoppen om te zoeken.' },
+  { titel: 'Hoge voeten', doe: 'Zet elke voet één tree hoger dan makkelijk voelt.', goed: 'Je duwt jezelf omhoog met je benen en je armen doen weinig.' },
+  { titel: 'Rustweek', doe: 'Klim alleen makkelijke routes, met je favoriete thema.', goed: 'Je gaat fris naar huis.' },
+  { titel: 'Hiel en teen', doe: 'Haak je hiel op een grote greep en bouw de druk rustig op. Voel je iets in je knieholte, haal je hiel er dan af.', goed: 'Je kunt een hand loslaten terwijl je hiel je vasthoudt.' },
+  { titel: 'Vaart gebruiken', doe: 'Zet af met je benen en pak de greep op het hoogste punt van je beweging.', goed: 'Je hand landt stil op de greep.' },
+  { titel: 'Rustpunten', doe: 'Zoek in elke route één plek waar je een arm kunt losschudden.', goed: 'Je ademt weer rustig voordat je verder klimt.' },
+  { titel: 'Eindproject', doe: 'Kies een route die in week 1 onmogelijk leek en werk hem stukje voor stukje af.', goed: 'Elke poging kom je iets verder.' },
+];
+const thema = week => THEMAS[Math.max(1, Math.min(13, week || 1)) - 1];
+
+const OEFENINGEN = {
+  pull: {
+    naam: 'Pull-ups', een: 'pull-up', beeld: 'pull', waarvoor: 'Rug en armen',
+    doe: ['Begin met gestrekte armen.', 'Trek je ellebogen naar je broekzakken tot je kin boven de stang is.', 'Zak rustig terug.'],
+    zakken: { naam: 'Pull-ups, alleen zakken', beeld: 'pullzak', doe: ['Spring omhoog tot je kin boven de stang is.', 'Kom in vier tellen naar beneden.', 'Ga pas weer omhoog als je armen gestrekt zijn.'] },
+    letop: 'Doe ze na het opwarmen, als je nog fris bent.',
+  },
+  dip: {
+    naam: 'Dips', een: 'dip', beeld: 'dip', waarvoor: 'Borst en triceps',
+    doe: ['Houd je schouders laag, weg van je oren.', 'Leun iets naar voren.', 'Zak tot je bovenarmen ongeveer evenwijdig aan de grond zijn en duw jezelf weer op.'],
+    zakken: { naam: 'Dips, alleen zakken', beeld: 'dipzak', doe: ['Stap of spring omhoog tot je armen gestrekt zijn.', 'Zak in drie tot vijf tellen naar beneden.', 'Zet je voeten neer en stap weer omhoog.'] },
+    letop: 'Pijn voor in je schouder? Stop en doe die dag push-ups. Gebruik vaste stangen en geen ringen.',
+  },
+  push: {
+    naam: 'Push-ups met je voeten omhoog', een: 'push-up', beeld: 'push', waarvoor: 'Borst en triceps',
+    doe: ['Zet je voeten op een bankje of stoel.', 'Houd je lichaam recht als een plank.', 'Zak tot je neus bijna de grond raakt en duw jezelf op.'],
+    letop: 'Te zwaar? Zet je voeten dan lager.',
+  },
+  split: {
+    naam: 'Split squats', een: 'split squat', beeld: 'split1', waarvoor: 'Benen en billen',
+    doe: ['Zet een grote stap.', 'Zak in twee tellen recht naar beneden.', 'Druk jezelf op met je hele voorste voet.'],
+    stappen: {
+      stap1: { kort: 'achterste voet op de grond', beeld: 'split1' },
+      stap2: { kort: 'achterste voet op een bankje', beeld: 'split2' },
+      stap3: { kort: 'op een bankje, met dumbbells', beeld: 'split3' },
+    },
+    letop: 'Doe eerst alle herhalingen met één been en wissel dan.',
+  },
+};
+
+const OPWARMEN = [
+  { t: 'Twee minuten bewegen', s: 'Tot je warm bent: touwtje, trap of rondjes door de hal.' },
+  { t: 'Handen en polsen', s: 'Tien keer wijd open en dicht, dan je polsen tien keer rond.' },
+  { t: 'Schouders', s: 'Tien grote armcirkels per kant. Hang vijf keer aan een stang en trek alleen je schouderbladen omlaag.' },
+  { t: 'Heupen en benen', s: 'Tien diepe squats, dan vijf uitvalspassen per been.' },
+  { t: 'Vier heel makkelijke routes', s: 'Niveau 1, rustig en netjes.' },
+];
+const OPWARMEN_THUIS = [
+  { t: 'Twee minuten bewegen', s: 'Tot je warm bent.' },
+  { t: 'Schouders en polsen', s: 'Tien grote armcirkels per kant, dan je polsen tien keer rond.' },
+  { t: 'Benen', s: 'Tien diepe squats en tien gewone push-ups.' },
+];
+
+const VALLEN = [
+  { tot: 3, t: 'Vanuit stand', s: 'Ga op de mat staan, zak door je knieën en rol naar achteren op je rug.' },
+  { tot: 7, t: 'Van een meter hoog', s: 'Klim twee grepen omhoog en stap achteruit van de wand.' },
+  { tot: 10, t: 'Van halverwege', s: 'Alleen als het vorige goed voelde. Anders oefen je de vorige hoogte nog een keer.' },
+];
+const VALREGELS = ['Land op twee voeten met gebogen knieën en rol door op je rug.', 'Kruis je armen voor je borst en zet nooit een hand achter je neer.', 'Kijk voordat je begint of je landingsplek vrij is.', 'Klim naar beneden als dat kan.'];
+
+const ETEN = {
+  regels: [
+    ['Eiwit', '135 tot 160 gram per dag. Meer dan 1,6 gram per kilo lichaamsgewicht levert gemiddeld geen extra spier op.'],
+    ['Energie', '250 tot 300 kilocalorieën per dag meer dan je gewend bent.'],
+    ['Tempo', 'Ongeveer 1 kilo per maand erbij.'],
+    ['Slaap', 'Rond de acht uur.'],
+  ],
+  dag: [
+    ['Ontbijt', '300 gram kwark, 80 gram muesli, een banaan en een handje noten'],
+    ['Lunch', 'Vier boterhammen met kip, ei of kaas, en een glas melk'],
+    ['Avond', 'Gewoon mee-eten, met ongeveer 150 gram vlees, vis of peulvruchten en een extra schep rijst, pasta of aardappels'],
+    ['Voor het slapen', '250 gram kwark, of twee boterhammen met pindakaas en een glas melk'],
+  ],
+};
+
+const STOPLICHT = {
+  groen: { naam: 'Goed', wat: 'Niets, of wat stijf', doen: 'Gewoon trainen.' },
+  oranje: { naam: 'Gevoelig', wat: 'Gevoelig of stijf op één plek', doen: 'Grote grepen op rechte wanden, en de oefeningen die je daar voelt vallen weg.' },
+  rood: { naam: 'Niet goed', wat: 'Scherpe pijn, zwelling of een knap gevoeld', doen: 'Vandaag niet klimmen. Laat een fysiotherapeut of huisarts ernaar kijken.' },
+};
+const PLEKKEN = { vingers: 'Vingers', ellebogen: 'Ellebogen', schouders: 'Schouders', benen: 'Benen of enkels' };
+
+const SOORTEN = {
+  test: { naam: 'Testdag', duur: '1 uur 45', kort: 'testdag' },
+  vol: { naam: 'Klimmen en kracht', duur: '1 uur 45', kort: 'klimmen en kracht' },
+  lol: { naam: 'Klimmen voor de lol', duur: '60 tot 75 min', kort: 'klimmen voor de lol' },
+  kort: { naam: 'Korte training', duur: '45 min', kort: 'korte training' },
+  thuis: { naam: 'Kracht thuis', duur: '25 min', kort: 'kracht thuis' },
+  krachtthuis: { naam: 'Kracht thuis', duur: '15 min', kort: 'kracht thuis' },
+};
+
+// ---------- Tekeningen ----------
+// Eén poppetje van gewrichten, dat tussen houdingen beweegt. Ook de klimwand op Vandaag wordt hier getekend.
+const Tekening = (() => {
+  const rustig = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const p = a => `${a[0].toFixed(1)} ${a[1].toFixed(1)}`;
+  // houding: k hoofd, n nek, hp heup, sL sR schouders (mogen ontbreken), eL hL eR hR armen, kL vL kR vR benen
+  const lijnen = j => ({
+    armR: `M${p(j.sR || j.n)}L${p(j.eR)}L${p(j.hR)}`, beenR: `M${p(j.hp)}L${p(j.kR)}L${p(j.vR)}`,
+    romp: `M${p(j.n)}L${p(j.hp)}` + (j.sL ? `M${p(j.sL)}L${p(j.sR)}` : ''),
+    beenL: `M${p(j.hp)}L${p(j.kL)}L${p(j.vL)}`, armL: `M${p(j.sL || j.n)}L${p(j.eL)}L${p(j.hL)}`,
+  });
+  const meng = (a, b, t) => { const o = {}; for (const g of Object.keys(a)) o[g] = [a[g][0] + (b[g][0] - a[g][0]) * t, a[g][1] + (b[g][1] - a[g][1]) * t]; return o; };
+  const zacht = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+
+  const popSvg = (j, zij) => {
+    const l = lijnen(j), ver = zij ? ' class="pop-ver"' : '';
+    return `<g class="pop"><path data-d="armR" d="${l.armR}"${ver}/><path data-d="beenR" d="${l.beenR}"${ver}/><path data-d="romp" d="${l.romp}" class="pop-romp"/><path data-d="beenL" d="${l.beenL}"/><path data-d="armL" d="${l.armL}"/><circle data-c="k" cx="${j.k[0]}" cy="${j.k[1]}" r="10.5"/><circle data-c="vR" cx="${j.vR[0]}" cy="${j.vR[1]}" r="5.5" class="pop-schoen${zij ? ' pop-ver2' : ''}"/><circle data-c="vL" cx="${j.vL[0]}" cy="${j.vL[1]}" r="5.5" class="pop-schoen"/></g>`;
+  };
+  const zet = (g, j) => {
+    const l = lijnen(j);
+    g.querySelectorAll('[data-d]').forEach(e => e.setAttribute('d', l[e.dataset.d]));
+    g.querySelectorAll('[data-c]').forEach(e => { e.setAttribute('cx', j[e.dataset.c][0].toFixed(1)); e.setAttribute('cy', j[e.dataset.c][1].toFixed(1)); });
+  };
+
+  // ---- houdingen
+  const hang = { hL: [70, 22], hR: [130, 22], eL: [75, 46], eR: [125, 46], sL: [85, 71], sR: [115, 71], k: [100, 55], n: [100, 71], hp: [100, 118], kL: [92, 146], kR: [108, 146], vL: [94, 174], vR: [110, 172] };
+  const boven = { hL: [70, 22], hR: [130, 22], eL: [61, 52], eR: [139, 52], sL: [85, 42], sR: [115, 42], k: [100, 11], n: [100, 40], hp: [100, 88], kL: [92, 115], kR: [108, 115], vL: [95, 143], vR: [111, 141] };
+  const dipOp = { hL: [62, 94], hR: [138, 94], eL: [66, 72], eR: [134, 72], sL: [83, 51], sR: [117, 51], k: [100, 31], n: [100, 51], hp: [100, 100], kL: [93, 127], kR: [107, 127], vL: [98, 152], vR: [111, 150] };
+  const dipNeer = { hL: [62, 94], hR: [138, 94], eL: [45, 75], eR: [155, 75], sL: [81, 80], sR: [119, 80], k: [100, 60], n: [100, 80], hp: [100, 129], kL: [92, 153], kR: [108, 153], vL: [98, 175], vR: [112, 173] };
+  const pushOp = { hL: [56, 157], eL: [58, 132], hR: [66, 157], eR: [66, 132], k: [45, 95], n: [62, 107], hp: [110, 109], kL: [138, 108], vL: [164, 104], kR: [139, 111], vR: [167, 107] };
+  const pushNeer = { hL: [56, 157], eL: [84, 137], hR: [66, 157], eR: [90, 141], k: [38, 137], n: [57, 142], hp: [107, 126], kL: [136, 116], vL: [164, 104], kR: [137, 119], vR: [167, 107] };
+  const split1Op = { k: [97, 38], n: [96, 60], hp: [98, 106], kL: [75, 135], vL: [68, 169], kR: [121, 136], vR: [139, 166], eL: [89, 84], hL: [95, 105], eR: [105, 84], hR: [103, 106] };
+  const split1Neer = { k: [97, 69], n: [96, 91], hp: [98, 137], kL: [63, 136], vL: [68, 169], kR: [119, 163], vR: [144, 163], eL: [89, 115], hL: [95, 136], eR: [105, 115], hR: [103, 137] };
+  const split2Op = { k: [93, 34], n: [92, 56], hp: [96, 102], kL: [77, 135], vL: [72, 169], kR: [126, 125], vR: [152, 125], eL: [85, 80], hL: [90, 103], eR: [100, 80], hR: [99, 104] };
+  const split2Neer = { k: [93, 67], n: [92, 89], hp: [96, 135], kL: [63, 137], vL: [72, 169], kR: [121, 161], vR: [152, 125], eL: [85, 113], hL: [90, 136], eR: [100, 113], hR: [99, 137] };
+  const val1 = { k: [112, 44], n: [108, 65], hp: [104, 106], kL: [118, 124], vL: [110, 142], kR: [114, 126], vR: [104, 143], eL: [122, 80], hL: [134, 68], eR: [118, 82], hR: [130, 74] };
+  const val2 = { k: [116, 84], n: [108, 104], hp: [92, 136], kL: [120, 136], vL: [108, 158], kR: [116, 138], vR: [102, 158], eL: [118, 122], hL: [106, 114], eR: [114, 124], hR: [104, 118] };
+  const val3 = { k: [24, 134], n: [44, 144], hp: [84, 148], kL: [100, 118], vL: [122, 130], kR: [96, 120], vR: [118, 134], eL: [60, 124], hL: [56, 138], eR: [62, 128], hR: [52, 134] };
+
+  const stang = '<path class="ding" d="M34 22H166"/>', grond = y => `<path class="grond" d="M8 ${y}H192"/>`;
+  const bank = (x, y, b, h) => `<path class="bank" d="M${x} ${y}H${x + b}M${x + 8} ${y}V${y + h}M${x + b - 8} ${y}V${y + h}"/>`;
+  const gewicht = (g, j) => g.querySelectorAll('[data-g]').forEach(e => { const h = j[e.dataset.g]; e.setAttribute('transform', `translate(${h[0].toFixed(1)} ${h[1].toFixed(1)})`); });
+  const halter = hand => `<g data-g="${hand}" class="halter"><path d="M-13 4H13"/><rect x="-17" y="-3" width="7" height="14" rx="2"/><rect x="10" y="-3" width="7" height="14" rx="2"/></g>`;
+
+  // beelden: [houding, milliseconden tot de volgende]
+  const BEELD = {
+    pull: { vb: '20 -6 160 192', achter: stang, film: [[hang, 950], [boven, 250], [boven, 1300], [hang, 450]] },
+    pullzak: { vb: '20 -6 160 192', achter: stang, film: [[hang, 380], [boven, 350], [boven, 4000], [hang, 600]] },
+    dip: { vb: '20 8 160 184', achter: '<path class="ding" d="M62 98V188M138 98V188"/>', film: [[dipOp, 1300], [dipNeer, 200], [dipNeer, 900], [dipOp, 350]] },
+    dipzak: { vb: '20 8 160 184', achter: '<path class="ding" d="M62 98V188M138 98V188"/>', film: [[dipOp, 4000], [dipNeer, 700], [dipNeer, 420], [dipOp, 300]] },
+    push: { vb: '14 60 180 108', achter: grond(162) + bank(146, 111, 44, 51), zij: true, film: [[pushOp, 1200], [pushNeer, 150], [pushNeer, 850], [pushOp, 300]] },
+    split1: { vb: '30 20 140 160', achter: grond(175), zij: true, film: [[split1Op, 1500], [split1Neer, 200], [split1Neer, 900], [split1Op, 300]] },
+    split2: { vb: '30 16 150 164', achter: grond(175) + bank(134, 131, 44, 44), zij: true, film: [[split2Op, 1500], [split2Neer, 200], [split2Neer, 900], [split2Op, 300]] },
+    split3: { vb: '30 16 150 164', achter: grond(175) + bank(134, 131, 44, 44), voor: halter('hL'), zij: true, film: [[split2Op, 1500], [split2Neer, 200], [split2Neer, 900], [split2Op, 300]] },
+    vallen: { vb: '4 26 176 158', achter: '<path class="wandje" d="M150 26V164"/><rect class="matje" x="-200" y="163" width="600" height="80"/>', zij: true, film: [[val1, 300], [val2, 60], [val2, 480], [val3, 1300], [val3, 500], [val1, 700]] },
+  };
+
+  let lopend = [];
+  function film(naam, alt) {
+    const b = BEELD[naam], doos = document.createElement('div');
+    doos.className = 'film';
+    doos.innerHTML = `<svg viewBox="${b.vb}" role="img" aria-label="${alt || ''}">${b.achter || ''}${popSvg(b.film[0][0], b.zij)}${b.voor || ''}</svg>`;
+    const svg = doos.firstChild, g = svg.querySelector('.pop');
+    const toon = j => { zet(g, j); gewicht(svg, j); };
+    toon(b.film[0][0]);
+    if (rustig()) { // stilstaand: begin en eind naast elkaar
+      const eind = b.film[Math.floor(b.film.length / 2)][0];
+      const twee = svg.cloneNode(true); doos.append(twee); doos.classList.add('stil');
+      zet(twee.querySelector('.pop'), eind); gewicht(twee, eind);
+      return doos;
+    }
+    const totaal = b.film.reduce((s, f) => s + f[1], 0);
+    let begin = null;
+    const stap = nu => {
+      if (!doos.isConnected) { if (begin !== null) return; requestAnimationFrame(stap); return; }
+      if (document.body.dataset.rust) { requestAnimationFrame(stap); return; } // onder de rusttimer hoeft niets te bewegen
+      if (begin === null) begin = nu;
+      let t = (nu - begin) % totaal, i = 0;
+      while (t >= b.film[i][1]) { t -= b.film[i][1]; i++; }
+      toon(meng(b.film[i][0], b.film[(i + 1) % b.film.length][0], zacht(t / b.film[i][1])));
+      requestAnimationFrame(stap);
+    };
+    requestAnimationFrame(stap);
+    return doos;
+  }
+
+  // ---- de klimwand: elke week drie graden steiler, elke training een greep
+  const KLEUR = { test: 'var(--roze)', vol: 'var(--koraal)', kort: 'var(--koraal)', lol: 'var(--geel)', thuis: 'var(--mint)', krachtthuis: 'var(--mint)' };
+  const graden = week => (week < 1 ? 6 : 8 + (Math.min(week, 13) - 1) * 3);
+  // grepen: [{ t: 0..1 plek op de wand, soort, gedaan }], nu: 0..1
+  function wand({ week, grepen, nu, tekst }) {
+    const G = graden(week), L = 198, bx = 292, by = 212, a = G * Math.PI / 180;
+    const h = t => 64 + t * 124;
+    const op = (x, y) => [bx + x * Math.cos(a) - y * Math.sin(a), by - x * Math.sin(a) - y * Math.cos(a)];
+    const lagen = [0, 1, 2, 3, 4, 5, 6].map(i => `<rect x="${i * 3}" y="${-L}" width="3" height="${L}" class="laag${i % 2}"/>`).join('');
+    const bol = grepen.map(g => g.gedaan
+      ? `<ellipse cx="-3.5" cy="${-h(g.t).toFixed(1)}" rx="${g.soort === 'test' ? 7.5 : 6}" ry="${g.soort === 'test' ? 4.4 : 2.5}" fill="${KLEUR[g.soort] || KLEUR.vol}"/>`
+      : `<circle cx="1" cy="${-h(g.t).toFixed(1)}" r="1.3" class="gat"/>`).join('');
+    const y = -h(nu), top = op(21, L), stut = op(21, L * 0.62);
+    const klimmer = `<g class="pop pop-klein"><path class="pop-ver" d="M-19 ${y + 20}L-24 ${y + 9}L-7 ${y + 5}"/><path class="pop-ver" d="M-22 ${y + 42}L-25 ${y + 52}L-9 ${y + 60}"/><path class="pop-romp" d="M-19 ${y + 20}L-22 ${y + 42}"/><path d="M-22 ${y + 42}L-31 ${y + 47}L-8 ${y + 52}"/><path d="M-19 ${y + 20}L-15 ${y + 8}L-6 ${y}"/><circle cx="-20" cy="${y + 9}" r="5.6"/></g>`;
+    // de waaier: zo steil staat de wand op de testdagen
+    const waaier = [1, 4, 8, 13].filter(w => graden(w) > G + 1).map(w => {
+      const r = graden(w) * Math.PI / 180, x = bx - L * Math.sin(r), y2 = by - L * Math.cos(r);
+      return `<path class="straks" d="M${bx} ${by}L${x.toFixed(1)} ${y2.toFixed(1)}"/><text class="straks-t" x="${(x - 5 * Math.cos(r) - 2).toFixed(1)}" y="${(y2 - 5).toFixed(1)}">${w === 13 ? 'week 13' : w}</text>`;
+    }).join('');
+    return `<svg class="wand" viewBox="0 0 390 250" role="img" aria-label="${tekst}">
+      <rect class="matje" x="-60" y="${by}" width="510" height="60"/><path class="matnaad" d="M70 ${by}V260M232 ${by}V260M${bx + 92} ${by}V260"/>${waaier}
+      <path class="stut" d="M${stut[0].toFixed(1)} ${stut[1].toFixed(1)}L${bx + 74} ${by - 2}"/>
+      <g transform="translate(${bx} ${by}) rotate(${-G})">${lagen}${bol}${klimmer}</g>
+      <text class="graad" x="${(top[0] + 7).toFixed(1)}" y="${(top[1] + 3).toFixed(1)}">${G}°</text></svg>`;
+  }
+  return { film, wand, graden, rustig };
+})();
+
+// ---------- Hulp ----------
+const R = Regels;
+const DAGEN = ['maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag', 'zondag'];
+const MAANDEN = ['januari', 'februari', 'maart', 'april', 'mei', 'juni', 'juli', 'augustus', 'september', 'oktober', 'november', 'december'];
+const vandaag = () => R.iso(new Date());
+const dagNaam = d => DAGEN[R.weekdag(d)];
+const datumKort = d => `${+d.slice(8, 10)} ${MAANDEN[+d.slice(5, 7) - 1].slice(0, 3).replace('maa', 'mrt')}`;
+const datumLang = d => `${dagNaam(d)} ${+d.slice(8, 10)} ${MAANDEN[+d.slice(5, 7) - 1]}`;
+const wanneer = d => { const n = R.verschil(vandaag(), d); return n === 0 ? 'vandaag' : n === 1 ? 'morgen' : n > 1 && n < 7 ? dagNaam(d) : datumLang(d); };
+const hoofd = s => s.charAt(0).toUpperCase() + s.slice(1);
+const getal = n => String(Math.round(n * 10) / 10).replace('.', ',');
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.max(0, Math.floor(s % 60))).padStart(2, '0')}`;
+const opsom = l => (l.length < 2 ? l.join('') : l.slice(0, -1).join(', ') + ' en ' + l[l.length - 1]);
+
+function h(tag, a, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(a || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'text') e.textContent = v;
+    else if (k === 'html') e.innerHTML = v; // alleen eigen tekeningen, nooit invoer
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'class') e.className = v;
+    else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(3)) if (c != null && c !== false) e.append(c);
+  return e;
+}
+const ICOON = {
+  vandaag: '<path d="M4 20H20M17 20L9 4"/><circle cx="8.6" cy="10" r="1.9" class="vol"/>',
+  week: '<path d="M4 6H20M4 12H20M4 18H14"/>',
+  voortgang: '<path d="M4 20V14H9V9H14V4H20"/>',
+  tandwiel: '<path d="M4 7H13M19 7H20M4 17H5M11 17H20"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/>',
+  sluit: '<path d="M6 6L18 18M18 6L6 18"/>',
+  terug: '<path d="M14.5 5L7.5 12L14.5 19"/>',
+  verder: '<path d="M9.5 5L16.5 12L9.5 19"/>',
+  vink: '<path d="M5 12.5L10 17.5L19.5 7"/>',
+  uitleg: '<path d="M12 11V17M12 7.2V7.3"/><circle cx="12" cy="12" r="9"/>',
+};
+const icoon = n => h('span', { class: 'ic', 'aria-hidden': 'true', html: `<svg viewBox="0 0 24 24">${ICOON[n]}</svg>` });
+
+// ---------- Opslag ----------
+const Opslag = {
+  SLEUTEL: 'steil.v1', st: null, kapot: false,
+  vul(s) { const n = R.nieuw(vandaag()); return Object.assign(n, s, { inst: Object.assign(n.inst, s.inst), kracht: Object.assign(n.kracht, s.kracht) }); },
+  geldig: s => !!(s && s.v === 1 && Array.isArray(s.sessies) && Array.isArray(s.gewicht) && s.kracht && typeof s.kracht === 'object'),
+  laad() {
+    try {
+      const t = localStorage.getItem(this.SLEUTEL), s = t ? JSON.parse(t) : null;
+      this.st = this.geldig(s) ? this.vul(s) : R.nieuw(vandaag());
+    } catch (e) { this.st = R.nieuw(vandaag()); }
+  },
+  bewaar() {
+    try { localStorage.setItem(this.SLEUTEL, JSON.stringify(this.st)); this.kapot = false; } catch (e) {
+      if (!this.kapot) { this.kapot = true; meld('Opslaan lukt niet. Zet privé-modus uit of maak ruimte vrij.'); }
+    }
+  },
+};
+let st;
+const bewaar = () => Opslag.bewaar();
+
+// ---------- Geluid, trillen, scherm aan ----------
+const Geluid = {
+  ctx: null,
+  wek() { try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  piep() {
+    if (!st.inst.geluid || !this.ctx) return;
+    try {
+      const t = this.ctx.currentTime;
+      [[660, 0], [660, 0.18], [990, 0.36]].forEach(([f, d]) => {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.frequency.value = f; o.type = 'triangle';
+        g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.5, t + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.16);
+        o.connect(g).connect(this.ctx.destination); o.start(t + d); o.stop(t + d + 0.18);
+      });
+    } catch (e) {}
+  },
+};
+// iPhone (iOS 18 en nieuwer) geeft een tikje als een schakelaar omgaat; Android heeft vibrate
+const Tril = {
+  el: null, ios: /iP(hone|ad|od)/.test(navigator.userAgent),
+  tik() {
+    if (!this.el || !this.el.isConnected) { this.el = h('label', { class: 'hx', 'aria-hidden': 'true' }, h('input', { type: 'checkbox', switch: true, tabindex: '-1' })); document.body.append(this.el); }
+    this.el.click();
+    if (document.activeElement === this.el.firstChild) this.el.firstChild.blur();
+  },
+  speel(n = 1) {
+    if (!st.inst.trillen) return;
+    try {
+      if (navigator.vibrate && !this.ios) navigator.vibrate(n === 1 ? 15 : [60, 80, 60, 80, 120]);
+      else if (this.ios) for (let i = 0; i < n; i++) setTimeout(() => this.tik(), i * 130);
+    } catch (e) {}
+  },
+};
+const Scherm = {
+  slot: null,
+  async aan() { try { if (navigator.wakeLock && !this.slot) { this.slot = await navigator.wakeLock.request('screen'); this.slot.addEventListener('release', () => { this.slot = null; }); } } catch (e) { this.slot = null; } },
+  uit() { try { if (this.slot) this.slot.release(); } catch (e) {} this.slot = null; },
+};
+
+// ---------- Meldingen en vellen ----------
+function meld(tekst) {
+  const oud = document.querySelector('.meld'); if (oud) oud.remove();
+  const e = h('div', { class: 'meld', role: 'status', text: tekst });
+  document.body.append(e);
+  setTimeout(() => e.remove(), 4200);
+}
+function vel(titel, ...inhoud) {
+  const d = h('dialog', { class: 'vel', 'aria-label': titel });
+  const dicht = () => { d.close(); d.remove(); };
+  d.append(h('div', { class: 'vel-in' }, h('div', { class: 'vel-kop' }, h('h2', { text: titel }), h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Sluiten', onclick: dicht }, icoon('sluit'))), inhoud.map(x => (typeof x === 'function' ? x(dicht) : x))));
+  d.addEventListener('click', e => { if (e.target === d) dicht(); });
+  d.addEventListener('close', () => d.remove());
+  document.body.append(d);
+  d.showModal();
+  return dicht;
+}
+const knop = (tekst, onclick, soort = '') => h('button', { class: 'knop ' + soort, type: 'button', onclick, text: tekst });
+const linkje = (tekst, onclick) => h('button', { class: 'linkje', type: 'button', onclick, text: tekst });
+
+// ---------- Schermen wisselen ----------
+let scherm = { naam: 'vandaag' };
+const app = () => document.getElementById('app');
+function ga(naam, arg) { scherm = { naam, arg }; if (naam !== 'week') weekKijk = null; teken(); scrollTo(0, 0); }
+function teken() {
+  const el = app(), f = SCHERMEN[scherm.naam] || SCHERMEN.vandaag;
+  const vol = ['sessie', 'check', 'klaar', 'installeer'].includes(scherm.naam);
+  document.body.dataset.scherm = scherm.naam;
+  if (scherm.naam === 'sessie' && !st.bezig) { ga('vandaag'); return; }
+  let inhoud;
+  try { inhoud = f(scherm.arg); } catch (e) { console.error(e); inhoud = vKapot(e); }
+  el.replaceChildren(inhoud, ...(vol ? [] : [balk()]));
+}
+// vangnet: liever een uitweg dan een leeg scherm midden in je training
+function vKapot(e) {
+  return h('main', { class: 'gewoon' }, h('h1', { text: 'Dit scherm lukt niet' }), h('p', { class: 'sub', text: 'Je trainingen zijn er nog. Probeer het opnieuw. Lukt het weer niet, bewaar dan eerst een back-up.' }),
+    knop('Opnieuw', () => ga('vandaag'), 'groot'), knop('Bewaar een back-up', () => Kopie.bewaar(), 'groot rand'),
+    h('div', { class: 'linkjes' }, linkje('Zet een back-up terug', () => Kopie.kies()), st.bezig ? linkje('Gooi de open training weg', () => { st.bezig = null; bewaar(); ga('vandaag'); }) : null),
+    h('p', { class: 'versie', text: `Stuur dit naar Claude: ${e && e.message} (scherm ${scherm.naam}, versie ${document.documentElement.dataset.versie})` }));
+}
+function balk() {
+  const t = (naam, tekst) => h('button', { type: 'button', class: 'tab', 'aria-current': scherm.naam === naam ? 'page' : null, onclick: () => ga(naam) }, icoon(naam), h('span', { text: tekst }));
+  return h('nav', { class: 'balk', 'aria-label': 'Hoofdmenu' }, t('vandaag', 'Vandaag'), t('week', 'Week'), t('voortgang', 'Voortgang'));
+}
+const kopTerug = (titel, naar) => h('header', { class: 'kop-terug' }, h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Terug', onclick: () => ga(naar) }, icoon('terug')), h('h1', { text: titel }));
+
+// ---------- Doelen als tekst ----------
+const modusNaam = (oef, k) => (k && k.modus === 'zakken' && OEFENINGEN[oef].zakken ? OEFENINGEN[oef].zakken.naam : OEFENINGEN[oef].naam);
+const beeldVan = (oef, k) => (oef === 'split' ? OEFENINGEN.split.stappen[k ? k.modus : 'stap1'].beeld : k && k.modus === 'zakken' ? OEFENINGEN[oef].zakken.beeld : OEFENINGEN[oef].beeld);
+function doelTekst(oef, k, sets) {
+  const basis = `${sets ? sets + ' × ' : ''}${k.herh}`;
+  if (oef === 'split') return basis + (k.modus === 'stap3' ? `, 2 × ${getal(k.kg)} kilo` : '');
+  if (k.modus === 'zakken') return basis + ' zakken';
+  return basis + (k.kg ? `, +${getal(k.kg)} kilo` : '');
+}
+const DEEL = {
+  warm: ['Opwarmen', 10], warmthuis: ['Opwarmen', 5], vallen: ['Vallen oefenen', 10], pullmax: ['Pull-ups testen', 5], klimtest: ['Je niveau bepalen', 50], dipmax: ['Dips testen', 5], splittest: ['Benen testen', 8],
+  pull: ['Pull-ups', 6], techniek: ['Techniek', 15], hard: ['Moeilijke routes', 40], dip: ['Dips', 9], pushextra: ['Push-ups erna', 4], push: ['Push-ups', 9], split: ['Split squats', 10], vrij: ['Klimmen', 60],
+};
+// de onderdelen van een training, met de push-ups die na de dips horen
+function delenVan(soort, o = {}) {
+  const l = R.onderdelen(st, soort, o), i = l.indexOf('dip'), extra = i < 0 ? 0 : R.pushErbij(st.kracht.dip, { soort, half: o.half });
+  if (extra) l.splice(i + 1, 0, 'pushextra');
+  return { delen: l, extra };
+}
+function deelRegel(deel, p, soort) {
+  const o = { soort, half: p.half }, k = st.kracht;
+  const kr = oef => (k[oef] ? doelTekst(oef, k[oef], R.aantalSets(oef, k[oef], p.week, o)) : '');
+  if (['pull', 'dip', 'push', 'split'].includes(deel)) return [deel === 'pull' || deel === 'dip' ? modusNaam(deel, k[deel]).replace(', alleen zakken', '') : DEEL[deel][0], kr(deel)];
+  if (deel === 'pushextra') return [DEEL.pushextra[0], `${R.pushErbij(k.dip, o)} × ${k.push.herh}`];
+  if (deel === 'hard') { const r = R.routes(st, o); return [DEEL.hard[0], `${r.aantal} op niveau ${R.zwaarNiveau(st)}`]; }
+  if (deel === 'vrij') return [DEEL.vrij[0], soort === 'kort' ? '25 min' : '60 min'];
+  return [DEEL[deel][0], `${DEEL[deel][1]} min`];
+}
+
+// ---------- Vandaag ----------
+function wandNu(dag) {
+  const begin = st.basis ? R.plus(st.basis, -1) : st.start, tot = R.WEKEN * 7;
+  const plek = d => Math.max(0, Math.min(1, R.verschil(begin, d) / tot)), grepen = [], w = R.weekNr(st, dag);
+  if (!st.basis) for (let i = 0; i <= tot; i += 7) { grepen.push({ t: i / tot }); if (i < tot) grepen.push({ t: (i + 2) / tot }); }
+  else for (let i = 0; i <= tot; i++) {
+    const d = R.plus(begin, i), s = st.sessies.find(x => x.datum === d || (i === 0 && x.datum < d));
+    if (s) grepen.push({ t: i / tot, soort: s.soort, gedaan: true });
+    else if (R.rooster(st, d) !== 'rust' || i === 0) grepen.push({ t: i / tot });
+  }
+  const week = w < 1 ? 'voor de start' : `week ${Math.min(w, 13)} van 13`;
+  return h('div', { class: 'wandvak', html: Tekening.wand({ week: w, grepen, nu: plek(dag), tekst: `Je klimwand, ${week}: ${Tekening.graden(w)} graden overhang, ${st.sessies.length} trainingen gedaan.` }) });
+}
+function koptekst(dag, p) {
+  const f = p.week >= 1 && p.week <= 13 ? `Week ${p.week} van 13, ${R.FASEN[p.fase].toLowerCase()}` : p.week > 13 ? 'Schema afgerond' : st.basis ? `Week 1 begint ${wanneer(st.basis)}` : 'Voor de start';
+  return h('div', { class: 'boven' }, h('div', {}, h('p', { class: 'datum', text: hoofd(datumLang(dag)) }), h('p', { class: 'fase', text: f })),
+    h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Instellingen', onclick: () => ga('instellingen') }, icoon('tandwiel')));
+}
+const delenLijst = (delen, p, soort) => h('ul', { class: 'delen' }, delen.map(d => { const [a, b] = deelRegel(d, p, soort); return h('li', {}, h('span', { text: a }), h('b', { text: b })); }));
+
+function meevragen(dag, soort) {
+  const tekst = `Ik ga ${datumLang(dag)} boulderen${soort === 'test' ? '' : ' en wat kracht doen'}. Ga je mee?`;
+  if (navigator.share) navigator.share({ text: tekst }).catch(() => {});
+  else if (navigator.clipboard) navigator.clipboard.writeText(tekst).then(() => meld('Tekst gekopieerd. Plak hem in een bericht.'), () => meld(tekst));
+}
+function kanNiet(dag, p) {
+  const zet = (keuze, tekst) => dicht => () => { st.dagen[dag] = { keuze }; bewaar(); dicht(); teken(); if (tekst) meld(tekst); };
+  const di = R.weekdag(dag) === R.DI, les = di ? R.gitaarles(st, R.plus(dag, 2)) : true;
+  vel('Vandaag niet naar de hal',
+    p.soort === 'test' ? h('p', { text: 'De testdag schuift door naar je volgende klimdag.' }) : null,
+    p.soort !== 'test' ? dicht => h('button', { class: 'keuze', type: 'button', onclick: zet('thuis')(dicht) }, h('b', { text: 'Kracht thuis doen' }), h('span', { text: '25 minuten: pull-ups, push-ups en split squats.' })) : null,
+    dicht => h('button', { class: 'keuze', type: 'button', onclick: zet('niet', di && les !== true ? 'Donderdag staat klaar als inhaaldag.' : 'Genoteerd. Het schema gaat gewoon verder.')(dicht) }, h('b', { text: 'Vandaag niets doen' }), h('span', { text: di && les !== true ? 'Dan staat donderdag klaar om te klimmen.' : 'Je hoeft niets in te halen.' })));
+}
+function tochTrainen(dag, p) {
+  const gisteren = st.sessies.some(s => s.datum === R.plus(dag, -1) && R.klimt(s));
+  vel('Toch trainen',
+    gisteren ? h('p', { text: 'Je klom gisteren. Je vingers herstellen langzamer dan je spieren, dus houd het rustig.' }) : null,
+    dicht => ['vol', 'kort', 'lol', 'thuis'].map(s => h('button', { class: 'keuze', type: 'button', onclick: () => { dicht(); ga('check', s); } }, h('b', { text: SOORTEN[s].naam }), h('span', { text: SOORTEN[s].duur }))));
+}
+function gewichtVak(dag) {
+  const g = st.gewicht.find(x => x.datum === dag), laatst = [...st.gewicht].sort((a, b) => (a.datum < b.datum ? 1 : -1))[0];
+  const inp = h('input', { type: 'text', inputmode: 'decimal', id: 'kg', autocomplete: 'off', placeholder: laatst ? getal(laatst.kg) : '', value: g ? getal(g.kg) : null });
+  const doe = () => {
+    const kg = parseFloat(inp.value.replace(',', '.'));
+    if (!(kg >= 40 && kg <= 180)) { fout.textContent = 'Vul je gewicht in kilo in, bijvoorbeeld 80,5.'; inp.focus(); return; }
+    st.gewicht = st.gewicht.filter(x => x.datum !== dag).concat({ datum: dag, kg: Math.round(kg * 10) / 10 }).sort((a, b) => (a.datum < b.datum ? -1 : 1));
+    const tip = R.gewichtTip(st, dag); if (tip) st.tipOp = dag;
+    bewaar(); teken();
+    if (tip) vel('Je gewicht staat stil', h('p', { text: 'Je bent drie weken niet aangekomen. Eet iets meer, bijvoorbeeld een extra bak kwark met muesli per dag. Dat is genoeg.' }));
+    else meld('Gewicht bewaard.');
+  };
+  const fout = h('p', { class: 'fout', 'aria-live': 'polite' });
+  return h('form', { class: 'gewicht', onsubmit: e => { e.preventDefault(); doe(); } }, h('label', { for: 'kg', text: g ? 'Gewicht vandaag' : 'Weeg jezelf, als je wilt' }), h('div', { class: 'gewicht-rij' }, inp, h('span', { text: 'kilo' }), knop(g ? 'Wijzig' : 'Bewaar', doe, 'klein')), fout);
+}
+
+function vVandaag() {
+  const dag = vandaag(), p = R.plan(st, dag), gedaan = R.opDag(st, dag), b = st.bezig;
+  const uit = (titel, sub, ...kids) => h('main', { class: 'vandaag' }, koptekst(dag, p), wandNu(dag), h('div', { class: 'inhoud' }, h('h1', { text: titel }), sub ? h('p', { class: 'sub', text: sub }) : null, kids));
+  const volg = R.volgende(st, dag), volgTekst = volg ? `Je volgende training is ${wanneer(volg.dag)}: ${SOORTEN[volg.plan.soort].kort}.` : '';
+
+  if (b) {
+    const oud = b.datum !== dag;
+    return uit(oud ? 'Er staat nog een training open' : 'Je bent bezig', `${SOORTEN[b.soort].naam}, ${oud ? datumLang(b.datum) : `onderdeel ${Math.min(b.stap + 1, b.delen.length)} van ${b.delen.length}`}.`,
+      knop(oud ? 'Afmaken' : 'Ga verder', () => ga('sessie'), 'groot'),
+      h('div', { class: 'linkjes' }, linkje('Stop en bewaar wat ik deed', () => Sessie.klaar()), linkje('Gooi weg', () => Sessie.weg())));
+  }
+  if (gedaan.length && p.soort !== 'blok') {
+    const s = gedaan[gedaan.length - 1];
+    return uit('Dat was het voor vandaag', `${SOORTEN[s.soort].naam} gedaan. ${volgTekst}`, s.nieuws && s.nieuws.length ? [h('h2', { text: 'Volgende keer' }), nieuwsLijst(s.nieuws)] : null, R.weekdag(dag) === 0 ? gewichtVak(dag) : null,
+      h('div', { class: 'linkjes' }, linkje('Toch nog iets doen', () => tochTrainen(dag, p))));
+  }
+  if (p.soort === 'blok') return uit('Even niet klimmen', `Je gaf op ${datumLang(st.blok.sinds)} scherpe pijn of zwelling aan${st.blok.waar && st.blok.waar.length ? ` (${opsom(st.blok.waar.map(x => PLEKKEN[x].toLowerCase()))})` : ''}. Laat een fysiotherapeut of huisarts ernaar kijken voordat je weer begint. Deze app kan niet zien wat er mis is.`,
+    knop('Het is weer goed', () => { st.blok = null; st.terug = true; bewaar(); teken(); meld('Fijn. Je eerste training is kort en rustig.'); }, 'groot'));
+  if (p.soort === 'wacht') return uit(R.verschil(dag, st.start) > 0 ? `${hoofd(wanneer(st.start))} begin je` : 'Je testdag staat nog open', R.verschil(dag, st.start) > 0 ? `Je testdag is ${datumLang(st.start)}. Reken op ${SOORTEN.test.duur}.` : 'Doe hem op je volgende klimdag, of begin nu.',
+    knop('Bekijk de oefeningen', () => ga('uitleg'), 'groot'), h('div', { class: 'linkjes' }, linkje('Begin nu al', () => ga('check', 'test')), linkje('Vraag iemand mee', () => meevragen(st.start, 'test'))),
+    delenLijst(delenVan('test').delen, p, 'test'),
+    h('p', { class: 'mee' }, h('b', { text: 'Neem mee: ' }), 'klimschoenen, water, iets te eten en een opgeladen telefoon.'));
+  if (p.soort === 'klaar') return uit('Je route is af', 'Dertien weken klimmen zitten erop. Bij Voortgang zie je wat er veranderd is.', knop('Bekijk je voortgang', () => ga('voortgang'), 'groot'),
+    h('div', { class: 'linkjes' }, linkje('Kopieer voor Claude', () => Kopie.claude()), linkje('Gewoon doortrainen', () => tochTrainen(dag, p))));
+  if (['test', 'vol', 'lol', 'kort', 'thuis'].includes(p.soort)) {
+    const waarom = { 'dinsdag-gemist': 'Je miste dinsdag, dus je haalt het vandaag in.', terug: 'Je bent net terug, dus kort en rustig.', 'gitaarles-onbekend': 'Alleen als je vandaag geen gitaarles hebt.', 'test-later': 'De testdag schuift op. Eerst een rustige week.' }[p.reden];
+    const half = p.half === 'rustweek' ? 'Rustweek: alles half.' : p.half === 'pauze' ? 'Na je pauze begin je met de helft.' : null;
+    const th = p.soort === 'vol' ? `Thema: ${thema(p.week).titel.toLowerCase()}.` : null;
+    const { delen } = delenVan(p.soort, { open: p.open, half: p.half }), duur = p.half && p.soort === 'vol' ? 'een uur' : SOORTEN[p.soort].duur;
+    return uit(SOORTEN[p.soort].naam, [waarom, half, th, `Ongeveer ${duur}.`].filter(Boolean).join(' '),
+      R.oranjeTeLang(st, dag) ? h('p', { class: 'let-op', text: 'Je hebt al twee weken ergens last van. Ga er een keer mee naar een fysiotherapeut.' }) : null,
+      knop('Start', () => ga('check', p.soort), 'groot'),
+      h('div', { class: 'linkjes' }, p.soort === 'vol' ? linkje('Korter', () => ga('check', 'kort')) : null, linkje('Kan niet', () => kanNiet(dag, p)), p.soort !== 'thuis' ? linkje('Vraag iemand mee', () => meevragen(dag, p.soort)) : null),
+      delenLijst(delen, p, p.soort));
+  }
+  const open = p.open && p.open.length ? p.open : null;
+  return uit('Rust', p.reden === 'kan-niet' ? `Vandaag niet. ${volgTekst}` : volgTekst,
+    open ? h('div', { class: 'open' }, h('p', { text: `Van dinsdag staan je ${opsom(open.map(o => (o === 'dip' ? 'push-ups' : 'split squats')))} nog open. Een kwartier thuis is genoeg.` }), knop('Nu doen', () => ga('check', 'krachtthuis'), '')) : null,
+    R.weekdag(dag) === 0 ? gewichtVak(dag) : null,
+    h('div', { class: 'linkjes' }, linkje('Toch trainen', () => tochTrainen(dag, p)), linkje('Bekijk de oefeningen', () => ga('uitleg'))));
+}
+
+const REDEN = {
+  meer: d => `Volgende keer ${d}`, zwaarder: d => `Een zwaardere stap: ${d}`, gelijk: d => `Nog een keer ${d}, want je was op`, nogeens: d => `Nog een keer ${d}`, terug: d => `Een stapje terug: ${d}`,
+  testdag: () => 'Op je volgende testdag kijk je of er een hele lukt', rustweek: d => `Blijft ${d} in de rustweek`, pauze: d => `Blijft ${d} na je pauze`, kort: d => `Blijft ${d} na een korte training`, oranje: d => `Blijft ${d} zolang het gevoelig is`, 'nieuwe-set': d => `Blijft ${d}, want er is een set bij gekomen`, gestopt: d => `Blijft ${d}, want je deed niet alle sets`,
+};
+const nieuwsLijst = n => h('ul', { class: 'delen nieuws' }, n.map(x => (x.niveau ? h('li', {}, h('span', { text: 'Klimniveau' }), h('b', { text: `Naar niveau ${x.niveau}` })) : h('li', {}, h('span', { text: OEFENINGEN[x.oef].naam.replace(' met je voeten omhoog', '') }), h('b', { text: REDEN[x.reden](doelTekst(x.oef, x.wordt) + (x.oef === 'split' && x.reden === 'zwaarder' ? `, ${OEFENINGEN.split.stappen[x.wordt.modus].kort}` : '')) })))));
+
+// ---------- Stoplicht vooraf ----------
+function vCheck(soort) {
+  const waar = new Set();
+  const start = check => Sessie.begin(soort, check);
+  const vak = h('div', { class: 'check-vervolg' });
+  const kies = kleur => {
+    vak.replaceChildren();
+    if (kleur === 'groen') { start({ kleur }); return; }
+    const chips = h('div', { class: 'chips' }, Object.entries(PLEKKEN).map(([k, n]) => h('button', { type: 'button', class: 'chip', 'aria-pressed': 'false', onclick: e => { waar.has(k) ? waar.delete(k) : waar.add(k); e.currentTarget.setAttribute('aria-pressed', waar.has(k)); fout.textContent = ''; } }, n)));
+    const fout = h('p', { class: 'fout', 'aria-live': 'polite' });
+    const door = () => {
+      if (!waar.size) { fout.textContent = 'Kies eerst waar je het voelt.'; return; }
+      const c = { kleur, waar: [...waar] };
+      if (kleur === 'rood') { st.blok = { sinds: vandaag(), waar: c.waar }; bewaar(); ga('vandaag'); } else start(c);
+    };
+    vak.append(h('h2', { text: 'Waar voel je het?' }), chips, h('p', { class: 'sub', text: STOPLICHT[kleur].doen }), fout, knop(kleur === 'rood' ? 'Vandaag niet klimmen' : 'Start rustig', door, 'groot'));
+    vak.scrollIntoView({ behavior: Tekening.rustig() ? 'auto' : 'smooth', block: 'end' });
+  };
+  const rij = k => h('button', { type: 'button', class: `stop ${k}`, onclick: e => { document.querySelectorAll('.stop').forEach(x => x.setAttribute('aria-pressed', x === e.currentTarget)); kies(k); }, 'aria-pressed': 'false' }, h('i', { 'aria-hidden': 'true' }), h('span', {}, h('b', { text: STOPLICHT[k].naam }), h('small', { text: STOPLICHT[k].wat })));
+  return h('main', { class: 'check' }, h('header', { class: 'kop-terug' }, h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Terug', onclick: () => ga('vandaag') }, icoon('terug'))),
+    h('h1', { text: 'Hoe voelen je vingers, ellebogen en schouders?' }), h('div', { class: 'stoplicht' }, rij('groen'), rij('oranje'), rij('rood')), vak);
+}
+
+// ---------- Rust tussen sets ----------
+const Rust = {
+  el: null, tik: null, af: false,
+  start(sec, wat, na) { st.bezig.rust = { tot: Date.now() + sec * 1000, duur: sec, wat, na }; bewaar(); this.toon(); },
+  over() { return st.bezig && st.bezig.rust ? (st.bezig.rust.tot - Date.now()) / 1000 : 0; },
+  toon() {
+    this.weg(false);
+    const r = st.bezig && st.bezig.rust; if (!r) return;
+    if (this.over() <= 0) { st.bezig.rust = null; bewaar(); return; }
+    this.af = false;
+    const cijfer = h('div', { class: 'rust-tijd', role: 'timer' }), vulling = h('div', { class: 'rust-vul' });
+    document.body.dataset.rust = '1';
+    this.el = h('div', { class: 'rust', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Rust' }, vulling, h('div', { class: 'rust-in' }, h('p', { class: 'rust-kop', text: 'Rust' }), cijfer, h('p', { class: 'rust-wat', text: r.wat }),
+      h('div', { class: 'rust-knoppen' }, h('button', { type: 'button', class: 'knop rand', text: '+30 s', onclick: () => { if (!st.bezig.rust) return; st.bezig.rust.tot += 30000; st.bezig.rust.duur += 30; bewaar(); loop(); } }), h('button', { type: 'button', class: 'knop rand', text: 'Sla over', onclick: () => this.weg(true) }))));
+    document.body.append(this.el);
+    const loop = () => {
+      if (!this.el || this.af || !st.bezig || !st.bezig.rust) return;
+      const o = this.over();
+      cijfer.textContent = mmss(Math.ceil(Math.max(0, o)));
+      vulling.style.transform = `scaleY(${Math.max(0, Math.min(1, 1 - o / st.bezig.rust.duur))})`;
+      if (o <= 0 && !this.af) {
+        this.af = true; Geluid.piep(); Tril.speel(3); this.el.classList.add('af'); cijfer.textContent = 'Ga'; this.el.querySelector('.rust-kop').textContent = 'Je kunt weer'; this.el.querySelector('.rust-wat').textContent = r.na || '';
+        this.el.querySelector('.rust-knoppen').remove();
+        this.el.addEventListener('click', () => this.weg(true)); // tikken mag, anders gaat hij vanzelf weg
+        setTimeout(() => this.weg(true), o < -3 ? 0 : 2600);
+      }
+    };
+    loop(); this.tik = setInterval(loop, 200);
+  },
+  weg(wis) { clearInterval(this.tik); delete document.body.dataset.rust; if (this.el) this.el.remove(); this.el = null; if (wis && st.bezig) { st.bezig.rust = null; bewaar(); } },
+};
+
+// ---------- Een training ----------
+const Sessie = {
+  begin(soort, check) {
+    const dag = vandaag(), p = R.plan(st, dag), { delen, extra } = delenVan(soort, { check, half: p.half, open: p.open });
+    st.bezig = { id: Date.now().toString(36), datum: dag, soort, week: p.week, half: p.half, check, delen, stap: 0, begin: Date.now(), warm: [], techniek: [0, 0, 0, 0, 0], test: {}, kracht: {}, routes: [], route: null, over: [], tel: {}, rust: null, extra };
+    bewaar(); Geluid.wek(); Scherm.aan(); ga('sessie');
+  },
+  volgende(over) {
+    const b = st.bezig, d = b.delen[b.stap];
+    if (over) b.over.push(d);
+    b.stap++;
+    bewaar();
+    if (b.stap >= b.delen.length) this.klaar(); else ga('sessie');
+  },
+  terug() { const b = st.bezig; if (b.stap > 0) { b.stap--; bewaar(); ga('sessie'); } },
+  klaar() {
+    const b = st.bezig; Rust.weg(true); Scherm.uit();
+    if (b.test.klim) b.test.klim = schoon(b.test.klim);
+    if (b.telling) b.telling = schoon(b.telling);
+    delete b.test._split;
+    for (let i = b.stap; i < b.delen.length; i++) if (!b.over.includes(b.delen[i]) && !(b.kracht[b.delen[i]] && b.kracht[b.delen[i]].sets.length)) b.over.push(b.delen[i]);
+    const s = { id: b.id, datum: b.datum, soort: b.soort, week: b.week, half: b.half, check: b.check, begin: b.begin, eind: Date.now(), over: b.over, kracht: {}, routes: b.routes.slice() };
+    if (b.route && b.route.pogingen > 0) s.routes.push(Object.assign({}, b.route, { gehaald: false }));
+    for (const [k, u] of Object.entries(b.kracht)) if (u.sets.length) s.kracht[k] = u;
+    if (b.soort === 'test') { s.test = b.test; s.routes = tellingNaarRoutes(b.test.klim); if (!s.routes.length) delete s.test.klim; }
+    if (b.telling) s.routes = s.routes.concat(tellingNaarRoutes(b.telling));
+    const iets = s.routes.length || Object.keys(s.kracht).length || (s.test && Object.keys(s.test).length) || b.stap > 1;
+    if (!iets) { st.bezig = null; bewaar(); ga('vandaag'); meld('Niets bewaard, want je was nog niet begonnen.'); return; }
+    const uit = R.rondAf(st, s, vandaag());
+    Opslag.st = st = uit.st;
+    st.sessies.find(x => x.id === s.id).nieuws = uit.nieuws;
+    if (st.dagen[s.datum]) delete st.dagen[s.datum];
+    bewaar(); ga('klaar', s.id);
+  },
+  weg() { vel('Deze training weggooien?', h('p', { text: 'Wat je vandaag hebt ingevuld, gaat verloren.' }), dicht => knop('Gooi weg', () => { dicht(); Rust.weg(true); Scherm.uit(); st.bezig = null; bewaar(); ga('vandaag'); }, 'groot gevaar'), dicht => knop('Toch bewaren', dicht, 'groot rand')); },
+  stoppen() {
+    vel('Even stoppen?', dicht => h('button', { class: 'keuze', type: 'button', onclick: () => { dicht(); Scherm.uit(); ga('vandaag'); } }, h('b', { text: 'Pauzeer' }), h('span', { text: 'Je gaat later verder waar je was.' })),
+      dicht => h('button', { class: 'keuze', type: 'button', onclick: () => { dicht(); this.klaar(); } }, h('b', { text: 'Stop en bewaar' }), h('span', { text: st.bezig.soort === 'test' ? 'Wat je deed telt mee. De rest schat de app voorzichtig in.' : 'Wat je deed telt mee, de rest sla je over.' })),
+      dicht => h('button', { class: 'keuze', type: 'button', onclick: () => { dicht(); this.weg(); } }, h('b', { text: 'Gooi weg' }), h('span', { text: 'Alsof deze training er niet was.' })));
+  },
+};
+const tellingNaarRoutes = t => Object.entries(t || {}).flatMap(([n, x]) => [...Array(x.ja).fill(true), ...Array(x.nee).fill(false)].map(g => ({ niveau: +n, gehaald: g })));
+
+function vSessie() {
+  const b = st.bezig; if (!b) return vVandaag();
+  const deel = b.delen[b.stap], f = DELEN[deel];
+  if (!b.tel[deel]) { b.tel[deel] = Date.now(); bewaar(); }
+  const kop = h('header', { class: 'ses-kop' },
+    h('div', { class: 'ses-rij' }, h('button', { class: 'rondknop', type: 'button', 'aria-label': b.stap ? 'Vorig onderdeel' : 'Terug', onclick: () => (b.stap ? Sessie.terug() : Sessie.stoppen()) }, icoon('terug')), h('span', { text: `${b.stap + 1} van ${b.delen.length}` }), h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Stoppen', onclick: () => Sessie.stoppen() }, icoon('sluit'))),
+    h('div', { class: 'streepjes', 'aria-hidden': 'true' }, b.delen.map((d, i) => h('i', { class: i < b.stap ? 'af' : i === b.stap ? 'nu' : '' }))));
+  const m = h('main', { class: `sessie deel-${deel}` }, kop, f(b, deel));
+  if (b.rust && Rust.over() > 0) setTimeout(() => Rust.toon()); else if (b.rust) { b.rust = null; bewaar(); }
+  return m;
+}
+const opnieuw = () => { bewaar(); const y = scrollY; teken(); scrollTo(0, y); };
+const voet = (...k) => h('footer', { class: 'voet' }, k);
+const slaOver = () => linkje('Sla over', () => Sessie.volgende(true));
+
+// aftelklok van een onderdeel (15 min techniek, 40 min moeilijk)
+function klokje(b, deel, min) {
+  const e = h('span', { class: 'klokje' });
+  const loop = () => { if (e.isConnected === false && e.dataset.aan) return; e.dataset.aan = '1'; const o = min - Math.floor((Date.now() - b.tel[deel]) / 60000); e.textContent = o > 0 ? `nog ${o} min` : 'tijd zit erop'; e.classList.toggle('om', o <= 0); setTimeout(loop, 5000); };
+  loop(); return e;
+}
+// een getal met min en plus
+function teller(waarde, zet, o = {}) {
+  const uit = h('output', { class: 'getal', 'aria-live': 'polite', text: getal(waarde) });
+  const stap = d => { waarde = Math.max(o.min || 0, Math.min(o.max || 99, waarde + d)); uit.textContent = getal(waarde); zet(waarde); Tril.speel(); };
+  return h('div', { class: 'teller' }, h('button', { type: 'button', 'aria-label': 'Minder', onclick: () => stap(-1) }, '−'), uit, h('button', { type: 'button', 'aria-label': 'Meer', onclick: () => stap(1) }, '+'));
+}
+const uitlegVel = (oef, k) => {
+  const O = OEFENINGEN[oef], z = k && k.modus === 'zakken' && O.zakken;
+  vel(z ? z.naam : O.naam, Tekening.film(beeldVan(oef, k), `Zo doe je ${O.naam}`), h('ol', { class: 'stappen' }, (z ? z.doe : O.doe).map(x => h('li', { text: x }))), h('p', { class: 'let-op', text: O.letop }));
+};
+const vorigeKeer = (oef, k) => {
+  const s = [...st.sessies].reverse().find(x => x.kracht && x.kracht[oef] && !x.kracht[oef].extra);
+  if (!s) return null;
+  const u = s.kracht[oef];
+  return `Vorige keer ${u.sets.join(', ')}${u.doel && u.doel.kg !== k.kg ? ` met ${u.doel.kg ? getal(u.doel.kg) + ' kilo' : 'eigen gewicht'}` : ''}`;
+};
+
+function setjes(b, deel) {
+  const extra = deel === 'pushextra', oef = extra ? 'push' : deel, sleutel = extra ? 'pushextra' : oef;
+  let u = b.kracht[sleutel];
+  if (!u) {
+    const doel = JSON.parse(JSON.stringify(st.kracht[oef]));
+    u = b.kracht[sleutel] = { sets: [], aantal: extra ? b.extra : R.aantalSets(oef, doel, b.week, { soort: b.soort, half: b.half }), doel, reserve: null };
+    if (extra) u.extra = true;
+    bewaar();
+  }
+  const k = u.doel, O = OEFENINGEN[oef], perBeen = oef === 'split';
+  const naam = modusNaam(oef, k), onder = perBeen ? hoofd(O.stappen[k.modus].kort) : k.modus === 'zakken' ? 'In vier tellen naar beneden' : null;
+  if (u.sets.length >= u.aantal) {
+    if (u.reserve == null && !extra) {
+      const kies = r => { u.reserve = r; Sessie.volgende(); };
+      return h('div', { class: 'ses-in vraag' }, h('h1', { text: 'Hoeveel had je er nog gekund?' }), h('p', { class: 'sub', text: `Na je laatste set ${O.naam.toLowerCase()}. Hiermee kiest de app je volgende doel.` }),
+        h('div', { class: 'keuzes' }, [['geen', 'Geen, ik was op'], ['paar', '1 of 2'], ['veel', '3 of meer']].map(([r, t]) => h('button', { type: 'button', class: 'keuze-groot', onclick: () => kies(r), text: t }))),
+        h('div', { class: 'linkjes' }, linkje('Laatste set aanpassen', () => { u.sets.pop(); opnieuw(); })));
+    }
+    return h('div', { class: 'ses-in' }, h('h1', { text: naam }), h('p', { class: 'sub', text: `Gedaan: ${u.sets.join(', ')}.` }), voet(knop('Verder', () => Sessie.volgende(), 'groot')), h('div', { class: 'linkjes' }, linkje('Laatste set aanpassen', () => { u.sets.pop(); u.reserve = null; opnieuw(); })));
+  }
+  let n = k.herh;
+  const nr = u.sets.length + 1, rust = st.inst.rust, laatste = nr >= u.aantal;
+  const klaar = () => {
+    Geluid.wek(); u.sets.push(n); bewaar();
+    if (laatste && !extra && u.sets.some(x => x < k.herh)) u.reserve = 'geen'; // niet gehaald: dan hoef je niets te kiezen
+    if (laatste) { if (extra || u.reserve) Sessie.volgende(); else opnieuw(); } else { opnieuw(); Rust.start(rust, `Daarna set ${nr + 1} van ${u.aantal}`, `Set ${nr + 1} van ${u.aantal}`); }
+  };
+  return h('div', { class: 'ses-in' },
+    h('button', { class: 'filmknop', type: 'button', 'aria-label': `Uitleg bij ${naam}`, onclick: () => uitlegVel(oef, k) }, Tekening.film(beeldVan(oef, k), naam), h('span', { class: 'filmknop-i' }, icoon('uitleg'))),
+    h('h1', { text: naam }), onder ? h('p', { class: 'sub', text: onder + (k.kg ? `, ${perBeen ? '2 × ' : '+'}${getal(k.kg)} kilo` : '') }) : k.kg ? h('p', { class: 'sub', text: `Met ${getal(k.kg)} kilo extra` }) : null,
+    h('p', { class: 'setnr' }, h('b', { text: `Set ${nr} van ${u.aantal}` }), h('span', { text: `doel ${k.herh}${perBeen ? ' per been' : ''}` })),
+    teller(n, v => { n = v; }), h('p', { class: 'vorige', text: (u.sets.length ? `Deze training ${u.sets.join(', ')}` : vorigeKeer(oef, k)) || ' ' }),
+    voet(knop(laatste ? 'Klaar' : `Klaar, rust ${mmss(rust)}`, klaar, 'groot')),
+    h('div', { class: 'linkjes' }, u.sets.length ? linkje('Vorige set aanpassen', () => { u.sets.pop(); opnieuw(); }) : null, u.sets.length ? linkje('Stop deze oefening', () => { u.reserve = 'geen'; Sessie.volgende(); }) : slaOver()));
+}
+
+// routes tellen per niveau: voor de testdag en vrij klimmen
+function tellijst(bron, na) {
+  const t = bron, rij = n => {
+    const x = t[n] = t[n] || { ja: 0, nee: 0 };
+    const doe = w => e => { x[w]++; (t._ = t._ || []).push([n, w]); e.currentTarget.querySelector('b').textContent = x[w]; e.currentTarget.classList.add('vol'); Tril.speel(); na(); };
+    const kn = (w, naam) => h('button', { type: 'button', class: `tel ${w}${x[w] ? ' vol' : ''}`, 'aria-label': `Niveau ${n} ${naam}`, onclick: doe(w) }, icoon(w === 'ja' ? 'vink' : 'sluit'), h('b', { text: x[w] || '' }));
+    return h('li', {}, h('span', { class: 'niv', text: n }), h('small', { text: R.NIVEAUS[n] }), kn('nee', 'niet gehaald'), kn('ja', 'gehaald'));
+  };
+  const l = h('ul', { class: 'niveaus' }, Object.keys(R.NIVEAUS).map(n => rij(+n)));
+  const ongedaan = linkje('Laatste tik ongedaan maken', () => { const z = (t._ || []).pop(); if (!z) return; t[z[0]][z[1]]--; opnieuw(); });
+  return [l, h('div', { class: 'linkjes' }, ongedaan)];
+}
+const TELWOORD = ['nul', 'één', 'twee', 'drie', 'vier', 'vijf', 'zes', 'zeven', 'acht'];
+const schoon = t => { const o = {}; for (const n of Object.keys(R.NIVEAUS)) if (t && t[n] && (t[n].ja || t[n].nee)) o[n] = { ja: t[n].ja, nee: t[n].nee }; return o; };
+
+const DELEN = {
+  warm: (b, deel) => opwarmen(b, OPWARMEN, 'Tien minuten, van rustig naar warm.'),
+  warmthuis: b => opwarmen(b, OPWARMEN_THUIS, 'Vijf minuten is genoeg.'),
+
+  vallen(b) {
+    const n = b.test.vallen || 0, fase = VALLEN.find(v => n < v.tot) || VALLEN[2], klaar = n >= 10;
+    return h('div', { class: 'ses-in' }, h('button', { class: 'filmknop', type: 'button', 'aria-label': 'Uitleg bij vallen', onclick: () => vel('Zo val je', h('ul', { class: 'stappen' }, VALREGELS.map(x => h('li', { text: x })))) }, Tekening.film('vallen', 'Zo land je en rol je door'), h('span', { class: 'filmknop-i' }, icoon('uitleg'))),
+      h('h1', { text: klaar ? 'Vallen zit erin' : fase.t }), h('p', { class: 'sub', text: klaar ? 'Land op twee voeten, zak door en rol door op je rug. Armen gekruist.' : fase.s }), h('p', { class: 'grootgetal' }, h('b', { text: n }), h('span', { text: 'van 10' })),
+      voet(klaar ? knop('Verder', () => Sessie.volgende(), 'groot') : knop('Gevallen', () => { b.test.vallen = n + 1; Tril.speel(); opnieuw(); }, 'groot')), klaar ? null : h('div', { class: 'linkjes' }, linkje('Genoeg geoefend', () => Sessie.volgende())));
+  },
+
+  pullmax: b => maxtest(b, 'pull', 'pull', 'Hoeveel nette pull-ups haal je?', 'Eén set. Begin met gestrekte armen, kin boven de stang, en stop als het niet meer netjes gaat. Nul mag ook.', 3),
+  dipmax(b) {
+    if (st.dipstation == null) return h('div', { class: 'ses-in vraag' }, h('h1', { text: 'Is er een dipstation?' }), h('p', { class: 'sub', text: 'Twee vaste stangen naast elkaar, meestal in de trainingsruimte.' }), h('div', { class: 'keuzes' }, h('button', { type: 'button', class: 'keuze-groot', text: 'Ja', onclick: () => { st.dipstation = true; opnieuw(); } }), h('button', { type: 'button', class: 'keuze-groot', text: 'Nee, dan push-ups', onclick: () => { st.dipstation = false; opnieuw(); } })), h('div', { class: 'linkjes' }, slaOver()));
+    return st.dipstation ? maxtest(b, 'dip', 'dip', 'Hoeveel nette dips haal je?', 'Eén set. Zak tot je bovenarmen ongeveer evenwijdig aan de grond zijn. Nul mag ook.', 3) : maxtest(b, 'push', 'push', 'Hoeveel push-ups met je voeten omhoog?', 'Eén set, voeten op een bankje. Stop als het niet meer netjes gaat.', 12);
+  },
+  splittest(b) {
+    const een = b.test._split === 'ja', zet = v => { if (v) b.test.split = v; delete b.test._split; Sessie.volgende(); };
+    return h('div', { class: 'ses-in vraag' }, Tekening.film(een ? 'split2' : 'split1', 'Split squat'), h('h1', { text: een ? 'En met je achterste voet op een bankje?' : 'Lukken er 8 split squats per been?' }), h('p', { class: 'sub', text: een ? 'Ook 8 per been, zonder te wiebelen.' : 'Achterste voet op de grond. Zak in twee tellen recht naar beneden.' }),
+      h('div', { class: 'keuzes' }, h('button', { type: 'button', class: 'keuze-groot', text: 'Ja, netjes', onclick: () => { if (een) zet('stap2'); else { b.test._split = 'ja'; opnieuw(); } } }), h('button', { type: 'button', class: 'keuze-groot', text: 'Nog niet', onclick: () => zet('stap1') })), h('div', { class: 'linkjes' }, slaOver()));
+  },
+  klimtest(b) {
+    b.test.klim = b.test.klim || {};
+    const uit = h('p', { class: 'sub tussenstand', 'aria-live': 'polite' }), rustig = b.check && b.check.kleur === 'oranje';
+    const reken = () => { const t = schoon(b.test.klim), n = Object.keys(t).length ? R.niveauUitTest(t) : null; uit.textContent = n ? `Je niveau tot nu toe: ${n}` : 'Tik na elke route op het vinkje of het kruisje.'; bewaar(); };
+    reken();
+    return h('div', { class: 'ses-in' }, h('div', { class: 'titelrij' }, h('h1', { text: 'Je niveau' }), klokje(b, 'klimtest', 50)), h('p', { class: 'sub', text: rustig ? 'Begin bij niveau 1 en klim rustig, alleen grote grepen. Stop zodra het gevoelig wordt.' : 'Begin bij niveau 1 en doe twee of drie routes per niveau. Haal je er van een niveau geen een, dan ben je klaar. Het niveau staat als cijfer bij elke route.' }), tellijst(b.test.klim, reken), uit,
+      voet(knop('Klaar met klimmen', () => { b.test.klim = schoon(b.test.klim); Sessie.volgende(); }, 'groot')));
+  },
+
+  pull: setjes, dip: setjes, push: setjes, split: setjes, pushextra: setjes,
+
+  techniek(b) {
+    const t = thema(b.week), af = b.techniek.filter(x => x >= 2).length;
+    return h('div', { class: 'ses-in' }, h('div', { class: 'titelrij' }, h('h1', { text: t.titel }), klokje(b, 'techniek', 15)), h('p', { class: 'groot-tekst', text: t.doe }), h('p', { class: 'goed', text: `Goed als: ${t.goed.charAt(0).toLowerCase() + t.goed.slice(1)}` }),
+      h('p', { class: 'sub', text: `Vijf makkelijke routes, elk twee keer. Niveau ${R.techniekNiveau(st)}${R.techniekNiveau(st) < (st.klimniveau || 1) ? ` of ${st.klimniveau}` : ''}, op ${b.week === 5 ? 'een licht overhangende wand' : 'rechte wanden'}.` }),
+      h('div', { class: 'vijf' }, b.techniek.map((x, i) => h('button', { type: 'button', class: `rondje n${x}`, 'aria-label': `Route ${i + 1}: ${x} van 2 keer`, onclick: () => { b.techniek[i] = (x + 1) % 3; Tril.speel(); opnieuw(); } }, h('b', { text: i + 1 }), h('i'), h('i')))),
+      voet(knop(af >= 5 ? 'Verder' : 'Klaar met techniek', () => Sessie.volgende(), 'groot')), h('div', { class: 'linkjes' }, slaOver()));
+  },
+
+  hard(b) {
+    const o = R.routes(st, { half: b.half }), rustig = b.check && b.check.kleur === 'oranje', n = R.zwaarNiveau(st, b.check), nr = b.routes.length + 1;
+    const lijst = b.routes.length ? h('ul', { class: 'gedaan' }, b.routes.map(r => h('li', { class: r.gehaald ? 'ja' : '' }, h('span', { class: 'niv', text: r.niveau }), `${hoofd(r.wand)}, ${r.pogingen} ${r.pogingen === 1 ? 'poging' : 'pogingen'}`, h('b', { text: r.gehaald ? 'gehaald' : 'niet gehaald' })))) : null;
+    const ongedaan = b.vorig ? linkje('Laatste tik ongedaan maken', () => { Object.assign(b, JSON.parse(b.vorig)); b.vorig = null; opnieuw(); }) : null;
+    if (b.route) {
+      const r = b.route, klaar = gehaald => {
+        Geluid.wek(); b.vorig = JSON.stringify({ route: r, routes: b.routes }); r.pogingen++;
+        const dicht = gehaald || r.pogingen >= o.pogingen;
+        if (dicht) { b.routes.push({ niveau: r.niveau, wand: r.wand, pogingen: r.pogingen, gehaald }); b.route = null; }
+        if (gehaald) Tril.speel(3); else Tril.speel();
+        opnieuw();
+        if (dicht && b.routes.length >= o.aantal) return;
+        Rust.start(st.inst.rustRoute, dicht ? (gehaald ? 'Gehaald! Zoek alvast je volgende route' : 'Zoek alvast je volgende route') : `Daarna poging ${r.pogingen + 1} van ${o.pogingen}`, dicht ? 'Op naar je volgende route' : `Poging ${r.pogingen + 1} van ${o.pogingen}`);
+      };
+      return h('div', { class: 'ses-in' }, h('div', { class: 'titelrij' }, h('h1', { text: `Route ${nr}` }), klokje(b, 'hard', b.half ? 20 : 40)), h('div', { class: 'routekop' }, h('span', { class: 'niv groot', text: r.niveau }), h('div', {}, h('b', { text: hoofd(r.wand) }), h('span', { text: `Poging ${r.pogingen + 1} van ${o.pogingen}` }))),
+        h('p', { class: 'sub', text: r.pogingen === 0 ? 'Bedenk eerst waar je handen en voeten komen. Dan pas klimmen.' : 'Wat ging er mis? Verander één ding.' }),
+        lijst, voet(h('div', { class: 'keuzes' }, h('button', { type: 'button', class: 'keuze-groot', text: 'Niet gehaald', onclick: () => klaar(false) }), h('button', { type: 'button', class: 'keuze-groot ja', text: 'Gehaald', onclick: () => klaar(true) }))),
+        h('div', { class: 'linkjes' }, linkje('Andere route kiezen', () => { if (r.pogingen) b.routes.push({ niveau: r.niveau, wand: r.wand, pogingen: r.pogingen, gehaald: false }); b.route = null; b.vorig = null; opnieuw(); }), ongedaan));
+    }
+    if (b.routes.length >= o.aantal && !b.meer) return h('div', { class: 'ses-in' }, h('h1', { text: `${hoofd(TELWOORD[b.routes.length] || String(b.routes.length))} ${b.routes.length === 1 ? 'route' : 'routes'} gedaan` }), h('p', { class: 'sub', text: 'Genoeg voor vandaag. Stop voordat je helemaal leeg bent.' }), lijst, voet(knop('Verder', () => Sessie.volgende(), 'groot')), h('div', { class: 'linkjes' }, linkje('Nog een route', () => { b.meer = true; opnieuw(); }), ongedaan));
+    const steil = b.routes.filter(r => r.wand === 'steil').length;
+    b.kies = b.kies && b.kies.voor === nr ? b.kies : { voor: nr, niveau: n, wand: rustig ? 'recht' : steil < o.steil ? 'steil' : 'recht' };
+    const wk = (w, t) => h('button', { type: 'button', class: 'chip', 'aria-pressed': b.kies.wand === w ? 'true' : 'false', onclick: () => { b.kies.wand = w; opnieuw(); } }, t);
+    return h('div', { class: 'ses-in' }, h('div', { class: 'titelrij' }, h('h1', { text: b.meer ? `Route ${nr}` : `Route ${nr} van ${o.aantal}` }), klokje(b, 'hard', b.half ? 20 : 40)),
+      h('p', { class: 'sub', text: rustig ? 'Kies grote grepen op een rechte wand, niet boven je niveau.' : `Een route die je net niet haalt, met grote grepen. ${hoofd(TELWOORD[o.steil])} van de ${TELWOORD[o.aantal]} op steil.` }),
+      h('h2', { text: 'Niveau' }), h('div', { class: 'nivkeuze' }, teller(b.kies.niveau, v => { b.kies.niveau = v; document.querySelector('.nivkeuze small').textContent = R.NIVEAUS[v]; bewaar(); }, { min: 1, max: 10 }), h('small', { text: R.NIVEAUS[b.kies.niveau] })),
+      h('h2', { text: 'Wand' }), h('div', { class: 'chips drie' }, wk('steil', 'Steil'), wk('recht', 'Recht'), wk('slab', 'Slab')), lijst,
+      voet(knop('Begin', () => { b.route = { niveau: b.kies.niveau, wand: b.kies.wand, pogingen: 0 }; b.meer = false; opnieuw(); }, 'groot')), h('div', { class: 'linkjes' }, b.routes.length ? linkje('Klaar met klimmen', () => Sessie.volgende()) : slaOver(), ongedaan));
+  },
+
+  vrij(b) {
+    b.telling = b.telling || {};
+    const min = b.soort === 'kort' ? 25 : 60, rustig = b.check && b.check.kleur === 'oranje';
+    return h('div', { class: 'ses-in' }, h('div', { class: 'titelrij' }, h('h1', { text: b.soort === 'kort' ? 'Klimmen' : 'Klim waar je zin in hebt' }), klokje(b, 'vrij', min)), h('p', { class: 'sub', text: rustig ? 'Grote grepen, rechte wanden, niets boven je niveau.' : 'Bijhouden mag, hoeft niet. Tik na een route op het vinkje of het kruisje.' }), tellijst(b.telling, bewaar),
+      voet(knop('Klaar met klimmen', () => { b.telling = schoon(b.telling); Sessie.volgende(); }, 'groot')));
+  },
+};
+function opwarmen(b, lijst, sub) {
+  const af = lijst.every((_, i) => b.warm[i]);
+  return h('div', { class: 'ses-in' }, h('h1', { text: 'Opwarmen' }), h('p', { class: 'sub', text: sub }),
+    h('ul', { class: 'vinklijst' }, lijst.map((x, i) => h('li', {}, h('button', { type: 'button', 'aria-pressed': b.warm[i] ? 'true' : 'false', onclick: () => { b.warm[i] = !b.warm[i]; Tril.speel(); opnieuw(); } }, h('i', {}, icoon('vink')), h('span', {}, h('b', { text: x.t }), h('small', { text: x.s })))))),
+    voet(knop(af ? 'Warm, verder' : 'Verder', () => Sessie.volgende(), 'groot')));
+}
+function maxtest(b, veld, oef, titel, sub, begin) {
+  let n = b.test[veld] != null ? b.test[veld] : begin;
+  return h('div', { class: 'ses-in' }, h('button', { class: 'filmknop', type: 'button', 'aria-label': 'Uitleg', onclick: () => uitlegVel(oef) }, Tekening.film(beeldVan(oef), OEFENINGEN[oef].naam), h('span', { class: 'filmknop-i' }, icoon('uitleg'))), h('h1', { text: titel }), h('p', { class: 'sub', text: sub }), teller(n, v => { n = v; }),
+    voet(knop('Bewaar', () => { b.test[veld] = n; Sessie.volgende(); }, 'groot')), h('div', { class: 'linkjes' }, slaOver()));
+}
+
+// ---------- Klaar ----------
+function vKlaar(id) {
+  const s = st.sessies.find(x => x.id === id); if (!s) return vVandaag();
+  const volg = R.volgende(st, s.datum), nr = st.sessies.length, test = s.soort === 'test', k = st.kracht;
+  const eerste = st.sessies.filter(x => x.soort === 'test').length === 1;
+  const p = { week: volg ? volg.plan.week : 1, half: false };
+  const gehaald = (s.routes || []).filter(r => r.gehaald).length;
+  const oefs = ['pull', st.dipstation === false ? 'push' : 'dip', 'split'];
+  return h('main', { class: 'vandaag klaar' }, wandNu(s.datum), h('div', { class: 'inhoud' },
+    h('h1', { text: test ? (eerste ? 'Je schema is klaar' : 'Getest') : 'Goed gedaan' }),
+    h('p', { class: 'sub', text: test ? `Je klimt op niveau ${st.klimniveau}. Hiermee ga je verder:` : `${s.routes && s.routes.length ? `${gehaald} van ${s.routes.length} routes gehaald. ` : ''}Er zit een nieuwe greep op je wand.` }),
+    test ? h('ul', { class: 'delen' }, oefs.map(o => h('li', {}, h('span', { text: OEFENINGEN[o].naam.replace(' met je voeten omhoog', '') }), h('b', { text: doelTekst(o, k[o], R.aantalSets(o, k[o], Math.max(1, p.week))) }))), h('li', {}, h('span', { text: 'Moeilijke routes' }), h('b', { text: `niveau ${R.zwaarNiveau(st)}` }))) : s.nieuws && s.nieuws.length ? nieuwsLijst(s.nieuws) : null,
+    volg ? h('p', { class: 'mee', text: `Je volgende training is ${wanneer(volg.dag)}: ${SOORTEN[volg.plan.soort].kort}.` }) : null,
+    knop('Klaar', () => ga('vandaag'), 'groot'), test ? h('div', { class: 'linkjes' }, linkje('Bewaar een back-up', () => Kopie.bewaar())) : null));
+}
+
+// ---------- Week ----------
+let weekKijk = null;
+function gitaarVraag() {
+  const d = []; for (let i = 0; d.length < 2; i++) { const x = R.plus(vandaag(), i); if (R.weekdag(x) === R.DO) d.push(x); }
+  const zet = x => () => { st.gitaar = x; bewaar(); teken(); };
+  const chip = (x, t, aan) => h('button', { type: 'button', class: 'chip', 'aria-pressed': aan ? 'true' : 'false', onclick: zet(x) }, t);
+  return h('div', { class: 'vraagje' }, h('p', { text: 'Op welke donderdag heb je gitaarles? Daarna rekent de app om de week verder en houdt hij die avonden vrij.' }), h('div', { class: 'chips' }, d.map(x => chip(x, datumKort(x), R.gitaarles(st, x) === true)), chip('nooit', 'Geen les', st.gitaar === 'nooit')));
+}
+function vWeek() {
+  const dag = vandaag(), nu = Math.max(st.basis ? 1 : 0, Math.min(13, R.weekNr(st, dag))), w = weekKijk == null ? nu : weekKijk;
+  const ma = st.basis ? R.plus(st.basis, (w - 1) * 7) : R.maandag(dag > st.start ? dag : st.start), dagen = Array.from({ length: 7 }, (_, i) => R.plus(ma, i));
+  const straks = dagen[6] >= dag ? R.vooruit(st, dag, dagen[6]) : {};
+  const rij = d => {
+    const s = R.opDag(st, d), keuze = (st.dagen[d] || {}).keuze, soort = d < dag ? R.rooster(st, d) : straks[d].soort;
+    let wat = 'Rust', staat = '', kan = false;
+    if (s.length) { wat = SOORTEN[s[s.length - 1].soort].naam; staat = 'gedaan'; }
+    else if (keuze === 'niet') { wat = 'Kan niet'; staat = 'niet'; kan = d >= dag; }
+    else if (soort !== 'rust' && SOORTEN[soort]) { wat = SOORTEN[soort].naam; staat = d < dag ? 'gemist' : 'komt'; kan = d >= dag; }
+    else if (R.gitaarles(st, d) === true) wat = 'Gitaarles';
+    const doe = () => { if (keuze === 'niet') { delete st.dagen[d]; bewaar(); teken(); } else vel(hoofd(datumLang(d)), h('p', { text: `Er staat ${SOORTEN[soort].kort} gepland.` }), dicht => knop('Kan niet op deze dag', () => { st.dagen[d] = { keuze: 'niet' }; bewaar(); dicht(); teken(); }, 'groot'), dicht => (d === dag ? null : knop('Vraag iemand mee', () => { dicht(); meevragen(d, soort); }, 'groot rand'))); };
+    const kids = [h('span', { class: 'wd', text: DAGEN[R.weekdag(d)].slice(0, 2) }), h('span', { class: 'dt', text: +d.slice(8, 10) }), h('span', { class: 'wt', text: wat }), h('span', { class: 'sg', text: staat === 'gedaan' ? 'gedaan' : staat === 'gemist' ? 'niet gedaan' : keuze === 'niet' && kan ? 'kan toch' : '' })];
+    return h('li', { class: `${staat} ${d === dag ? 'nu' : ''}` }, kan ? h('button', { type: 'button', onclick: doe }, kids) : h('div', {}, kids));
+  };
+  const th = thema(w), f = R.fase(w);
+  const alle = h('ol', { class: 'weken' }, THEMAS.map((t, i) => { const n = i + 1, van = st.basis ? R.plus(st.basis, i * 7) : R.plus(R.plus(st.start, 1), i * 7), eerste = i === 0 || R.fase(n) !== R.fase(i); return [eerste ? h('li', { class: 'fasekop' }, h('b', { text: R.FASEN[R.fase(n)] })) : null, h('li', { class: n === w && st.basis ? 'nu' : '' }, h('button', { type: 'button', onclick: () => { if (!st.basis) return; weekKijk = n; teken(); scrollTo(0, 0); }, disabled: !st.basis }, h('span', { class: 'niv', text: n }), h('span', {}, h('b', { text: t.titel }), h('small', { text: `vanaf ${datumKort(van)}${R.TESTWEKEN.includes(n) ? ', testdag op zondag' : ''}` }))))]; }));
+  return h('main', { class: 'gewoon' }, h('div', { class: 'weekkop' }, st.basis ? h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Vorige week', disabled: w <= 1, onclick: () => { weekKijk = w - 1; teken(); } }, icoon('terug')) : null, h('div', {}, h('h1', { text: st.basis ? `Week ${w}` : 'Je eerste week' }), h('p', { class: 'fase', text: st.basis ? `${R.FASEN[f]}, ${datumKort(ma)} tot ${datumKort(dagen[6])}` : 'Het schema begint na je testdag' })), st.basis ? h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Volgende week', disabled: w >= 13, onclick: () => { weekKijk = w + 1; teken(); } }, icoon('verder')) : null),
+    st.basis ? h('div', { class: 'themavak' }, h('h2', { text: th.titel }), h('p', { text: th.doe })) : null,
+    h('ul', { class: 'dagen' }, dagen.map(rij)), st.gitaar == null ? gitaarVraag() : null, h('h2', { text: 'Alle weken' }), alle);
+}
+
+// ---------- Voortgang ----------
+// één lijn, begin- en eindwaarde erbij; tik op een punt voor datum en waarde. Met trap: een record dat blijft staan tot het volgende.
+function lijn(punten, o = {}) {
+  const B = 320, H = 116, li = 14, re = 44, bo = 22, on = 24, ys = punten.map(p => p.y), x0 = R.datum(punten[0].x).getTime(), x1 = R.datum(punten[punten.length - 1].x).getTime();
+  let lo = Math.min(...ys), hi = Math.max(...ys); if (o.vanaf0) lo = 0; if (hi - lo < (o.minBereik || 1)) { const m = (hi + lo) / 2, r = (o.minBereik || 1) / 2; lo = o.vanaf0 ? 0 : m - r; hi = Math.max(hi, m + r); }
+  const X = p => li + (x1 === x0 ? (B - li - re) / 2 : (R.datum(p.x).getTime() - x0) / (x1 - x0) * (B - li - re)), Y = p => bo + (1 - (p.y - lo) / (hi - lo)) * (H - bo - on);
+  const eind = punten[punten.length - 1], fmt = v => getal(v) + (o.eenheid ? ' ' + o.eenheid : ''), uit = h('p', { class: 'lijn-uit', 'aria-live': 'polite', text: punten.length > 1 ? `${datumKort(punten[0].x)} tot ${datumKort(eind.x)}` : datumKort(eind.x) });
+  const svg = `<svg viewBox="0 0 ${B} ${H}" role="img" aria-label="${o.naam}: van ${fmt(punten[0].y)} naar ${fmt(eind.y)}"><path class="basis" d="M${li} ${H - on + 6}H${B - re}"/>${punten.length > 1 ? `<path class="lijntje" d="M${punten.map((p, i) => (o.trap && i ? `H${X(p).toFixed(1)}V${Y(p).toFixed(1)}` : `${i ? 'L' : ''}${X(p).toFixed(1)} ${Y(p).toFixed(1)}`)).join('')}"/>` : ''}${punten.map((p, i) => `<circle class="punt${i === punten.length - 1 ? ' laatst' : ''}" cx="${X(p).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="${i === punten.length - 1 ? 5 : 4}"/>`).join('')}${punten.length > 1 ? `<text x="${X(punten[0]).toFixed(1)}" y="${(Y(punten[0]) - 10).toFixed(1)}" class="waarde begin">${getal(punten[0].y)}</text>` : ''}<text x="${(X(eind) + 11).toFixed(1)}" y="${(Y(eind) + 6).toFixed(1)}" class="waarde eind">${getal(eind.y)}</text>${punten.map((p, i) => `<circle class="raak" data-i="${i}" cx="${X(p).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="16"/>`).join('')}</svg>`;
+  const e = h('div', { class: 'lijn', html: svg });
+  e.addEventListener('click', ev => { const c = ev.target.closest('.raak'); if (!c) return; const p = punten[+c.dataset.i]; uit.textContent = `${datumKort(p.x)}: ${fmt(p.y)}`; });
+  return [e, uit];
+}
+function vVoortgang() {
+  const tests = st.sessies.filter(s => s.soort === 'test'), n = st.sessies.length, dag = vandaag(), k = st.kracht, w = R.weekNr(st, dag);
+  const vak = (titel, nu, punten, o) => h('section', { class: 'grafiek' }, h('div', { class: 'titelrij' }, h('h2', { text: titel }), nu ? h('span', { text: nu }) : null), punten.length > 1 ? lijn(punten, Object.assign({ naam: titel }, o)) : punten.length ? h('p', { class: 'leeg' }, h('b', { text: `${o.voor || ''}${getal(punten[0].y)}${o.eenheid ? ' ' + o.eenheid : ''}` }), ` op ${datumKort(punten[0].x)}`) : h('p', { class: 'leeg', text: o.leeg }));
+  const reeks = veld => tests.filter(s => s.test && s.test[veld] != null).map(s => ({ x: s.datum, y: s.test[veld] }));
+  const klim = []; let top = 0, laatst = null; // je zwaarste route tot nu toe: alleen een punt als er een niveau bij komt
+  for (const s of st.sessies) { const m = Math.max(0, ...(s.routes || []).filter(r => r.gehaald).map(r => r.niveau)); if (R.klimt(s)) laatst = s.datum; if (m > top) { top = m; if (klim.length && klim[klim.length - 1].x === s.datum) klim.pop(); klim.push({ x: s.datum, y: m }); } }
+  if (klim.length && laatst > klim[klim.length - 1].x) klim.push({ x: laatst, y: top });
+  const nu = oef => (k[oef] ? `nu ${doelTekst(oef, k[oef], R.aantalSets(oef, k[oef], Math.max(1, w)))}` : null);
+  const gehaald = st.sessies.flatMap(s => s.routes || []).filter(r => r.gehaald).length;
+  const duw = st.dipstation === false ? 'push' : 'dip';
+  return h('main', { class: 'gewoon' }, h('h1', { text: 'Voortgang' }), h('p', { class: 'sub', text: n ? `${n} ${n === 1 ? 'training' : 'trainingen'}, ${gehaald} ${gehaald === 1 ? 'route' : 'routes'} gehaald.` : 'Na je testdag zie je hier waar je begint.' }),
+    vak('Zwaarste route', st.klimniveau ? `je klimt op niveau ${st.klimniveau}` : null, klim, { leeg: 'Het hoogste niveau dat je haalt.', voor: 'niveau ', trap: true, minBereik: 3 }),
+    vak('Pull-ups', nu('pull'), reeks('pull'), { leeg: 'Je maximum op elke testdag.', vanaf0: true, minBereik: 5 }),
+    vak(duw === 'dip' ? 'Dips' : 'Push-ups', nu(duw), reeks(duw), { leeg: 'Je maximum op elke testdag.', vanaf0: true, minBereik: 5 }),
+    h('section', { class: 'grafiek' }, h('div', { class: 'titelrij' }, h('h2', { text: 'Split squats' }), k.split ? h('span', { text: nu('split') }) : null), h('p', { class: 'leeg', text: k.split ? hoofd(OEFENINGEN.split.stappen[k.split.modus].kort) + '.' : 'Van je voet op de grond, naar een bankje, naar dumbbells.' })),
+    vak('Gewicht', null, st.gewicht.map(g => ({ x: g.datum, y: g.kg })), { leeg: 'Op maandag kun je je gewicht invullen.', eenheid: 'kilo', minBereik: 3 }),
+    n ? [h('h2', { text: 'Logboek' }), h('ul', { class: 'logboek' }, [...st.sessies].reverse().map(s => h('li', {}, h('button', { type: 'button', onclick: () => logVel(s) }, h('span', { text: datumKort(s.datum) }), h('b', { text: SOORTEN[s.soort].naam }), icoon('verder')))))] : null,
+    h('div', { class: 'linkjes' }, linkje('Kopieer voor Claude', () => Kopie.claude()), linkje('Bewaar een back-up', () => Kopie.bewaar())));
+}
+function logRegels(s) {
+  const l = [];
+  if (s.check && s.check.kleur !== 'groen') l.push(['Klacht', `${STOPLICHT[s.check.kleur].naam.toLowerCase()}: ${opsom((s.check.waar || []).map(x => PLEKKEN[x].toLowerCase()))}`]);
+  if (s.test) { const t = s.test; if (t.pull != null) l.push(['Pull-ups', `maximaal ${t.pull}`]); if (t.dip != null) l.push(['Dips', `maximaal ${t.dip}`]); if (t.push != null) l.push(['Push-ups', `maximaal ${t.push}`]); if (t.split) l.push(['Split squats', OEFENINGEN.split.stappen[t.split].kort]); }
+  for (const [oef, u] of Object.entries(s.kracht || {})) l.push([oef === 'pushextra' ? 'Push-ups erna' : OEFENINGEN[oef].naam.replace(' met je voeten omhoog', ''), u.sets.join(', ') + (u.doel && u.doel.kg ? ` met ${getal(u.doel.kg)} kilo` : '') + (u.doel && u.doel.modus === 'zakken' ? ' keer zakken' : '')]);
+  const r = s.routes || [];
+  if (r.length) { const per = {}; r.forEach(x => { const o = per[x.niveau] = per[x.niveau] || [0, 0]; o[1]++; if (x.gehaald) o[0]++; }); l.push(['Routes', Object.entries(per).map(([n, [a, b]]) => `niveau ${n}: ${a} van ${b}`).join(', ')]); }
+  if (s.over && s.over.length) l.push(['Overgeslagen', opsom([...new Set(s.over.map(d => DEEL[d][0].toLowerCase()))])]);
+  return l;
+}
+const logVel = s => vel(hoofd(datumLang(s.datum)), h('p', { text: SOORTEN[s.soort].naam }), h('ul', { class: 'delen' }, logRegels(s).map(([a, b]) => h('li', {}, h('span', { text: a }), h('b', { text: b })))), dicht => h('div', { class: 'linkjes' }, linkje('Verwijder deze training', () => { dicht(); vel('Training verwijderen?', h('p', { text: 'Je doelen en je niveau blijven zoals ze nu zijn.' }), d2 => knop('Verwijder', () => { st.sessies = st.sessies.filter(x => x.id !== s.id); bewaar(); d2(); teken(); }, 'groot gevaar'), d2 => knop('Toch niet', d2, 'groot rand')); })));
+
+// ---------- Uitleg ----------
+function vUitleg() {
+  const rij = (titel, sub, f) => h('li', {}, h('button', { type: 'button', onclick: f }, h('span', {}, h('b', { text: titel }), sub ? h('small', { text: sub }) : null), icoon('verder')));
+  const themaVel = (t, i) => vel(t.titel, h('p', { class: 'groot-tekst', text: t.doe }), h('p', { class: 'goed', text: `Goed als: ${t.goed.charAt(0).toLowerCase() + t.goed.slice(1)}` }), h('p', { class: 'sub', text: `Het thema van week ${i + 1}.` }));
+  return h('main', { class: 'gewoon' }, kopTerug('Uitleg', 'vandaag'), h('h2', { text: 'Kracht' }),
+    h('ul', { class: 'lijst' }, rij('Pull-ups', 'Rug en armen', () => uitlegVel('pull', st.kracht.pull)), rij('Dips', 'Borst en triceps', () => uitlegVel('dip', st.kracht.dip)), rij('Push-ups met je voeten omhoog', 'Voor thuis, of als er geen dipstation is', () => uitlegVel('push')), rij('Split squats', 'Benen en billen', () => vel('Split squats', Object.values(OEFENINGEN.split.stappen).map((s, i) => [h('h3', { text: `Stap ${i + 1}: ${s.kort}` }), Tekening.film(s.beeld, s.kort)]), h('ol', { class: 'stappen' }, OEFENINGEN.split.doe.map(x => h('li', { text: x })))))),
+    h('h2', { text: 'Veilig klimmen' }), h('ul', { class: 'lijst' }, rij('Vallen', 'Zo land je', () => vel('Zo val je', Tekening.film('vallen', 'Zo land je en rol je door'), h('ul', { class: 'stappen' }, VALREGELS.map(x => h('li', { text: x }))))), rij('Klachten', 'Wanneer je rustig aan doet en wanneer je stopt', () => vel('Klachten', Object.values(STOPLICHT).map(s => h('div', { class: 'blokje' }, h('h3', { text: s.naam }), h('p', { text: `${s.wat}. ${s.doen}` }))), h('p', { class: 'let-op', text: 'Is het na twee rustige weken niet weg, ga dan ook naar een fysiotherapeut. Dit zijn vuistregels: de app kan niet zien wat er mis is.' }), h('p', { text: 'In deze dertien weken geen hangboard, Kilterboard of Moonboard en geen kleine randjes op steil. Je vingers hebben tijd nodig.' })))),
+    h('h2', { text: 'Spier opbouwen' }), h('ul', { class: 'lijst' }, rij('Eten en slapen', 'Ongeveer 1 kilo per maand erbij', () => vel('Eten en slapen', h('ul', { class: 'delen hoog' }, ETEN.regels.map(([a, b]) => h('li', {}, h('b', { text: a }), h('span', { text: b })))), h('h3', { text: 'Een dag die op ruwweg 150 gram eiwit uitkomt' }), h('ul', { class: 'delen hoog' }, ETEN.dag.map(([a, b]) => h('li', {}, h('b', { text: a }), h('span', { text: b }))))))),
+    h('h2', { text: 'Techniek per week' }), h('ul', { class: 'lijst' }, THEMAS.map((t, i) => rij(`${i + 1}. ${t.titel}`, null, () => themaVel(t, i)))));
+}
+
+// ---------- Instellingen en kopieën ----------
+function vInstellingen() {
+  const schakel = (naam, veld) => h('label', { class: 'schakel' }, h('span', { text: naam }), h('input', { type: 'checkbox', role: 'switch', checked: st.inst[veld], onchange: e => { st.inst[veld] = e.target.checked; bewaar(); if (e.target.checked && veld === 'geluid') { Geluid.wek(); Geluid.piep(); } } }));
+  const rust = (naam, veld, stap) => { const u = h('output', { text: mmss(st.inst[veld]) }), zet = d => () => { st.inst[veld] = Math.max(30, Math.min(300, st.inst[veld] + d)); u.textContent = mmss(st.inst[veld]); bewaar(); }; return h('div', { class: 'schakel' }, h('span', { text: naam }), h('span', { class: 'mini' }, h('button', { type: 'button', 'aria-label': 'Korter', onclick: zet(-stap) }, '−'), u, h('button', { type: 'button', 'aria-label': 'Langer', onclick: zet(stap) }, '+'))); };
+  const dip = (v, t) => h('button', { type: 'button', class: 'chip', 'aria-pressed': st.dipstation === v ? 'true' : 'false', onclick: () => { st.dipstation = v; bewaar(); teken(); } }, t);
+  return h('main', { class: 'gewoon' }, kopTerug('Instellingen', 'vandaag'),
+    h('h2', { text: 'Rusttijd' }), rust('Tussen sets', 'rust', 15), rust('Tussen pogingen', 'rustRoute', 30), schakel('Geluid als je rust voorbij is', 'geluid'), schakel('Trillen', 'trillen'),
+    h('h2', { text: 'Donderdag' }), gitaarVraag(),
+    h('h2', { text: 'Dipstation in de hal' }), h('div', { class: 'chips' }, dip(true, 'Ja'), dip(false, 'Nee, push-ups')),
+    h('h2', { text: 'Je gegevens' }), h('p', { class: 'sub', text: `Alles staat alleen op deze telefoon.${st.backupOp ? ` Laatste back-up: ${datumLang(st.backupOp)}.` : ' Bewaar af en toe een back-up, bijvoorbeeld in iCloud Drive.'}` }),
+    knop('Bewaar een back-up', () => Kopie.bewaar(), 'groot rand'), knop('Zet een back-up terug', () => Kopie.kies(), 'groot rand'), knop('Kopieer voor Claude', () => Kopie.claude(), 'groot rand'),
+    h('div', { class: 'linkjes' }, linkje('Alles wissen', () => vel('Alles wissen?', h('p', { text: 'Je trainingen, je doelen en je gewicht gaan weg. Zonder back-up krijg je ze niet terug.' }), dicht => knop('Wis alles', () => { dicht(); Opslag.st = st = R.nieuw(vandaag()); bewaar(); ga('vandaag'); }, 'groot gevaar'), dicht => knop('Toch niet', dicht, 'groot rand')))),
+    h('p', { class: 'versie', text: `Steil, versie ${document.documentElement.dataset.versie || 'test'}` }));
+}
+const Kopie = {
+  async bewaar() {
+    const naam = `steil-${vandaag()}.json`, tekst = JSON.stringify({ app: 'steil', v: 1, bewaard: new Date().toISOString(), staat: Object.assign({}, st, { bezig: null }) });
+    try {
+      const f = new File([tekst], naam, { type: 'application/json' });
+      if (navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Back-up van Steil' });
+      else { const u = URL.createObjectURL(f), a = h('a', { href: u, download: naam }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
+      st.backupOp = vandaag(); bewaar(); meld('Back-up gemaakt.'); if (scherm.naam === 'instellingen') teken();
+    } catch (e) { if (!e || e.name !== 'AbortError') meld('Back-up maken lukte niet. Probeer het nog een keer.'); }
+  },
+  kies() { const i = h('input', { type: 'file', accept: '.json,application/json', class: 'weg' }); i.addEventListener('change', async () => { const f = i.files[0]; i.remove(); if (f) { let j = null; try { j = JSON.parse(await f.text()); } catch (e) {} this.terug(j); } }); document.body.append(i); i.click(); },
+  terug(j) {
+    if (!j || j.app !== 'steil' || !Opslag.geldig(j.staat)) { meld('Dit is geen back-up van Steil. Kies een bestand dat begint met steil-.'); return; }
+    const d = j.bewaard ? datumLang(R.iso(new Date(j.bewaard))) : 'onbekende datum', a = st.sessies.length, b = j.staat.sessies.length;
+    vel('Back-up terugzetten?', h('p', { text: `De back-up is van ${d} en heeft ${b} ${b === 1 ? 'training' : 'trainingen'}. Op deze telefoon staan er nu ${a}. Die worden vervangen.` }), dicht => knop('Zet terug', () => { Opslag.st = st = Opslag.vul(j.staat); bewaar(); dicht(); ga('vandaag'); meld('Back-up teruggezet.'); }, 'groot'), dicht => knop('Toch niet', dicht, 'groot rand'));
+  },
+  tekst() {
+    const d = vandaag(), w = R.weekNr(st, d), k = st.kracht, r = [`Stand van Steil op ${datumLang(d)} ${d.slice(0, 4)}${w >= 1 ? `, week ${w} van 13 (${R.FASEN[R.fase(w)].toLowerCase()})` : ', nog voor de start'}.`];
+    if (st.klimniveau) r.push(`Klimniveau: ${st.klimniveau} (${R.NIVEAUS[st.klimniveau]}).`);
+    for (const o of ['pull', 'dip', 'push', 'split']) if (k[o]) r.push(`${OEFENINGEN[o].naam}: doel ${doelTekst(o, k[o], R.aantalSets(o, k[o], Math.max(1, w)))}${o === 'split' ? `, ${OEFENINGEN.split.stappen[k[o].modus].kort}` : ''}.`);
+    if (st.blok) r.push(`Klimt niet sinds ${st.blok.sinds} door ${opsom(st.blok.waar || [])}.`); else if (st.oranjeSinds) r.push(`Gevoelig sinds ${st.oranjeSinds}.`);
+    if (st.gewicht.length) r.push(`Gewicht: ${st.gewicht.slice(-10).map(g => `${datumKort(g.datum)} ${getal(g.kg)}`).join('; ')}.`);
+    if (st.sessies.length) r.push('', 'Laatste trainingen:', ...st.sessies.slice(-10).map(s => `- ${datumLang(s.datum)}, ${SOORTEN[s.soort].kort}: ${logRegels(s).map(([a, b]) => `${a.toLowerCase()} ${b}`).join('; ') || 'niets ingevuld'}`));
+    return r.join('\n');
+  },
+  claude() {
+    const t = this.tekst(), toon = () => vel('Kopieer voor Claude', h('p', { text: 'Kopieer deze tekst en plak hem in een chat.' }), h('textarea', { readonly: true, rows: 10, class: 'kopietekst', onfocus: e => e.target.select() }, t));
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => meld('Gekopieerd. Plak het in een chat met Claude.'), toon); else toon();
+  },
+};
+
+// ---------- Eerst op je beginscherm (iPhone) ----------
+// Het icoon en Safari delen hun gegevens niet, dus op een iPhone begin je pas als hij op je beginscherm staat.
+const alsApp = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const moetInstalleren = () => Tril.ios && !alsApp() && !st.sessies.length && !st.bezig && !tochHier();
+const tochHier = () => { try { return !!sessionStorage.getItem('steil.toch'); } catch (e) { return false; } };
+function vInstalleer() {
+  const safari = /Safari\//.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS/.test(navigator.userAgent);
+  const stap = (t, s) => h('li', {}, h('b', { text: t }), h('span', { text: s }));
+  return h('main', { class: 'vandaag' }, wandNu(vandaag()), h('div', { class: 'inhoud' }, h('h1', { text: 'Zet Steil eerst op je beginscherm' }), h('p', { class: 'sub', text: 'Dan werkt hij zonder internet en blijven je trainingen bewaard.' }),
+    h('ol', { class: 'installeer' }, safari ? null : stap('Open deze pagina in Safari', 'In een andere app lukt het soms niet.'), stap('Tik op het deelknopje', 'Het vierkant met een pijl omhoog. Zie je het niet, tik dan eerst op de drie puntjes.'), stap('Kies “Zet op beginscherm”', 'Scrol een stukje naar beneden als je het niet ziet staan.'), stap('Open Steil via het icoon', 'En daarna altijd via het icoon, want Safari en het icoon delen hun gegevens niet.')),
+    h('div', { class: 'linkjes' }, linkje('Toch hier openen', () => { try { sessionStorage.setItem('steil.toch', '1'); } catch (e) {} ga('vandaag'); }))));
+}
+
+// ---------- Start ----------
+const SCHERMEN = { vandaag: vVandaag, check: vCheck, sessie: vSessie, klaar: vKlaar, week: vWeek, voortgang: vVoortgang, uitleg: vUitleg, instellingen: vInstellingen, installeer: vInstalleer };
+function start() {
+  Opslag.laad(); st = Opslag.st;
+  let dagNu = vandaag();
+  if (moetInstalleren()) scherm = { naam: 'installeer' };
+  else if (st.bezig && st.bezig.datum === dagNu) { scherm = { naam: 'sessie' }; Scherm.aan(); }
+  teken();
+  document.addEventListener('pointerdown', () => { if (st.bezig) Geluid.wek(); }, { passive: true });
+  addEventListener('error', e => meld(`Er ging iets mis: ${e.message}`));
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState !== 'visible') return;
+    if (st.bezig && scherm.naam === 'sessie') { Scherm.aan(); if (st.bezig.rust && Rust.over() <= 0) Rust.weg(true); }
+    if (vandaag() !== dagNu) { dagNu = vandaag(); weekKijk = null; if (scherm.naam !== 'sessie') teken(); }
+  });
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    const had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(r => r.update().catch(() => {})).catch(() => {});
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (had && !st.bezig) { const e = h('div', { class: 'meld nieuw', role: 'status' }, 'Er is een nieuwe versie.', h('button', { type: 'button', text: 'Vernieuw', onclick: () => location.reload() })); document.body.append(e); } });
+  }
+}
+start();
+
+})();
+</script>
+</body>
+</html>
