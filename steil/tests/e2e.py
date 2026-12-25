@@ -181,6 +181,8 @@ def eerste_testdag(br):
     eq('doelen', [[s['kracht'][o]['modus'], s['kracht'][o]['herh']] for o in ('pull', 'dip', 'split')], [['gewoon', 2], ['gewoon', 4], ['stap2', 8]])
     waar('klaar legt uit waar je begint', all(x in a.tekst() for x in ['Je haalt niveau 2 en gaat 3 oefenen', 'Dinsdag begin je met', 'na de dips, tot je meer dips haalt', '3 sets van 2: doe er 2, rust even, en dat drie keer']), a.tekst())
     a.greep('Klaar'); eq('daarna', a.h1(), 'Klaar voor vandaag'); a.foto('30-klaar-voor-vandaag', True); waar('dinsdag weer', 'Dinsdag Klimmen en kracht 1 uur 45' in a.tekst(), a.tekst())
+    with a.p.expect_download() as d: a.regel('Bewaar een back-up')
+    a.p.wait_for_timeout(100); eq('back-up na de testdag', d.value.suggested_filename, 'steil-2026-12-27.json'); waar('daarna is de regel weg', 'Bewaar een back-up' not in a.tekst())
     a.tik('Instellingen'); a.tik('7 jan'); eq('om de week vrij', a.st()['gitaar'], '2027-01-07')
     a.tik('Schema'); a.foto('31-schema-week-1', True); a.tik('Volgende week'); eq('week 2', a.h1(), 'Week 2'); a.tik('Vandaag'); a.tik('Schema'); eq('springt terug naar nu', a.h1(), 'Week 1'); a.wakker(); a.p.locator('.planken button').nth(5).tap(); eq('week 6 via de plank', a.h1(), 'Week 6')
     a.dag('2026-12-28'); eq('maandag rust', a.h1(), 'Rustdag'); a.foto('32-rust-maandag', True)

@@ -120,7 +120,7 @@ const Kopie = {
       if (navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Back-up van Steil' }); gedeeld = true; }
     } catch (e) { if (e && e.name === 'AbortError') return; } // deelmenu dichtgedaan: niets bewaard
     if (!gedeeld) { const u = URL.createObjectURL(new Blob([tekst], { type: 'application/json' })), a = h('a', { href: u, download: naam }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
-    st.backupOp = vandaag(); bewaar(); meld(gedeeld ? 'Back-up gemaakt.' : `Back-up gemaakt: ${naam}`); if (scherm.naam === 'instellingen') teken();
+    st.backupOp = vandaag(); bewaar(); meld(gedeeld ? 'Back-up gemaakt.' : `Back-up gemaakt: ${naam}`); if (['instellingen', 'vandaag'].includes(scherm.naam)) teken();
   },
   kies() { const i = h('input', { type: 'file', accept: '.json,application/json', class: 'weg' }); i.addEventListener('change', async () => { const f = i.files[0]; i.remove(); if (f) { let j = null; try { j = JSON.parse(await f.text()); } catch (e) {} this.terug(j); } }); document.body.append(i); i.click(); },
   terug(j) {

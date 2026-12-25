@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-versie="14162ab4">
+<html lang="nl" data-versie="08504a82">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -1637,7 +1637,8 @@ function vVandaag() {
     if (oud) return uit({ titel: ['Er staat nog', 'een training', 'open'], beeld: Plaat.klim({ week, gedaan: gedaan() }) }, h('div', { class: 'regels' }, regel(SOORTEN[b.soort].naam, hoofd(datumLang(b.datum)))), grijp('Afmaken', null, () => Sessie.hervat()), kleintjes(klein('Stop en bewaar', () => Sessie.klaar()), klein('Gooi weg', () => Sessie.weg())));
     return uit({ titel: b.pauze ? 'Pauze' : ['Je bent', 'bezig'], klas: b.pauze ? 'hoog' : '', sub: b.pauze ? `Sinds ${kloktijd(b.pauze)}. De klok staat stil.` : null, beeld: b.pauze ? Plaat.rust({ week, gedaan: gedaan() }) : Plaat.klim({ week, gedaan: gedaan() }) }, h('div', { class: 'regels' }, regel(SOORTEN[b.soort].naam, `${bij}.`)), grijp('Ga verder', null, () => Sessie.hervat()), kleintjes(klein('Stoppen', () => Sessie.stoppen())));
   }
-  if (klaarVandaag.length && p.soort !== 'blok') return rustig({ titel: ['Klaar voor', 'vandaag'], klas: 'hoog lang', sub: 'Van rust word je sterker.' }, volg ? straks(volg.dag, volg.plan) : null, R.weekdag(dag) === 0 ? gewichtVak(dag) : null, pijnRegel());
+  if (klaarVandaag.length && p.soort !== 'blok') return rustig({ titel: ['Klaar voor', 'vandaag'], klas: 'hoog lang', sub: 'Van rust word je sterker.' }, volg ? straks(volg.dag, volg.plan) : null, R.weekdag(dag) === 0 ? gewichtVak(dag) : null, pijnRegel(),
+    klaarVandaag.some(s => s.soort === 'test') && st.backupOp !== dag ? regel('Bewaar een back-up', 'Voor als je telefoon stukgaat', () => Kopie.bewaar()) : null);
   if (p.soort === 'blok') {
     const waar = st.blok.waar && st.blok.waar.length ? `Je ${opsom(st.blok.waar.map(x => PLEKKEN[x].toLowerCase()))} waren niet goed` : 'Je had pijn';
     return rustig({ titel: ['Even niet', 'klimmen'], klas: 'hoog lang' }, letopVak(`${waar} op ${datumLang(st.blok.sinds).split(' ').slice(1).join(' ')}. Laat een fysiotherapeut of huisarts ernaar kijken voordat je weer begint. De app kan niet zien wat er mis is.`), h('p', { class: 'sub', style: 'padding:4px 14px', text: 'Je eerste training daarna is kort en rustig.' }), pijnRegel(),
@@ -2200,7 +2201,7 @@ const Kopie = {
       if (navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Back-up van Steil' }); gedeeld = true; }
     } catch (e) { if (e && e.name === 'AbortError') return; } // deelmenu dichtgedaan: niets bewaard
     if (!gedeeld) { const u = URL.createObjectURL(new Blob([tekst], { type: 'application/json' })), a = h('a', { href: u, download: naam }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
-    st.backupOp = vandaag(); bewaar(); meld(gedeeld ? 'Back-up gemaakt.' : `Back-up gemaakt: ${naam}`); if (scherm.naam === 'instellingen') teken();
+    st.backupOp = vandaag(); bewaar(); meld(gedeeld ? 'Back-up gemaakt.' : `Back-up gemaakt: ${naam}`); if (['instellingen', 'vandaag'].includes(scherm.naam)) teken();
   },
   kies() { const i = h('input', { type: 'file', accept: '.json,application/json', class: 'weg' }); i.addEventListener('change', async () => { const f = i.files[0]; i.remove(); if (f) { let j = null; try { j = JSON.parse(await f.text()); } catch (e) {} this.terug(j); } }); document.body.append(i); i.click(); },
   terug(j) {

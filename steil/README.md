@@ -14,7 +14,7 @@ Alles wat je invult blijft op je telefoon. In deze map staat alleen de code.
 - **Schema** toont de dertien weken. Kan een dag niet, dan schuift de rest mee.
 - **Voortgang** toont je moeilijkste route, wat je op elke testdag haalde, je gewicht en je wand met een greep per training.
 - **Uitleg** zit bij elk onderdeel, en bij elkaar onder Schema. Daar staat ook wat je doet als er iets pijn doet.
-- **Instellingen**: rusttijden, geluid, trillen, een vaste vrije donderdag om de week, dipstation, een back-up en een kopie als tekst.
+- **Instellingen**: rusttijden, geluid, trillen, een vaste vrije donderdag om de week, dipstation, een back-up en een kopie als tekst. Na elke testdag vraagt hij zelf of je een back-up wilt bewaren.
 
 ## De regels
 
