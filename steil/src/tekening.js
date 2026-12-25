@@ -5,16 +5,33 @@ const Tekening = (() => {
   const p = a => `${a[0].toFixed(1)} ${a[1].toFixed(1)}`;
   // houding: k hoofd, n nek, hp heup, sL sR schouders (mogen ontbreken), eL hL eR hR armen, kL vL kR vR benen
   const lijnen = j => ({
-    armR: `M${p(j.sR || j.n)}L${p(j.eR)}L${p(j.hR)}`, beenR: `M${p(j.hp)}L${p(j.kR)}L${p(j.vR)}`,
-    romp: `M${p(j.n)}L${p(j.hp)}` + (j.sL ? `M${p(j.sL)}L${p(j.sR)}` : ''),
-    beenL: `M${p(j.hp)}L${p(j.kL)}L${p(j.vL)}`, armL: `M${p(j.sL || j.n)}L${p(j.eL)}L${p(j.hL)}`,
+    armR: `M${p(j.sR || j.n)}L${p(j.eR)}L${p(j.hR)}`, beenR: `M${p(j.pR || j.hp)}L${p(j.kR)}L${p(j.vR)}`,
+    romp: `M${p(j.n)}L${p(j.hp)}` + (j.sL ? `M${p(j.sL)}L${p(j.sR)}` : '') + (j.pL ? `M${p(j.pL)}L${p(j.pR)}` : ''),
+    beenL: `M${p(j.pL || j.hp)}L${p(j.kL)}L${p(j.vL)}`, armL: `M${p(j.sL || j.n)}L${p(j.eL)}L${p(j.hL)}`,
   });
-  const meng = (a, b, t) => { const o = {}; for (const g of Object.keys(a)) o[g] = [a[g][0] + (b[g][0] - a[g][0]) * t, a[g][1] + (b[g][1] - a[g][1]) * t]; return o; };
+  const meng = (a, b, t) => { const o = {}; for (const g of Object.keys(a)) { const c = b[g] || a[g]; o[g] = [a[g][0] + (c[0] - a[g][0]) * t, a[g][1] + (c[1] - a[g][1]) * t]; } return o; };
   const zacht = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const VERLOOP = { zacht, vlot: t => 1 - Math.pow(1 - t, 3), val: t => t * t };
 
-  const popSvg = (j, zij) => {
-    const l = lijnen(j), ver = zij ? ' class="pop-ver"' : '';
-    return `<g class="pop"><path data-d="armR" d="${l.armR}"${ver}/><path data-d="beenR" d="${l.beenR}"${ver}/><path data-d="romp" d="${l.romp}" class="pop-romp"/><path data-d="beenL" d="${l.beenL}"/><path data-d="armL" d="${l.armL}"/><circle data-c="k" cx="${j.k[0]}" cy="${j.k[1]}" r="10.5"/><circle data-c="vR" cx="${j.vR[0]}" cy="${j.vR[1]}" r="5.5" class="pop-schoen${zij ? ' pop-ver2' : ''}"/><circle data-c="vL" cx="${j.vL[0]}" cy="${j.vL[1]}" r="5.5" class="pop-schoen"/></g>`;
+  // Bij de techniekfilms staan alleen handen, voeten, heup en nek vast. Ellebogen en knieën rekent dit uit,
+  // zodat armen en benen altijd even lang blijven.
+  const ARM = 23, BEEN = 28;
+  const knik = (a, c, l, kant) => {
+    const dx = c[0] - a[0], dy = c[1] - a[1], d = Math.min(Math.hypot(dx, dy) || 0.01, 2 * l - 0.01), h = Math.atan2(dy, dx) + kant * Math.acos(d / (2 * l));
+    return [a[0] + l * Math.cos(h), a[1] + l * Math.sin(h)];
+  };
+  function lijf(e, zij, kant) { // e: { hp, n, hL, hR, vL, vR, kop? } ; zij: van opzij, anders op de rug gezien
+    const K = Object.assign(zij ? { aL: 1, aR: 1, bL: -1, bR: -1 } : { aL: -1, aR: 1, bL: 1, bR: -1 }, kant);
+    const l = Math.hypot(e.n[0] - e.hp[0], e.n[1] - e.hp[1]) || 1, u = [(e.n[0] - e.hp[0]) / l, (e.n[1] - e.hp[1]) / l], w = [-u[1], u[0]], kop = e.kop || [0, 0];
+    const naast = (q, b) => [q[0] + w[0] * b, q[1] + w[1] * b], j = Object.assign({}, e, { k: [e.n[0] + u[0] * 18 + kop[0], e.n[1] + u[1] * 18 + kop[1]] });
+    if (!zij) Object.assign(j, { sL: naast(e.n, -13), sR: naast(e.n, 13), pL: naast(e.hp, -6), pR: naast(e.hp, 6) });
+    const sL = j.sL || e.n, sR = j.sR || e.n, pL = j.pL || e.hp, pR = j.pR || e.hp;
+    return Object.assign(j, { eL: knik(sL, e.hL, ARM, K.aL), eR: knik(sR, e.hR, ARM, K.aR), kL: knik(pL, e.vL, BEEN, K.bL), kR: knik(pR, e.vR, BEEN, K.bR) });
+  }
+
+  const popSvg = (j, zij, licht = []) => {
+    const l = lijnen(j), kl = n => { const k = [zij && n.endsWith('R') ? 'pop-ver' : '', licht.includes(n) ? 'pop-licht' : ''].join(' ').trim(); return k ? ` class="${k}"` : ''; };
+    return `<g class="pop"><path data-d="armR" d="${l.armR}"${kl('armR')}/><path data-d="beenR" d="${l.beenR}"${kl('beenR')}/><path data-d="romp" d="${l.romp}" class="pop-romp"/><path data-d="beenL" d="${l.beenL}"${kl('beenL')}/><path data-d="armL" d="${l.armL}"${kl('armL')}/><circle data-c="k" cx="${j.k[0]}" cy="${j.k[1]}" r="10.5"/><circle data-c="vR" cx="${j.vR[0]}" cy="${j.vR[1]}" r="5.5" class="pop-schoen${zij ? ' pop-ver2' : ''}"/><circle data-c="vL" cx="${j.vL[0]}" cy="${j.vL[1]}" r="5.5" class="pop-schoen"/></g>`;
   };
   const zet = (g, j) => {
     const l = lijnen(j);
@@ -59,14 +76,21 @@ const Tekening = (() => {
   function film(naam, alt) {
     const b = BEELD[naam], doos = document.createElement('div');
     doos.className = 'film';
-    doos.innerHTML = `<svg viewBox="${b.vb}" role="img" aria-label="${alt || ''}">${b.achter || ''}${popSvg(b.film[0][0], b.zij)}${b.voor || ''}</svg>`;
-    const svg = doos.firstChild, g = svg.querySelector('.pop');
-    const toon = j => { zet(g, j); gewicht(svg, j); };
+    const bouw = e => (b.techniek ? lijf(e, b.zij, b.kant) : e);
+    doos.innerHTML = `<svg viewBox="${b.vb}" role="img" aria-label="${alt || ''}">${b.achter || ''}${b.teken ? '' : popSvg(bouw(b.film[0][0]), b.zij, b.licht)}${b.voor || ''}<g class="extra"></g></svg>`;
+    const svg = doos.firstChild;
+    // e: houding (nog zonder ellebogen en knieën), i: welk stuk van de film, f: hoe ver in dat stuk
+    const toon = (e, i = 0, f = 0, s = svg) => {
+      if (b.teken) { s.querySelector('.extra').innerHTML = b.teken(i, f); return; }
+      const j = bouw(e); zet(s.querySelector('.pop'), j); gewicht(s, j);
+      if (b.extra) s.querySelector('.extra').innerHTML = b.extra(j, i, f);
+    };
     toon(b.film[0][0]);
     if (rustig()) { // stilstaand: begin en eind naast elkaar
-      const eind = b.film[Math.floor(b.film.length / 2)][0];
+      const i = b.eind != null ? b.eind : Math.floor(b.film.length / 2);
+      if (b.een) { toon(b.film[i][0], i, 0); return doos; }
       const twee = svg.cloneNode(true); doos.append(twee); doos.classList.add('stil');
-      zet(twee.querySelector('.pop'), eind); gewicht(twee, eind);
+      toon(b.film[i][0], i, 0, twee);
       return doos;
     }
     const totaal = b.film.reduce((s, f) => s + f[1], 0);
@@ -77,7 +101,8 @@ const Tekening = (() => {
       if (begin === null) begin = nu;
       let t = (nu - begin) % totaal, i = 0;
       while (t >= b.film[i][1]) { t -= b.film[i][1]; i++; }
-      toon(meng(b.film[i][0], b.film[(i + 1) % b.film.length][0], zacht(t / b.film[i][1])));
+      const f = (VERLOOP[b.film[i][2]] || zacht)(t / b.film[i][1]);
+      toon(meng(b.film[i][0], b.film[(i + 1) % b.film.length][0], f), i, f);
       requestAnimationFrame(stap);
     };
     requestAnimationFrame(stap);
@@ -109,5 +134,5 @@ const Tekening = (() => {
       <g transform="translate(${bx} ${by}) rotate(${-G})">${lagen}${bol}${klimmer}</g>
       <text class="graad" x="${(top[0] + 7).toFixed(1)}" y="${(top[1] + 3).toFixed(1)}">${G}°</text></svg>`;
   }
-  return { film, wand, graden, rustig };
+  return { film, wand, graden, rustig, BEELD, lijf };
 })();

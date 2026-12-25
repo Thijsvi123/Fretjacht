@@ -35,4 +35,6 @@ De bron staat in `src/`. `python3 steil/build.py` maakt er `index.html` en `sw.j
 - `python3 steil/tests/e2e.py`: de hele app op telefoonformaat, ook zonder internet en met een nieuwe versie. Heeft Playwright en Chrome nodig. `SCHEME=dark` voor de donkere modus, `SHOTS=<map>` voor schermafbeeldingen.
 - `python3 steil/src/icoon.py`: tekent de iconen opnieuw
 
+De tekeningen maakt de app zelf: `src/tekening.js` tekent het poppetje en de klimwand, `src/techniek.js` heeft per weekthema een filmpje van een paar houdingen. Het blauwe deel is waar je op let.
+
 Het lettertype is Archivo (SIL Open Font License, zie `archivo-LICENTIE.txt`).

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-versie="7d62ae3d">
+<html lang="nl" data-versie="4ca4fe00">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -22,6 +22,7 @@
 @font-face { font-family: Archivo; src: url(archivo.woff2) format('woff2'); font-weight: 100 900; font-stretch: 62% 125%; font-display: swap; }
 :root {
   color-scheme: light dark;
+  --boven: env(safe-area-inset-top, 0px); --onder: env(safe-area-inset-bottom, 0px);
   --krijt: #F4F6F8; --vlak: #FFFFFF; --inkt: #141B2E; --inkt2: #56607A; --lijn: #D9DEE7; --rand: #828CA4;
   --mat: #1F43E0; --mat-diep: #16319F; --op-mat: #FFFFFF; --mat-tekst: #1F43E0;
   --berk: #E9C48C; --berk2: #CF9F5E; --koraal: #FF5A36; --geel: #FFC21A; --mint: #12A77F; --roze: #E33E8F;
@@ -73,14 +74,14 @@ button:disabled { cursor: default; }
 .fout:empty { display: none; }
 
 /* ---------- Tabbalk ---------- */
-.balk { position: fixed; z-index: 10; bottom: 0; left: 0; right: 0; max-width: 560px; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 12px env(safe-area-inset-bottom); background: var(--vlak); border-top: 1px solid var(--lijn); }
+.balk { position: fixed; z-index: 10; bottom: 0; left: 0; right: 0; max-width: 560px; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); padding: 0 12px var(--onder); background: var(--vlak); border-top: 1px solid var(--lijn); }
 .tab { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 58px; color: var(--inkt2); font-size: 13px; font-weight: 600; text-align: center; }
 .tab[aria-current] { color: var(--inkt); }
 .tab[aria-current] .ic { color: var(--mat-tekst); }
 
 /* ---------- Vandaag ---------- */
-main { padding-top: env(safe-area-inset-top); }
-.vandaag, .gewoon { padding-bottom: calc(env(safe-area-inset-bottom) + 92px); }
+main { padding-top: var(--boven); }
+.vandaag, .gewoon { padding-bottom: calc(var(--onder) + 92px); }
 .boven { display: flex; justify-content: space-between; align-items: flex-start; padding: 12px 20px 0; }
 .boven .rondknop { margin: -4px -10px 0 0; }
 .datum { font-weight: 700; }
@@ -127,7 +128,7 @@ main { padding-top: env(safe-area-inset-top); }
 
 /* ---------- Stoplicht vooraf ---------- */
 .kop-terug { display: flex; align-items: center; gap: 14px; padding: 8px 20px 0; }
-.check { min-height: 100dvh; padding-bottom: calc(env(safe-area-inset-bottom) + 24px); }
+.check { min-height: 100dvh; padding-bottom: calc(var(--onder) + 24px); }
 .check > h1 { padding: 10px 20px 0; }
 .stoplicht { margin-top: 22px; }
 .stop { display: flex; align-items: center; gap: 18px; width: 100%; min-height: 92px; padding: 14px 20px; border-top: 1px solid var(--lijn); }
@@ -142,8 +143,8 @@ main { padding-top: env(safe-area-inset-top); }
 .check-vervolg .fout { margin-top: 10px; }
 
 /* ---------- Training ---------- */
-.sessie { display: flex; flex-direction: column; min-height: 100dvh; padding: 0 20px calc(env(safe-area-inset-bottom) + 6px); }
-.ses-kop { position: sticky; z-index: 5; top: 0; margin: 0 -20px; padding: calc(env(safe-area-inset-top) + 4px) 20px 8px; background: var(--krijt); }
+.sessie { display: flex; flex-direction: column; min-height: 100dvh; padding: 0 20px calc(var(--onder) + 6px); }
+.ses-kop { position: sticky; z-index: 5; top: 0; margin: 0 -20px; padding: calc(var(--boven) + 4px) 20px 8px; background: var(--krijt); }
 .ses-rij { display: flex; justify-content: space-between; align-items: center; color: var(--inkt2); font-weight: 650; }
 .streepjes { display: flex; gap: 4px; }
 .streepjes i { flex: 1; height: 5px; border-radius: 3px; background: var(--lijn); }
@@ -152,9 +153,10 @@ main { padding-top: env(safe-area-inset-top); }
 .ses-in { flex: 1; display: flex; flex-direction: column; padding-top: 14px; }
 .ses-in > h2 { margin-top: 24px; }
 .ses-in h1 { font-size: 36px; }
-.voet { position: sticky; z-index: 4; bottom: 0; margin: auto -20px 0; padding: 18px 20px calc(env(safe-area-inset-bottom) + 4px); background: linear-gradient(transparent, var(--krijt) 16px); }
+.voet { position: sticky; z-index: 4; bottom: 0; margin: auto -20px 0; padding: 18px 20px calc(var(--onder) + 4px); background: linear-gradient(transparent, var(--krijt) 16px); }
 .voet .knop.groot { margin-top: 0; }
-.ses-in > .linkjes { justify-content: center; margin-top: 0; }
+.ses-in > .linkjes, .voet .linkjes { justify-content: center; margin-top: 0; }
+.sessie:has(.voet) { padding-bottom: 0; }
 .titelrij { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
 .klokje { flex: none; color: var(--inkt2); font-weight: 650; font-variant-numeric: tabular-nums; }
 .klokje.om { color: var(--rood-tekst); }
@@ -181,8 +183,25 @@ main { padding-top: env(safe-area-inset-top); }
 .wandje { stroke: var(--berk2); stroke-width: 9; }
 .halter path { stroke: var(--inkt2); stroke-width: 4; }
 .halter rect { fill: var(--inkt2); }
+.paneel { fill: color-mix(in srgb, var(--berk) 42%, var(--vlak)); }
+.boutgat { fill: color-mix(in srgb, var(--berk2) 60%, var(--vlak)); }
+.greep { fill: var(--mint); }
+.pop .pop-licht { stroke: var(--mat-tekst); }
+.blik { stroke: var(--inkt); stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; }
+.ring { fill: none; stroke: var(--mat-tekst); stroke-width: 2.5; }
+.maat { stroke: var(--mat-tekst); stroke-width: 3; stroke-linecap: round; }
+.teen { stroke: var(--koraal); stroke-width: 9; stroke-linecap: round; }
+.nr { fill: #fff; font-size: 14px; font-weight: 800; text-anchor: middle; }
+.lijnroute { fill: none; stroke: var(--inkt); stroke-width: 2; stroke-dasharray: 1 6; stroke-linecap: round; }
+.teken circle { stroke: none; } .teken path { fill: none; stroke: #fff; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.goed-t circle { fill: var(--groen-diep); } .fout-t circle { fill: var(--rood); }
+.onderbeen { stroke: var(--inkt); stroke-width: 19; stroke-linecap: round; }
+.schoen { fill: var(--koraal); stroke: var(--koraal); stroke-width: 3; stroke-linejoin: round; }
+.fles rect { fill: var(--roze); }
 .filmknop { position: relative; display: block; width: 100%; margin-bottom: 14px; padding: 8px 0; border-radius: 16px; background: var(--vlak); overflow: hidden; }
 .deel-vallen .filmknop { padding-bottom: 0; }
+.filmvak { flex: none; margin-bottom: 16px; border-radius: 16px; background: var(--vlak); overflow: hidden; }
+.filmvak .film { height: 184px; }
 .filmknop-i { position: absolute; top: 10px; right: 12px; color: var(--inkt2); }
 
 .setnr { display: flex; gap: 14px; align-items: baseline; margin-top: 12px; font-size: 19px; }
@@ -268,8 +287,11 @@ main { padding-top: env(safe-area-inset-top); }
 .weekkop { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-top: 10px; text-align: center; }
 .weekkop > div { flex: 1; }
 .weekkop > div:first-child { text-align: left; padding-top: 8px; }
-.themavak { margin-top: 20px; }
-.themavak p { margin-top: 4px; color: var(--inkt2); }
+.themavak { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; margin-top: 16px; padding: 4px 0; }
+.themavak b { display: block; font-size: 23px; line-height: 1.15; font-weight: 750; font-stretch: 84%; }
+.themavak small { display: block; margin-top: 4px; font-size: 17px; color: var(--inkt2); }
+.themavak .ic { color: var(--inkt2); }
+.themavak .ic svg { width: 20px; height: 20px; }
 .dagen { margin-top: 20px; border-bottom: 1px solid var(--lijn); }
 .dagen li { border-top: 1px solid var(--lijn); color: var(--inkt2); }
 .dagen li > * { display: grid; grid-template-columns: 30px 30px 1fr auto; align-items: center; gap: 8px; width: 100%; min-height: 52px; }
@@ -326,12 +348,12 @@ main { padding-top: env(safe-area-inset-top); }
 /* ---------- Vellen en meldingen ---------- */
 .vel { width: 100%; max-width: 560px; max-height: 88dvh; margin: auto auto 0; padding: 0; border: 0; border-radius: 22px 22px 0 0; background: var(--vlak); color: var(--inkt); overflow-y: auto; overscroll-behavior: contain; }
 .vel::backdrop { background: rgb(8 12 24 / .55); }
-.vel-in { padding: 0 20px calc(env(safe-area-inset-bottom) + 24px); }
+.vel-in { padding: 0 20px calc(var(--onder) + 24px); }
 .vel-kop { position: sticky; z-index: 2; top: 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 0 -20px 6px; padding: 14px 20px 6px; background: var(--vlak); }
 .vel-kop h2 { font-size: 27px; font-weight: 800; font-stretch: 78%; }
 .vel p + p { margin-top: 10px; }
 .vel h3 { margin-top: 20px; }
-.vel .film { height: 200px; margin: 6px 0 10px; }
+.vel .film { height: 204px; margin: 6px 0 14px; border-radius: 14px; }
 .vel .pop .pop-ver2 { fill: color-mix(in srgb, var(--koraal) 55%, var(--vlak)); }
 .vel p + .keuze { margin-top: 14px; }
 .vel .let-op { background: color-mix(in srgb, var(--geel) 24%, var(--vlak)); }
@@ -343,7 +365,7 @@ ul.stappen li { padding-left: 20px; }
 ul.stappen li::before { content: ''; position: absolute; left: 2px; top: 15px; width: 7px; height: 7px; border-radius: 50%; background: var(--koraal); }
 .blokje h3 { margin-top: 14px; }
 .kopietekst { width: 100%; margin-top: 14px; padding: 12px; border: 2px solid var(--rand); border-radius: 12px; background: var(--krijt); color: var(--inkt); font: 400 16px/1.4 Archivo, sans-serif; }
-.meld { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(env(safe-area-inset-bottom) + 74px); max-width: 528px; margin: auto; padding: 14px 18px; border-radius: 14px; background: var(--inkt); color: var(--krijt); font-weight: 600; }
+.meld { position: fixed; z-index: 60; left: 16px; right: 16px; bottom: calc(var(--onder) + 74px); max-width: 528px; margin: auto; padding: 14px 18px; border-radius: 14px; background: var(--inkt); color: var(--krijt); font-weight: 600; }
 .meld.nieuw { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .meld button { min-height: 48px; margin: -10px 0; font-weight: 750; text-decoration: underline; text-underline-offset: 4px; }
 .hx { position: fixed; left: -200px; top: 0; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
@@ -358,7 +380,7 @@ ul.stappen li::before { content: ''; position: absolute; left: 2px; top: 15px; w
 @keyframes op { from { transform: translateY(40%); } }
 @keyframes in { from { opacity: 0; } }
 @media (max-height: 740px) { /* kleine telefoon: tekening en cijfer iets kleiner, zodat de knop in beeld blijft */
-  .filmknop .film { height: 126px; }
+  .filmknop .film, .filmvak .film { height: 126px; }
   .getal, .grootgetal b { font-size: 100px; }
 }
 @media (max-width: 350px) { h1 { font-size: 34px; } .niveaus li { grid-template-columns: 40px 1fr 58px 58px; } }
@@ -680,9 +702,9 @@ const THEMAS = [
   { titel: 'Stille voeten', doe: 'Kijk naar je voet tot hij staat. Hoor je hem landen, dan doe je de pas over.', goed: 'Je klimt een hele route zonder dat je je voeten hoort.' },
   { titel: 'Precies op je tenen', doe: 'Zet de punt van je schoen op de tree, niet je middenvoet.', goed: 'Je kunt op je tenen draaien zonder je voet te verzetten.' },
   { titel: 'Gestrekte armen', doe: 'Hang aan gestrekte armen zodra je nadenkt of uitrust.', goed: 'Je armen buigen pas op het moment dat je beweegt.' },
-  { titel: 'Heup naar de wand', doe: 'Draai één heup in voordat je reikt. Zo kom je verder met minder kracht.', goed: 'De greep voelt dichterbij dan toen je er recht voor hing.' },
+  { titel: 'Heup naar de wand', doe: 'Draai de heup van je reikende arm naar de wand voordat je reikt. Zo kom je verder met minder kracht.', goed: 'De greep voelt dichterbij dan toen je er recht voor hing.' },
   { titel: 'Voeten vasthouden op steil', doe: 'Trek met je tenen aan de tree en span je buik en billen aan. Kies deze week een licht overhangende wand.', goed: 'Je voeten blijven staan terwijl je een hand verplaatst.' },
-  { titel: 'Vrij been als tegengewicht', doe: 'Strek je vrije been opzij in plaats van een tree te zoeken. Klimmers noemen dit flaggen.', goed: 'Je draait niet meer weg van de wand.' },
+  { titel: 'Vrij been als tegengewicht', doe: 'Strek je vrije been opzij, weg van de kant waar je heen reikt. Klimmers noemen dit flaggen.', goed: 'Je draait niet meer weg van de wand.' },
   { titel: 'Route lezen', doe: 'Wijs vanaf de grond elke hand en voet aan en klim hem daarna precies zo.', goed: 'Je hoeft onderweg niet te stoppen om te zoeken.' },
   { titel: 'Hoge voeten', doe: 'Zet elke voet één tree hoger dan makkelijk voelt.', goed: 'Je duwt jezelf omhoog met je benen en je armen doen weinig.' },
   { titel: 'Rustweek', doe: 'Klim alleen makkelijke routes, met je favoriete thema.', goed: 'Je gaat fris naar huis.' },
@@ -691,7 +713,8 @@ const THEMAS = [
   { titel: 'Rustpunten', doe: 'Zoek in elke route één plek waar je een arm kunt losschudden.', goed: 'Je ademt weer rustig voordat je verder klimt.' },
   { titel: 'Eindproject', doe: 'Kies een route die in week 1 onmogelijk leek en werk hem stukje voor stukje af.', goed: 'Elke poging kom je iets verder.' },
 ];
-const thema = week => THEMAS[Math.max(1, Math.min(13, week || 1)) - 1];
+const themaNr = week => Math.max(1, Math.min(13, week || 1));
+const thema = week => THEMAS[themaNr(week) - 1];
 
 const OEFENINGEN = {
   pull: {
@@ -781,16 +804,33 @@ const Tekening = (() => {
   const p = a => `${a[0].toFixed(1)} ${a[1].toFixed(1)}`;
   // houding: k hoofd, n nek, hp heup, sL sR schouders (mogen ontbreken), eL hL eR hR armen, kL vL kR vR benen
   const lijnen = j => ({
-    armR: `M${p(j.sR || j.n)}L${p(j.eR)}L${p(j.hR)}`, beenR: `M${p(j.hp)}L${p(j.kR)}L${p(j.vR)}`,
-    romp: `M${p(j.n)}L${p(j.hp)}` + (j.sL ? `M${p(j.sL)}L${p(j.sR)}` : ''),
-    beenL: `M${p(j.hp)}L${p(j.kL)}L${p(j.vL)}`, armL: `M${p(j.sL || j.n)}L${p(j.eL)}L${p(j.hL)}`,
+    armR: `M${p(j.sR || j.n)}L${p(j.eR)}L${p(j.hR)}`, beenR: `M${p(j.pR || j.hp)}L${p(j.kR)}L${p(j.vR)}`,
+    romp: `M${p(j.n)}L${p(j.hp)}` + (j.sL ? `M${p(j.sL)}L${p(j.sR)}` : '') + (j.pL ? `M${p(j.pL)}L${p(j.pR)}` : ''),
+    beenL: `M${p(j.pL || j.hp)}L${p(j.kL)}L${p(j.vL)}`, armL: `M${p(j.sL || j.n)}L${p(j.eL)}L${p(j.hL)}`,
   });
-  const meng = (a, b, t) => { const o = {}; for (const g of Object.keys(a)) o[g] = [a[g][0] + (b[g][0] - a[g][0]) * t, a[g][1] + (b[g][1] - a[g][1]) * t]; return o; };
+  const meng = (a, b, t) => { const o = {}; for (const g of Object.keys(a)) { const c = b[g] || a[g]; o[g] = [a[g][0] + (c[0] - a[g][0]) * t, a[g][1] + (c[1] - a[g][1]) * t]; } return o; };
   const zacht = t => (t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2);
+  const VERLOOP = { zacht, vlot: t => 1 - Math.pow(1 - t, 3), val: t => t * t };
 
-  const popSvg = (j, zij) => {
-    const l = lijnen(j), ver = zij ? ' class="pop-ver"' : '';
-    return `<g class="pop"><path data-d="armR" d="${l.armR}"${ver}/><path data-d="beenR" d="${l.beenR}"${ver}/><path data-d="romp" d="${l.romp}" class="pop-romp"/><path data-d="beenL" d="${l.beenL}"/><path data-d="armL" d="${l.armL}"/><circle data-c="k" cx="${j.k[0]}" cy="${j.k[1]}" r="10.5"/><circle data-c="vR" cx="${j.vR[0]}" cy="${j.vR[1]}" r="5.5" class="pop-schoen${zij ? ' pop-ver2' : ''}"/><circle data-c="vL" cx="${j.vL[0]}" cy="${j.vL[1]}" r="5.5" class="pop-schoen"/></g>`;
+  // Bij de techniekfilms staan alleen handen, voeten, heup en nek vast. Ellebogen en knieën rekent dit uit,
+  // zodat armen en benen altijd even lang blijven.
+  const ARM = 23, BEEN = 28;
+  const knik = (a, c, l, kant) => {
+    const dx = c[0] - a[0], dy = c[1] - a[1], d = Math.min(Math.hypot(dx, dy) || 0.01, 2 * l - 0.01), h = Math.atan2(dy, dx) + kant * Math.acos(d / (2 * l));
+    return [a[0] + l * Math.cos(h), a[1] + l * Math.sin(h)];
+  };
+  function lijf(e, zij, kant) { // e: { hp, n, hL, hR, vL, vR, kop? } ; zij: van opzij, anders op de rug gezien
+    const K = Object.assign(zij ? { aL: 1, aR: 1, bL: -1, bR: -1 } : { aL: -1, aR: 1, bL: 1, bR: -1 }, kant);
+    const l = Math.hypot(e.n[0] - e.hp[0], e.n[1] - e.hp[1]) || 1, u = [(e.n[0] - e.hp[0]) / l, (e.n[1] - e.hp[1]) / l], w = [-u[1], u[0]], kop = e.kop || [0, 0];
+    const naast = (q, b) => [q[0] + w[0] * b, q[1] + w[1] * b], j = Object.assign({}, e, { k: [e.n[0] + u[0] * 18 + kop[0], e.n[1] + u[1] * 18 + kop[1]] });
+    if (!zij) Object.assign(j, { sL: naast(e.n, -13), sR: naast(e.n, 13), pL: naast(e.hp, -6), pR: naast(e.hp, 6) });
+    const sL = j.sL || e.n, sR = j.sR || e.n, pL = j.pL || e.hp, pR = j.pR || e.hp;
+    return Object.assign(j, { eL: knik(sL, e.hL, ARM, K.aL), eR: knik(sR, e.hR, ARM, K.aR), kL: knik(pL, e.vL, BEEN, K.bL), kR: knik(pR, e.vR, BEEN, K.bR) });
+  }
+
+  const popSvg = (j, zij, licht = []) => {
+    const l = lijnen(j), kl = n => { const k = [zij && n.endsWith('R') ? 'pop-ver' : '', licht.includes(n) ? 'pop-licht' : ''].join(' ').trim(); return k ? ` class="${k}"` : ''; };
+    return `<g class="pop"><path data-d="armR" d="${l.armR}"${kl('armR')}/><path data-d="beenR" d="${l.beenR}"${kl('beenR')}/><path data-d="romp" d="${l.romp}" class="pop-romp"/><path data-d="beenL" d="${l.beenL}"${kl('beenL')}/><path data-d="armL" d="${l.armL}"${kl('armL')}/><circle data-c="k" cx="${j.k[0]}" cy="${j.k[1]}" r="10.5"/><circle data-c="vR" cx="${j.vR[0]}" cy="${j.vR[1]}" r="5.5" class="pop-schoen${zij ? ' pop-ver2' : ''}"/><circle data-c="vL" cx="${j.vL[0]}" cy="${j.vL[1]}" r="5.5" class="pop-schoen"/></g>`;
   };
   const zet = (g, j) => {
     const l = lijnen(j);
@@ -835,14 +875,21 @@ const Tekening = (() => {
   function film(naam, alt) {
     const b = BEELD[naam], doos = document.createElement('div');
     doos.className = 'film';
-    doos.innerHTML = `<svg viewBox="${b.vb}" role="img" aria-label="${alt || ''}">${b.achter || ''}${popSvg(b.film[0][0], b.zij)}${b.voor || ''}</svg>`;
-    const svg = doos.firstChild, g = svg.querySelector('.pop');
-    const toon = j => { zet(g, j); gewicht(svg, j); };
+    const bouw = e => (b.techniek ? lijf(e, b.zij, b.kant) : e);
+    doos.innerHTML = `<svg viewBox="${b.vb}" role="img" aria-label="${alt || ''}">${b.achter || ''}${b.teken ? '' : popSvg(bouw(b.film[0][0]), b.zij, b.licht)}${b.voor || ''}<g class="extra"></g></svg>`;
+    const svg = doos.firstChild;
+    // e: houding (nog zonder ellebogen en knieën), i: welk stuk van de film, f: hoe ver in dat stuk
+    const toon = (e, i = 0, f = 0, s = svg) => {
+      if (b.teken) { s.querySelector('.extra').innerHTML = b.teken(i, f); return; }
+      const j = bouw(e); zet(s.querySelector('.pop'), j); gewicht(s, j);
+      if (b.extra) s.querySelector('.extra').innerHTML = b.extra(j, i, f);
+    };
     toon(b.film[0][0]);
     if (rustig()) { // stilstaand: begin en eind naast elkaar
-      const eind = b.film[Math.floor(b.film.length / 2)][0];
+      const i = b.eind != null ? b.eind : Math.floor(b.film.length / 2);
+      if (b.een) { toon(b.film[i][0], i, 0); return doos; }
       const twee = svg.cloneNode(true); doos.append(twee); doos.classList.add('stil');
-      zet(twee.querySelector('.pop'), eind); gewicht(twee, eind);
+      toon(b.film[i][0], i, 0, twee);
       return doos;
     }
     const totaal = b.film.reduce((s, f) => s + f[1], 0);
@@ -853,7 +900,8 @@ const Tekening = (() => {
       if (begin === null) begin = nu;
       let t = (nu - begin) % totaal, i = 0;
       while (t >= b.film[i][1]) { t -= b.film[i][1]; i++; }
-      toon(meng(b.film[i][0], b.film[(i + 1) % b.film.length][0], zacht(t / b.film[i][1])));
+      const f = (VERLOOP[b.film[i][2]] || zacht)(t / b.film[i][1]);
+      toon(meng(b.film[i][0], b.film[(i + 1) % b.film.length][0], f), i, f);
       requestAnimationFrame(stap);
     };
     requestAnimationFrame(stap);
@@ -885,7 +933,118 @@ const Tekening = (() => {
       <g transform="translate(${bx} ${by}) rotate(${-G})">${lagen}${bol}${klimmer}</g>
       <text class="graad" x="${(top[0] + 7).toFixed(1)}" y="${(top[1] + 3).toFixed(1)}">${G}°</text></svg>`;
   }
-  return { film, wand, graden, rustig };
+  return { film, wand, graden, rustig, BEELD, lijf };
+})();
+
+// ---------- Tekeningen bij de techniekthema's ----------
+// Eén film per week. Het blauwe deel is waar je op let.
+(() => {
+  const B = Tekening.BEELD, van = (a, b) => Object.assign({}, a, b);
+  const VORM = ['M-10-2C-9-8-3-8 1-7S11-5 11 1S4 7-2 6S-11 4-10-2Z', 'M-9 1C-11-5-4-8 2-7S10-3 9 3S0 8-5 6S-8 4-9 1Z', 'M-11 0C-10-6-2-6 3-7S12-2 10 3S2 6-4 6S-12 5-11 0Z'];
+  const greep = (x, y, s = 1, n = 0) => `<path class="greep" transform="translate(${x} ${y}) scale(${s})" d="${VORM[n % 3]}"/>`;
+  const treden = l => l.map(([x, y], i) => greep(x, y + 5, 0.62, i)).join(''), handen = l => l.map(([x, y], i) => greep(x, y - 1, 1, i)).join('');
+  // de wand recht van voren: multiplex met boutgaten, ruim buiten beeld zodat hij het hele vak vult
+  const gaten = Array.from({ length: 11 * 9 }, (_, i) => `<circle class="boutgat" cx="${-50 + (i % 11) * 30}" cy="${-68 + Math.floor(i / 11) * 30}" r="1.6"/>`).join('');
+  const paneel = `<rect class="paneel" x="-400" y="-200" width="1000" height="600"/>${gaten}`;
+  const mat = '<rect class="matje" x="-400" y="163" width="1000" height="90"/>';
+  // de wand van opzij
+  const zijwand = (x, y, g) => `<g transform="translate(${x} ${y}) rotate(${-g})">${[0, 1, 2, 3, 4, 5].map(i => `<rect class="laag${i % 2}" x="${i * 4}" y="-340" width="4.2" height="480"/>`).join('')}</g>`;
+  const bobbel = (x, y, g, r = 7) => `<ellipse class="greep" transform="translate(${x} ${y}) rotate(${-g})" rx="${r}" ry="${r * 0.62}"/>`;
+  const ring = (q, f, r = 13) => `<circle class="ring" cx="${q[0].toFixed(1)}" cy="${q[1].toFixed(1)}" r="${(r + 5 * (1 - f)).toFixed(1)}"/>`;
+  const vinkje = (x, y) => `<g class="teken goed-t" transform="translate(${x} ${y})"><circle r="11"/><path d="M-5 0.5L-1.5 4L5-4"/></g>`;
+  const kruisje = (x, y) => `<g class="teken fout-t" transform="translate(${x} ${y})"><circle r="11"/><path d="M-4-4L4 4M4-4L-4 4"/></g>`;
+
+  // 1. Stille voeten: je blik blijft op je voet tot hij staat
+  {
+    const h = [[80, 30], [122, 34]], v = [[80, 150], [120, 152], [131, 116]];
+    const a = { n: [101, 68], hp: [101, 112], hL: h[0], hR: h[1], vL: v[0], vR: v[1], kop: [3, 3] };
+    const b = van(a, { vR: [133, 104], n: [100, 67], kop: [5, 4] }), c = van(b, { vR: v[2] });
+    B.t1 = { techniek: true, vb: '22 0 156 166', achter: paneel + handen(h) + treden(v), licht: ['beenR'], eind: 3, film: [[a, 700], [a, 1100], [b, 1000], [c, 900], [c, 500], [c, 900]],
+      extra: (j, i) => (i < 3 ? `<path class="blik" d="M${j.k[0].toFixed(1)} ${j.k[1].toFixed(1)}L${j.vR[0].toFixed(1)} ${j.vR[1].toFixed(1)}"/>` : i < 5 ? ring(j.vR, 1) : '') };
+  }
+  // 2. Precies op je tenen: links de middenvoet, rechts de punt
+  {
+    const schoen = 'M0 0C-6 3-16 4-27 1L-38 0C-47-1-48-12-45-19C-43-25-37-28-31-28L-21-28C-17-20-9-13-2-9C4-6 4-1 0 0Z';
+    const voet = (x, y, hoek, tx) => `<g transform="translate(${x} ${y}) rotate(${hoek.toFixed(1)} ${tx} 0)"><path class="onderbeen" d="M-32-25L-40-120"/><path class="schoen" d="${schoen}"/></g>`;
+    B.t2 = { vb: '0 0 200 150', een: true, eind: 0, film: [[{}, 1600], [{}, 1600]],
+      achter: `<rect class="laag0" x="82" y="-200" width="5" height="600"/><rect class="laag1" x="87" y="-200" width="5" height="600"/><rect class="laag0" x="182" y="-200" width="5" height="600"/><rect class="laag1" x="187" y="-200" width="5" height="600"/><path class="greep" d="M82 104H60C52 104 52 114 58 118L82 132Z"/><path class="greep" d="M182 104H166C158 104 158 114 164 118L182 132Z"/>`,
+      teken: (i, f) => { const z = i ? 1 - f : f; return voet(81, 102, 0, 0) + voet(171, 103, 4 + 15 * z, 0) + kruisje(18, 18) + vinkje(107, 18); } };
+  }
+  // 3. Gestrekte armen: hangen aan je botten, buigen alleen om te bewegen
+  {
+    const h = [[80, 36], [124, 37], [127, 4]], v = [[76, 148], [126, 146]];
+    const a = { n: [101, 82], hp: [101, 125], hL: h[0], hR: h[1], vL: v[0], vR: v[1] }, b = van(a, { n: [107, 50], hp: [104, 93], hR: h[2] });
+    B.t3 = { techniek: true, vb: '16 -16 170 180', achter: paneel + handen(h) + treden(v), licht: ['armL', 'armR'], eind: 0, een: true, film: [[a, 1700], [a, 600], [b, 700], [b, 700]] };
+  }
+  // 4. Heup naar de wand: met je heup erin reik je hoger
+  {
+    const x = 150, a = { n: [114, 82], hp: [110, 125], hL: [146, 54], hR: [144, 58], vL: [146, 160], vR: [146, 154] };
+    const reik = van(a, { hR: [145, 48] }), draai = van(a, { n: [133, 68], hp: [134, 111], hR: [145, 50] }), raak = van(draai, { hR: [145, 23] });
+    B.t4 = { techniek: true, zij: true, vb: '40 4 150 166', achter: zijwand(x, 170, 0) + bobbel(148, 55, 0) + bobbel(148, 22, 0) + bobbel(149, 162, 0, 6), eind: 5, film: [[a, 500], [reik, 900], [a, 200], [a, 800], [draai, 600], [raak, 1500], [raak, 800]],
+      extra: (j, i) => `<path class="maat" d="M${(j.hp[0] + 9).toFixed(1)} ${j.hp[1].toFixed(1)}H146"/>` + (i === 1 ? kruisje(172, 22) : i === 5 ? vinkje(172, 22) : '') };
+  }
+  // 5. Voeten vasthouden op steil
+  {
+    const G = 35, r = G * Math.PI / 180, op = (t, uit = 0) => [172 - t * Math.sin(r) - uit * Math.cos(r), 172 - t * Math.cos(r) + uit * Math.sin(r)];
+    const v = [op(42, 3), op(50, 3)], h = [op(168, 3), op(161, 3), op(183, 3)];
+    const a = { hp: op(91, 17), n: op(133, 26), hL: h[0], hR: h[1], vL: v[0], vR: v[1] }, b = van(a, { hp: op(97, 13), n: op(141, 22), hR: h[2] });
+    B.t5 = { techniek: true, zij: true, vb: '18 -4 178 178', achter: zijwand(172, 172, G) + mat + [op(168), op(183), op(160)].map(q => bobbel(q[0], q[1], G)).join('') + [op(41), op(50)].map(q => bobbel(q[0], q[1], G, 5)).join(''), licht: ['beenL', 'beenR'], eind: 3, film: [[a, 900], [a, 900], [b, 1200], [b, 900]],
+      extra: j => ring([(j.vL[0] + j.vR[0]) / 2, (j.vL[1] + j.vR[1]) / 2], 1, 14) };
+  }
+  // 6. Vrij been als tegengewicht: weg van de kant waar je heen reikt
+  {
+    const h = [[88, 42], [112, 44], [151, 22]], v = [[80, 150], [104, 151]];
+    const a = { n: [100, 80], hp: [100, 122], hL: h[0], hR: h[1], vL: v[0], vR: v[1] }, b = van(a, { vL: [52, 128], hp: [104, 110], n: [107, 67] }), c = van(b, { hp: [108, 101], n: [116, 58], vL: [51, 122], hR: h[2] });
+    B.t6 = { techniek: true, vb: '14 0 166 166', achter: paneel + handen(h) + treden(v), licht: ['beenL'], eind: 3, film: [[a, 700], [a, 800], [b, 800], [c, 1400], [c, 900]] };
+  }
+  // 7. Route lezen: vanaf de grond alles aanwijzen
+  {
+    const g = [[118, 124], [142, 94], [116, 64], [146, 36], [124, 6]], s = [61, 66];
+    const naar = q => { const d = Math.hypot(q[0] - s[0], q[1] - s[1]); return [s[0] + (q[0] - s[0]) / d * 45, s[1] + (q[1] - s[1]) / d * 45]; };
+    const a = { n: [48, 66], hp: [48, 109], hL: [33, 110], vL: [41, 163], vR: [56, 163] }, stap = g.flatMap((q, i) => [[van(a, { hR: naar(q), kop: [3, -i * 0.8] }), 550], [van(a, { hR: naar(q), kop: [3, -i * 0.8] }), 450]]);
+    B.t7 = { techniek: true, vb: '6 -14 176 190', achter: paneel + mat + g.map((q, i) => greep(q[0], q[1], 1.15, i)).join(''), licht: ['armR'], een: true, eind: 9, film: [...stap, [stap[9][0], 1500]],
+      extra: (j, i) => { const n = Math.min(5, Math.floor(i / 2) + 1); return (i < 10 ? ring(g[n - 1], 1, 16) : `<path class="lijnroute" d="M${g.map(q => q.join(' ')).join('L')}"/>`) + g.slice(0, n).map((q, k) => `<text class="nr" x="${q[0]}" y="${q[1] + 5}">${k + 1}</text>`).join(''); } };
+  }
+  // 8. Hoge voeten: je been duwt je omhoog
+  {
+    const h = [[82, 34], [120, 30], [127, -25]], v = [[84, 152], [116, 150], [134, 104]];
+    const a = { n: [101, 72], hp: [101, 115], hL: h[0], hR: h[1], vL: v[0], vR: v[1] }, b = van(a, { vR: v[2], n: [99, 72] }), c = van(a, { vR: v[2], hp: [122, 64], n: [113, 22], hR: h[2], vL: [101, 116] });
+    B.t8 = { techniek: true, vb: '4 -42 194 208', achter: paneel + handen(h) + treden(v), licht: ['beenR'], eind: 3, film: [[a, 700], [a, 900], [b, 900], [c, 1300], [c, 1000]] };
+  }
+  // 9. Rustweek
+  {
+    const a = { hp: [116, 155], n: [127, 114], hL: [89, 131], hR: [84, 135], vL: [70, 158], vR: [62, 158] }, b = van(a, { n: [127.5, 111.5], hL: [89, 130], hR: [84, 134] });
+    B.t9 = { techniek: true, zij: true, kant: { aL: -1, aR: -1, bL: 1, bR: 1 }, vb: '20 62 150 122', achter: zijwand(140, 170, 0) + mat + '<g class="fles"><rect x="34" y="143" width="11" height="20" rx="3"/><rect x="37" y="138" width="5" height="6" rx="1"/></g>', een: true, eind: 0, film: [[a, 1900], [b, 2100]] };
+  }
+  // 10. Hiel en teen: de hiel trekt mee, zodat een hand los kan
+  {
+    const h = [[84, 40], [118, 44], [135, 11]], v = [[88, 151], [118, 150]], H = [153, 82];
+    const a = { n: [101, 80], hp: [101, 122], hL: h[0], hR: h[1], vL: v[0], vR: v[1] }, b = van(a, { hp: [105, 111], n: [100, 68], vR: H }), c = van(b, { hp: [111, 98], n: [107, 55], hR: h[2] });
+    B.t10 = { techniek: true, vb: '14 -10 170 176', achter: paneel + handen(h) + treden(v) + greep(154, 88, 1.3, 1), licht: ['beenR'], eind: 3, film: [[a, 700], [a, 1000], [b, 900], [c, 1400], [c, 900]],
+      extra: (j, i, f) => { const t = i === 0 ? 0 : i === 1 ? f : i === 4 ? 1 - f : 1, r = -1.15 * t; return `<path class="teen" d="M${j.vR[0].toFixed(1)} ${j.vR[1].toFixed(1)}l${(13 * Math.cos(r) * (0.3 + 0.7 * t)).toFixed(1)} ${(13 * Math.sin(r)).toFixed(1)}"/>`; } };
+  }
+  // 11. Vaart gebruiken: eerst zakken, dan afzetten
+  {
+    const h = [[86, 40], [116, 40], [123, 9]], v = [[82, 150], [120, 150]];
+    const a = { n: [101, 76], hp: [101, 119], hL: h[0], hR: h[1], vL: v[0], vR: v[1] }, laag = van(a, { n: [101, 84], hp: [101, 128] }), top = van(a, { n: [106, 53], hp: [103, 96], hR: h[2] });
+    B.t11 = { techniek: true, vb: '16 -12 170 178', achter: paneel + handen(h) + treden(v), licht: ['beenL', 'beenR'], eind: 2, film: [[a, 600], [laag, 330, 'vlot'], [top, 1100], [top, 900]] };
+  }
+  // 12. Rustpunten: één arm gestrekt, de andere losschudden
+  {
+    const h = [[88, 30], [120, 36]], v = [[86, 152], [128, 150]];
+    const a = { n: [101, 72], hp: [103, 115], hL: h[0], hR: h[1], vL: v[0], vR: v[1] }, los = van(a, { n: [103, 76], hp: [107, 119], hR: [127, 118] }), L = van(los, { hR: [121, 119] }), R = van(los, { hR: [133, 113] });
+    const schud = Array.from({ length: 8 }, (_, i) => [i % 2 ? L : R, 170]);
+    B.t12 = { techniek: true, vb: '16 0 170 166', achter: paneel + greep(88, 29, 1.3, 0) + greep(120, 35, 1.1, 1) + treden(v), licht: ['armR'], een: true, eind: 2, film: [[a, 500], [a, 700], [los, 250], ...schud, [los, 900], [los, 700]] };
+  }
+  // 13. Eindproject: elke poging iets verder
+  {
+    const h = [[84, 50], [114, 43], [90, 13], [118, -17], [104, -45]], v = [[84, 150], [118, 148], [120, 121], [89, 108]];
+    const sta = { n: [100, 66], hp: [100, 109], hL: [84, 111], hR: [116, 111], vL: [91, 163], vR: [109, 163] };
+    const s1 = { n: [99, 84], hp: [99, 127], hL: h[0], hR: h[1], vL: v[0], vR: v[1] }, s2 = van(s1, { n: [102, 54], hp: [102, 97], hL: h[2], vR: v[2] }), s3 = van(s2, { n: [105, 27], hp: [104, 70], hR: h[3], vL: v[3] }), s4 = van(s3, { n: [104, -2], hp: [104, 41], hL: [97, -44], hR: [111, -44], vL: [89, 84], vR: [118, 90] });
+    const val = van(sta, { n: [97, 101], hp: [99, 143], hL: [90, 116], hR: [105, 116], kop: [0, 2] });
+    B.t13 = { techniek: true, vb: '-10 -64 220 242', achter: paneel + mat + handen(h.slice(0, 4)) + greep(104, -46, 1.7, 2) + treden([...v, [89, 79], [118, 85]]), een: true, eind: 9,
+      film: [[sta, 600], [s1, 550], [s2, 350], [s2, 330, 'val'], [val, 500], [val, 450], [sta, 500], [s1, 450], [s2, 600], [s3, 550], [s4, 1500], [s4, 900]], extra: (j, i) => (i === 10 ? ring(h[4], 1, 20) : '') };
+  }
 })();
 
 // ---------- Hulp ----------
@@ -1228,15 +1387,17 @@ const Sessie = {
     bewaar(); Geluid.wek(); Scherm.aan(); ga('sessie');
   },
   volgende(over) {
-    const b = st.bezig, d = b.delen[b.stap];
+    const b = st.bezig; if (!b) return;
+    const d = b.delen[b.stap];
     if (over) b.over.push(d);
     b.stap++;
     bewaar();
     if (b.stap >= b.delen.length) this.klaar(); else ga('sessie');
   },
-  terug() { const b = st.bezig; if (b.stap > 0) { b.stap--; bewaar(); ga('sessie'); } },
+  terug() { const b = st.bezig; if (b && b.stap > 0) { b.stap--; bewaar(); ga('sessie'); } },
   klaar() {
-    const b = st.bezig; Rust.weg(true); Scherm.uit();
+    const b = st.bezig; if (!b) return;
+    Rust.weg(true); Scherm.uit();
     if (b.test.klim) b.test.klim = schoon(b.test.klim);
     if (b.telling) b.telling = schoon(b.telling);
     delete b.test._split;
@@ -1271,6 +1432,9 @@ function vSessie() {
     h('div', { class: 'ses-rij' }, h('button', { class: 'rondknop', type: 'button', 'aria-label': b.stap ? 'Vorig onderdeel' : 'Terug', onclick: () => (b.stap ? Sessie.terug() : Sessie.stoppen()) }, icoon('terug')), h('span', { text: `${b.stap + 1} van ${b.delen.length}` }), h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Stoppen', onclick: () => Sessie.stoppen() }, icoon('sluit'))),
     h('div', { class: 'streepjes', 'aria-hidden': 'true' }, b.delen.map((d, i) => h('i', { class: i < b.stap ? 'af' : i === b.stap ? 'nu' : '' }))));
   const m = h('main', { class: `sessie deel-${deel}` }, kop, f(b, deel));
+  // de links horen bij de knop onderaan, zodat ze samen boven de rand van het scherm blijven staan
+  const v = m.querySelector('.ses-in > .voet'), l = v && v.nextElementSibling;
+  if (l && l.classList.contains('linkjes')) v.append(l);
   if (b.rust && Rust.over() > 0) setTimeout(() => Rust.toon()); else if (b.rust) { b.rust = null; bewaar(); }
   return m;
 }
@@ -1294,6 +1458,8 @@ const uitlegVel = (oef, k) => {
   const O = OEFENINGEN[oef], z = k && k.modus === 'zakken' && O.zakken;
   vel(z ? z.naam : O.naam, Tekening.film(beeldVan(oef, k), `Zo doe je ${O.naam}`), h('ol', { class: 'stappen' }, (z ? z.doe : O.doe).map(x => h('li', { text: x }))), h('p', { class: 'let-op', text: O.letop }));
 };
+const themaFilm = week => Tekening.film('t' + themaNr(week), `Tekening bij ${thema(week).titel.toLowerCase()}`);
+const themaVel = week => { const t = thema(week); vel(t.titel, themaFilm(week), h('p', { class: 'groot-tekst', text: t.doe }), h('p', { class: 'goed', text: `Goed als: ${t.goed.charAt(0).toLowerCase() + t.goed.slice(1)}` }), h('p', { class: 'sub', text: `Het thema van week ${themaNr(week)}.` })); };
 const vorigeKeer = (oef, k) => {
   const s = [...st.sessies].reverse().find(x => x.kracht && x.kracht[oef] && !x.kracht[oef].extra);
   if (!s) return null;
@@ -1386,7 +1552,7 @@ const DELEN = {
 
   techniek(b) {
     const t = thema(b.week), af = b.techniek.filter(x => x >= 2).length;
-    return h('div', { class: 'ses-in' }, h('div', { class: 'titelrij' }, h('h1', { text: t.titel }), klokje(b, 'techniek', 15)), h('p', { class: 'groot-tekst', text: t.doe }), h('p', { class: 'goed', text: `Goed als: ${t.goed.charAt(0).toLowerCase() + t.goed.slice(1)}` }),
+    return h('div', { class: 'ses-in' }, h('div', { class: 'filmvak' }, themaFilm(b.week)), h('div', { class: 'titelrij' }, h('h1', { text: t.titel }), klokje(b, 'techniek', 15)), h('p', { class: 'groot-tekst', text: t.doe }), h('p', { class: 'goed', text: `Goed als: ${t.goed.charAt(0).toLowerCase() + t.goed.slice(1)}` }),
       h('p', { class: 'sub', text: `Vijf makkelijke routes, elk twee keer. Niveau ${R.techniekNiveau(st)}${R.techniekNiveau(st) < (st.klimniveau || 1) ? ` of ${st.klimniveau}` : ''}, op ${b.week === 5 ? 'een licht overhangende wand' : 'rechte wanden'}.` }),
       h('div', { class: 'vijf' }, b.techniek.map((x, i) => h('button', { type: 'button', class: `rondje n${x}`, 'aria-label': `Route ${i + 1}: ${x} van 2 keer`, onclick: () => { b.techniek[i] = (x + 1) % 3; Tril.speel(); opnieuw(); } }, h('b', { text: i + 1 }), h('i'), h('i')))),
       voet(knop(af >= 5 ? 'Verder' : 'Klaar met techniek', () => Sessie.volgende(), 'groot')), h('div', { class: 'linkjes' }, slaOver()));
@@ -1483,7 +1649,7 @@ function vWeek() {
   const th = thema(w), f = R.fase(w);
   const alle = h('ol', { class: 'weken' }, THEMAS.map((t, i) => { const n = i + 1, van = st.basis ? R.plus(st.basis, i * 7) : R.plus(R.plus(st.start, 1), i * 7), eerste = i === 0 || R.fase(n) !== R.fase(i); return [eerste ? h('li', { class: 'fasekop' }, h('b', { text: R.FASEN[R.fase(n)] })) : null, h('li', { class: n === w && st.basis ? 'nu' : '' }, h('button', { type: 'button', onclick: () => { if (!st.basis) return; weekKijk = n; teken(); scrollTo(0, 0); }, disabled: !st.basis }, h('span', { class: 'niv', text: n }), h('span', {}, h('b', { text: t.titel }), h('small', { text: `vanaf ${datumKort(van)}${R.TESTWEKEN.includes(n) ? ', testdag op zondag' : ''}` }))))]; }));
   return h('main', { class: 'gewoon' }, h('div', { class: 'weekkop' }, st.basis ? h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Vorige week', disabled: w <= 1, onclick: () => { weekKijk = w - 1; teken(); } }, icoon('terug')) : null, h('div', {}, h('h1', { text: st.basis ? `Week ${w}` : 'Je eerste week' }), h('p', { class: 'fase', text: st.basis ? `${R.FASEN[f]}, ${datumKort(ma)} tot ${datumKort(dagen[6])}` : 'Het schema begint na je testdag' })), st.basis ? h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Volgende week', disabled: w >= 13, onclick: () => { weekKijk = w + 1; teken(); } }, icoon('verder')) : null),
-    st.basis ? h('div', { class: 'themavak' }, h('h2', { text: th.titel }), h('p', { text: th.doe })) : null,
+    st.basis ? h('button', { class: 'themavak', type: 'button', onclick: () => themaVel(w) }, h('span', {}, h('b', { text: th.titel }), h('small', { text: th.doe })), icoon('verder')) : null,
     h('ul', { class: 'dagen' }, dagen.map(rij)), st.gitaar == null ? gitaarVraag() : null, h('h2', { text: 'Alle weken' }), alle);
 }
 
@@ -1533,12 +1699,11 @@ const logVel = s => vel(hoofd(datumLang(s.datum)), h('p', { text: SOORTEN[s.soor
 // ---------- Uitleg ----------
 function vUitleg() {
   const rij = (titel, sub, f) => h('li', {}, h('button', { type: 'button', onclick: f }, h('span', {}, h('b', { text: titel }), sub ? h('small', { text: sub }) : null), icoon('verder')));
-  const themaVel = (t, i) => vel(t.titel, h('p', { class: 'groot-tekst', text: t.doe }), h('p', { class: 'goed', text: `Goed als: ${t.goed.charAt(0).toLowerCase() + t.goed.slice(1)}` }), h('p', { class: 'sub', text: `Het thema van week ${i + 1}.` }));
   return h('main', { class: 'gewoon' }, kopTerug('Uitleg', 'vandaag'), h('h2', { text: 'Kracht' }),
     h('ul', { class: 'lijst' }, rij('Pull-ups', 'Rug en armen', () => uitlegVel('pull', st.kracht.pull)), rij('Dips', 'Borst en triceps', () => uitlegVel('dip', st.kracht.dip)), rij('Push-ups met je voeten omhoog', 'Voor thuis, of als er geen dipstation is', () => uitlegVel('push')), rij('Split squats', 'Benen en billen', () => vel('Split squats', Object.values(OEFENINGEN.split.stappen).map((s, i) => [h('h3', { text: `Stap ${i + 1}: ${s.kort}` }), Tekening.film(s.beeld, s.kort)]), h('ol', { class: 'stappen' }, OEFENINGEN.split.doe.map(x => h('li', { text: x })))))),
     h('h2', { text: 'Veilig klimmen' }), h('ul', { class: 'lijst' }, rij('Vallen', 'Zo land je', () => vel('Zo val je', Tekening.film('vallen', 'Zo land je en rol je door'), h('ul', { class: 'stappen' }, VALREGELS.map(x => h('li', { text: x }))))), rij('Klachten', 'Wanneer je rustig aan doet en wanneer je stopt', () => vel('Klachten', Object.values(STOPLICHT).map(s => h('div', { class: 'blokje' }, h('h3', { text: s.naam }), h('p', { text: `${s.wat}. ${s.doen}` }))), h('p', { class: 'let-op', text: 'Is het na twee rustige weken niet weg, ga dan ook naar een fysiotherapeut. Dit zijn vuistregels: de app kan niet zien wat er mis is.' }), h('p', { text: 'In deze dertien weken geen hangboard, Kilterboard of Moonboard en geen kleine randjes op steil. Je vingers hebben tijd nodig.' })))),
     h('h2', { text: 'Spier opbouwen' }), h('ul', { class: 'lijst' }, rij('Eten en slapen', 'Ongeveer 1 kilo per maand erbij', () => vel('Eten en slapen', h('ul', { class: 'delen hoog' }, ETEN.regels.map(([a, b]) => h('li', {}, h('b', { text: a }), h('span', { text: b })))), h('h3', { text: 'Een dag die op ruwweg 150 gram eiwit uitkomt' }), h('ul', { class: 'delen hoog' }, ETEN.dag.map(([a, b]) => h('li', {}, h('b', { text: a }), h('span', { text: b }))))))),
-    h('h2', { text: 'Techniek per week' }), h('ul', { class: 'lijst' }, THEMAS.map((t, i) => rij(`${i + 1}. ${t.titel}`, null, () => themaVel(t, i)))));
+    h('h2', { text: 'Techniek per week' }), h('ul', { class: 'lijst' }, THEMAS.map((t, i) => rij(`${i + 1}. ${t.titel}`, null, () => themaVel(i + 1)))));
 }
 
 // ---------- Instellingen en kopieën ----------

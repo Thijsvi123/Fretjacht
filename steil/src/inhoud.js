@@ -3,9 +3,9 @@ const THEMAS = [
   { titel: 'Stille voeten', doe: 'Kijk naar je voet tot hij staat. Hoor je hem landen, dan doe je de pas over.', goed: 'Je klimt een hele route zonder dat je je voeten hoort.' },
   { titel: 'Precies op je tenen', doe: 'Zet de punt van je schoen op de tree, niet je middenvoet.', goed: 'Je kunt op je tenen draaien zonder je voet te verzetten.' },
   { titel: 'Gestrekte armen', doe: 'Hang aan gestrekte armen zodra je nadenkt of uitrust.', goed: 'Je armen buigen pas op het moment dat je beweegt.' },
-  { titel: 'Heup naar de wand', doe: 'Draai één heup in voordat je reikt. Zo kom je verder met minder kracht.', goed: 'De greep voelt dichterbij dan toen je er recht voor hing.' },
+  { titel: 'Heup naar de wand', doe: 'Draai de heup van je reikende arm naar de wand voordat je reikt. Zo kom je verder met minder kracht.', goed: 'De greep voelt dichterbij dan toen je er recht voor hing.' },
   { titel: 'Voeten vasthouden op steil', doe: 'Trek met je tenen aan de tree en span je buik en billen aan. Kies deze week een licht overhangende wand.', goed: 'Je voeten blijven staan terwijl je een hand verplaatst.' },
-  { titel: 'Vrij been als tegengewicht', doe: 'Strek je vrije been opzij in plaats van een tree te zoeken. Klimmers noemen dit flaggen.', goed: 'Je draait niet meer weg van de wand.' },
+  { titel: 'Vrij been als tegengewicht', doe: 'Strek je vrije been opzij, weg van de kant waar je heen reikt. Klimmers noemen dit flaggen.', goed: 'Je draait niet meer weg van de wand.' },
   { titel: 'Route lezen', doe: 'Wijs vanaf de grond elke hand en voet aan en klim hem daarna precies zo.', goed: 'Je hoeft onderweg niet te stoppen om te zoeken.' },
   { titel: 'Hoge voeten', doe: 'Zet elke voet één tree hoger dan makkelijk voelt.', goed: 'Je duwt jezelf omhoog met je benen en je armen doen weinig.' },
   { titel: 'Rustweek', doe: 'Klim alleen makkelijke routes, met je favoriete thema.', goed: 'Je gaat fris naar huis.' },
@@ -14,7 +14,8 @@ const THEMAS = [
   { titel: 'Rustpunten', doe: 'Zoek in elke route één plek waar je een arm kunt losschudden.', goed: 'Je ademt weer rustig voordat je verder klimt.' },
   { titel: 'Eindproject', doe: 'Kies een route die in week 1 onmogelijk leek en werk hem stukje voor stukje af.', goed: 'Elke poging kom je iets verder.' },
 ];
-const thema = week => THEMAS[Math.max(1, Math.min(13, week || 1)) - 1];
+const themaNr = week => Math.max(1, Math.min(13, week || 1));
+const thema = week => THEMAS[themaNr(week) - 1];
 
 const OEFENINGEN = {
   pull: {

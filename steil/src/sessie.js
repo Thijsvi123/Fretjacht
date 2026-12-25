@@ -61,15 +61,17 @@ const Sessie = {
     bewaar(); Geluid.wek(); Scherm.aan(); ga('sessie');
   },
   volgende(over) {
-    const b = st.bezig, d = b.delen[b.stap];
+    const b = st.bezig; if (!b) return;
+    const d = b.delen[b.stap];
     if (over) b.over.push(d);
     b.stap++;
     bewaar();
     if (b.stap >= b.delen.length) this.klaar(); else ga('sessie');
   },
-  terug() { const b = st.bezig; if (b.stap > 0) { b.stap--; bewaar(); ga('sessie'); } },
+  terug() { const b = st.bezig; if (b && b.stap > 0) { b.stap--; bewaar(); ga('sessie'); } },
   klaar() {
-    const b = st.bezig; Rust.weg(true); Scherm.uit();
+    const b = st.bezig; if (!b) return;
+    Rust.weg(true); Scherm.uit();
     if (b.test.klim) b.test.klim = schoon(b.test.klim);
     if (b.telling) b.telling = schoon(b.telling);
     delete b.test._split;
@@ -104,6 +106,9 @@ function vSessie() {
     h('div', { class: 'ses-rij' }, h('button', { class: 'rondknop', type: 'button', 'aria-label': b.stap ? 'Vorig onderdeel' : 'Terug', onclick: () => (b.stap ? Sessie.terug() : Sessie.stoppen()) }, icoon('terug')), h('span', { text: `${b.stap + 1} van ${b.delen.length}` }), h('button', { class: 'rondknop', type: 'button', 'aria-label': 'Stoppen', onclick: () => Sessie.stoppen() }, icoon('sluit'))),
     h('div', { class: 'streepjes', 'aria-hidden': 'true' }, b.delen.map((d, i) => h('i', { class: i < b.stap ? 'af' : i === b.stap ? 'nu' : '' }))));
   const m = h('main', { class: `sessie deel-${deel}` }, kop, f(b, deel));
+  // de links horen bij de knop onderaan, zodat ze samen boven de rand van het scherm blijven staan
+  const v = m.querySelector('.ses-in > .voet'), l = v && v.nextElementSibling;
+  if (l && l.classList.contains('linkjes')) v.append(l);
   if (b.rust && Rust.over() > 0) setTimeout(() => Rust.toon()); else if (b.rust) { b.rust = null; bewaar(); }
   return m;
 }
@@ -127,6 +132,8 @@ const uitlegVel = (oef, k) => {
   const O = OEFENINGEN[oef], z = k && k.modus === 'zakken' && O.zakken;
   vel(z ? z.naam : O.naam, Tekening.film(beeldVan(oef, k), `Zo doe je ${O.naam}`), h('ol', { class: 'stappen' }, (z ? z.doe : O.doe).map(x => h('li', { text: x }))), h('p', { class: 'let-op', text: O.letop }));
 };
+const themaFilm = week => Tekening.film('t' + themaNr(week), `Tekening bij ${thema(week).titel.toLowerCase()}`);
+const themaVel = week => { const t = thema(week); vel(t.titel, themaFilm(week), h('p', { class: 'groot-tekst', text: t.doe }), h('p', { class: 'goed', text: `Goed als: ${t.goed.charAt(0).toLowerCase() + t.goed.slice(1)}` }), h('p', { class: 'sub', text: `Het thema van week ${themaNr(week)}.` })); };
 const vorigeKeer = (oef, k) => {
   const s = [...st.sessies].reverse().find(x => x.kracht && x.kracht[oef] && !x.kracht[oef].extra);
   if (!s) return null;
@@ -219,7 +226,7 @@ const DELEN = {
 
   techniek(b) {
     const t = thema(b.week), af = b.techniek.filter(x => x >= 2).length;
-    return h('div', { class: 'ses-in' }, h('div', { class: 'titelrij' }, h('h1', { text: t.titel }), klokje(b, 'techniek', 15)), h('p', { class: 'groot-tekst', text: t.doe }), h('p', { class: 'goed', text: `Goed als: ${t.goed.charAt(0).toLowerCase() + t.goed.slice(1)}` }),
+    return h('div', { class: 'ses-in' }, h('div', { class: 'filmvak' }, themaFilm(b.week)), h('div', { class: 'titelrij' }, h('h1', { text: t.titel }), klokje(b, 'techniek', 15)), h('p', { class: 'groot-tekst', text: t.doe }), h('p', { class: 'goed', text: `Goed als: ${t.goed.charAt(0).toLowerCase() + t.goed.slice(1)}` }),
       h('p', { class: 'sub', text: `Vijf makkelijke routes, elk twee keer. Niveau ${R.techniekNiveau(st)}${R.techniekNiveau(st) < (st.klimniveau || 1) ? ` of ${st.klimniveau}` : ''}, op ${b.week === 5 ? 'een licht overhangende wand' : 'rechte wanden'}.` }),
       h('div', { class: 'vijf' }, b.techniek.map((x, i) => h('button', { type: 'button', class: `rondje n${x}`, 'aria-label': `Route ${i + 1}: ${x} van 2 keer`, onclick: () => { b.techniek[i] = (x + 1) % 3; Tril.speel(); opnieuw(); } }, h('b', { text: i + 1 }), h('i'), h('i')))),
       voet(knop(af >= 5 ? 'Verder' : 'Klaar met techniek', () => Sessie.volgende(), 'groot')), h('div', { class: 'linkjes' }, slaOver()));

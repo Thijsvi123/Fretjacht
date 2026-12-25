@@ -134,7 +134,11 @@ def begin(br):
     a.tik('Klachten', exact=False); a.foto('05-uitleg-klachten'); a.tik('Sluiten')
     a.tik('Eten en slapen', exact=False); a.foto('06-uitleg-eten'); a.tik('Sluiten')
     a.tik('Vallen Zo land je'); a.foto('07-uitleg-vallen'); a.tik('Sluiten')
-    a.tik('1. Stille voeten'); a.tik('Sluiten'); eq('vel weer dicht', a.p.locator('dialog').count(), 0)
+    for i, t in enumerate(['Stille voeten', 'Precies op je tenen', 'Gestrekte armen', 'Heup naar de wand', 'Voeten vasthouden op steil', 'Vrij been als tegengewicht', 'Route lezen', 'Hoge voeten', 'Rustweek', 'Hiel en teen', 'Vaart gebruiken', 'Rustpunten', 'Eindproject'], 1):
+        a.tik(f'{i}. {t}'); waar(f'tekening bij {t}', a.p.locator('dialog .film svg').count() == 1); a.p.clock.run_for(900)
+        if i in (4, 6, 10): a.foto(f'07-thema-{i:02d}')
+        a.tik('Sluiten')
+    eq('vel weer dicht', a.p.locator('dialog').count(), 0)
     a.tik('Week'); a.foto('08-week-voor-de-start', True)
     waar('testdag in de week', re.search(r'zo\s+27\s+Testdag', a.tekst()), a.tekst()[:300])
     a.tik('Voortgang'); a.foto('09-voortgang-leeg', True)
@@ -142,6 +146,13 @@ def begin(br):
     a.dag('2026-12-26'); eq('dag ervoor', a.h1(), 'Morgen begin je')
     a.dag('2026-12-28'); eq('testdag gemist', a.h1(), 'Je testdag staat nog open')
     a.dag('2026-12-29'); eq('testdag op dinsdag', a.h1(), 'Testdag')
+    a.dicht()
+
+def rustig(br):
+    """Wie minder beweging wil, krijgt stilstaande tekeningen."""
+    a = App(br, '2026-12-25', reduced_motion='reduce'); a.tik('Bekijk de oefeningen'); a.tik('Pull-ups Rug en armen'); eq('begin en eind naast elkaar', a.p.locator('dialog .film.stil svg').count(), 2); a.tik('Sluiten')
+    for i, n in ((4, 2), (7, 1), (13, 1)):
+        a.p.locator('.lijst button').nth(7 + i - 1).click(); waar(f'thema {i} stil', a.p.locator('dialog .film svg').count() == n, a.p.locator('dialog h2').inner_text()); a.foto(f'08-stil-{i:02d}'); a.tik('Sluiten')
     a.dicht()
 
 def installeren(br):
@@ -282,6 +293,29 @@ def hele_schema(br):
     eq('route is af', a.h1(), 'Je route is af'); a.foto('63-route-is-af', True); a.tik('Bekijk je voortgang'); a.foto('64-voortgang-na-13-weken', True); a.tik('Week'); a.foto('65-week-13', True)
     waar('vier testdagen', soorten.get('test') == 4, soorten); a.dicht()
 
+def aapje(br):
+    """Tikt duizenden keren op een willekeurige knop. Er mag nooit iets stukgaan."""
+    import datetime, random
+    for zaad in (1, 2, 3):
+        r = random.Random(zaad); d = datetime.date(2026, 12, 25); a = App(br, d.isoformat()); laatst = []; n = 0
+        for stap in range(1500):
+            knoppen = a.p.evaluate("""() => { const l = document.querySelector('dialog[open]') || document.querySelector('.rust') || document.getElementById('app'); document.querySelectorAll('[data-aap]').forEach(e => delete e.dataset.aap);
+              return [...l.querySelectorAll('button:not(:disabled), .rust')].map((b, i) => { b.dataset.aap = i; return b.getAttribute('aria-label') || b.textContent.trim(); }); }""")
+            kan = [(i, t) for i, t in enumerate(knoppen) if not any(x in t for x in ('Wis alles', 'Vraag iemand', 'back-up', 'Kopieer'))]
+            if not kan: a.p.clock.run_for(3000); continue
+            # grote knoppen vaker, anders komt hij nooit een training door
+            gew = [30 if t in ('Start', 'Ga verder', 'Afmaken', 'Verder', 'Gevallen', 'Ja, netjes', '1 of 2', '3 of meer', 'Begin', 'Klaar', 'Gehaald', 'Niet gehaald', 'Sla over', 'Bewaar', 'Klaar met klimmen', 'Klaar met techniek', 'Warm, verder') or t.startswith('Klaar, rust') or t.startswith('Goed') else 1 for _, t in kan]
+            i, t = r.choices(kan, gew)[0]; laatst = (laatst + [t[:24]])[-12:]
+            a.p.evaluate(f"document.querySelector('[data-aap=\"{i}\"]').click()"); n += 1
+            if a.fouten or a.p.locator('h1', has_text='Dit scherm lukt niet').count(): break
+            if stap % 45 == 44:
+                d += datetime.timedelta(days=r.choice((1, 1, 1, 2, 5) if r.random() < .97 else (20,))); a.dag(d.isoformat())
+        s = a.st() or {'sessies': [], 'kracht': {}}
+        waar(f'aapje {zaad}: niets stuk na {n} tikken', not a.fouten and a.p.locator('main').count() == 1 and not a.p.locator('h1', has_text='Dit scherm lukt niet').count(), f'{a.fouten} na {laatst} op {d}')
+        waar(f'aapje {zaad}: dagen op volgorde', [x['datum'] for x in s['sessies']] == sorted(x['datum'] for x in s['sessies']))
+        waar(f'aapje {zaad}: doelen kloppen', all(v is None or (1 <= v['herh'] <= 15 and 0 <= v['kg'] <= 60) for v in s['kracht'].values()), s['kracht'])
+        print(f'  aapje {zaad}: {n} tikken, {len(s["sessies"])} trainingen, tot {d}'); a.fouten.clear(); a.c.close()
+
 def klein(br):
     """Een kleine telefoon en een grote: past alles nog?"""
     for w, h in ((320, 568), (375, 667), (430, 932)):
@@ -299,7 +333,7 @@ def klein(br):
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
     kies = sys.argv[1:]
-    for f in (begin, installeren, gewone_training, anders, bewaren, offline, klein, hele_schema):
+    for f in (begin, rustig, installeren, gewone_training, anders, bewaren, offline, klein, aapje, hele_schema):
         if kies and f.__name__ not in kies: continue
         v = goed; 
         try: f(br)

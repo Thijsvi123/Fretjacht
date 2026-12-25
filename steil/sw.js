@@ -1,6 +1,6 @@
 // Steil werkt zonder internet: alles staat in een eigen cache met de versie in de naam.
 // Alleen caches die met steil- beginnen zijn van ons; op dit adres staan ook andere apps.
-const CACHE = 'steil-7d62ae3d';
+const CACHE = 'steil-4ca4fe00';
 const BESTANDEN = ["./", "index.html", "archivo.woff2", "manifest.webmanifest", "icoon-180.png", "icoon-192.png", "icoon-512.png"];
 self.addEventListener('install', e => {
   // cache: 'reload' slaat de browsercache over, zodat je nooit een oude en een nieuwe versie door elkaar krijgt
