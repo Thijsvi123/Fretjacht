@@ -61,7 +61,7 @@ const bewaar = () => Opslag.bewaar();
 // ---------- Geluid, trillen, scherm aan ----------
 const Geluid = {
   ctx: null,
-  wek() { try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state === 'suspended') this.ctx.resume(); } catch (e) {} },
+  wek() { try { this.ctx = this.ctx || new (window.AudioContext || window.webkitAudioContext)(); if (this.ctx.state !== 'running') this.ctx.resume(); } catch (e) {} },
   piep() {
     if (!st.inst.geluid || !this.ctx) return;
     try {

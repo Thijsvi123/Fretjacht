@@ -63,7 +63,7 @@ const Sessie = {
   volgende(over) {
     const b = st.bezig; if (!b) return;
     const d = b.delen[b.stap];
-    if (over) b.over.push(d);
+    b.over = b.over.filter(x => x !== d).concat(over ? [d] : []); // ging je terug en deed je het toch, dan is het niet meer overgeslagen
     b.stap++;
     bewaar();
     if (b.stap >= b.delen.length) this.klaar(); else ga('sessie');
@@ -284,7 +284,7 @@ function maxtest(b, veld, oef, titel, sub, begin) {
 // ---------- Klaar ----------
 function vKlaar(id) {
   const s = st.sessies.find(x => x.id === id); if (!s) return vVandaag();
-  const volg = R.volgende(st, s.datum), nr = st.sessies.length, test = s.soort === 'test', k = st.kracht;
+  const volg = R.volgende(st, s.datum), test = s.soort === 'test', k = st.kracht;
   const eerste = st.sessies.filter(x => x.soort === 'test').length === 1;
   const p = { week: volg ? volg.plan.week : 1, half: false };
   const gehaald = (s.routes || []).filter(r => r.gehaald).length;

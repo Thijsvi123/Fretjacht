@@ -98,12 +98,13 @@ function vInstellingen() {
 const Kopie = {
   async bewaar() {
     const naam = `steil-${vandaag()}.json`, tekst = JSON.stringify({ app: 'steil', v: 1, bewaard: new Date().toISOString(), staat: Object.assign({}, st, { bezig: null }) });
+    let gedeeld = false; // op de telefoon via het deelmenu, anders als download
     try {
       const f = new File([tekst], naam, { type: 'application/json' });
-      if (navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'Back-up van Steil' });
-      else { const u = URL.createObjectURL(f), a = h('a', { href: u, download: naam }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
-      st.backupOp = vandaag(); bewaar(); meld('Back-up gemaakt.'); if (scherm.naam === 'instellingen') teken();
-    } catch (e) { if (!e || e.name !== 'AbortError') meld('Back-up maken lukte niet. Probeer het nog een keer.'); }
+      if (navigator.canShare && matchMedia('(pointer: coarse)').matches && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f], title: 'Back-up van Steil' }); gedeeld = true; }
+    } catch (e) { if (e && e.name === 'AbortError') return; } // deelmenu dichtgedaan: niets bewaard
+    if (!gedeeld) { const u = URL.createObjectURL(new Blob([tekst], { type: 'application/json' })), a = h('a', { href: u, download: naam }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 10000); }
+    st.backupOp = vandaag(); bewaar(); meld(gedeeld ? 'Back-up gemaakt.' : `Back-up gemaakt: ${naam}`); if (scherm.naam === 'instellingen') teken();
   },
   kies() { const i = h('input', { type: 'file', accept: '.json,application/json', class: 'weg' }); i.addEventListener('change', async () => { const f = i.files[0]; i.remove(); if (f) { let j = null; try { j = JSON.parse(await f.text()); } catch (e) {} this.terug(j); } }); document.body.append(i); i.click(); },
   terug(j) {

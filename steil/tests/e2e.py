@@ -234,6 +234,8 @@ def anders(br):
     # kracht overgeslagen: woensdag thuis
     a = App(br, '2026-12-29', s0); a.tik('Start'); a.tik('Goed Niets, of wat stijf'); a.warm(); a.sets(); a.tik('Klaar met techniek'); a.tik('Sla over'); a.tik('Stoppen'); a.tik('Stop en bewaar', exact=False); eq('gestopt', a.h1(), 'Goed gedaan'); a.tik('Klaar')
     a.dag('2026-12-30'); waar('kracht staat open', 'push-ups en split squats nog open' in a.tekst(), a.tekst()); a.foto('46-kracht-open', True); a.tik('Nu doen'); a.tik('Goed Niets, of wat stijf'); eq('kracht thuis', a.training(), ['warmthuis', 'push', 'split']); a.dicht()
+    # overslaan, terug, en het dan toch doen
+    a = App(br, '2026-12-29', s0); a.tik('Start'); a.tik('Goed Niets, of wat stijf'); a.warm(); a.tik('Sla over'); eq('over genoteerd', a.st()['bezig']['over'], ['pull']); a.tik('Vorig onderdeel'); a.sets(); eq('toch gedaan', a.st()['bezig']['over'], []); a.dicht()
     # oranje
     a = App(br, '2026-12-29', s0); a.tik('Start'); a.tik('Gevoelig', exact=False); a.tik('Vingers'); a.tik('Start rustig'); d = a.training(); eq('oranje vingers', d, ['warm', 'techniek', 'hard', 'dip', 'pushextra', 'split']); eq('oranje klimt op niveau', a.st()['sessies'][-1]['routes'][0]['niveau'], 2); eq('oranje op een rechte wand', a.st()['sessies'][-1]['routes'][0]['wand'], 'recht'); a.dicht()
     # rood
