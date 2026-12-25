@@ -230,14 +230,30 @@ const Regels = (() => {
     const n = Object.keys(tellingen).map(Number).sort((a, b) => b - a);
     return n.find(x => tellingen[x].ja >= 2) || n.find(x => tellingen[x].ja >= 1) || 1;
   }
-  function nieuwNiveau(st) { // drie routes boven je niveau gehaald in de laatste vier klimtrainingen: een niveau erbij
+  // je niveau bepalen, route voor route: twee gehaald is een niveau omhoog, twee gemist is klaar.
+  // Niveau 1 telt mee, want die routes klom je bij het opwarmen. wat: 'ja', 'nee' of 'sprong' (te makkelijk)
+  const niveauBegin = () => ({ n: 2, t: { 1: { ja: 2, nee: 0 } }, rij: { 1: ['ja', 'ja'] }, over: [], terug: false, klaar: false });
+  function niveauStap(k0, wat) {
+    const k = JSON.parse(JSON.stringify(k0)), n = k.n;
+    if (wat === 'sprong') { if (n < 10) { k.over.push(n); k.n = n + 1; } return k; }
+    const x = k.t[n] = k.t[n] || { ja: 0, nee: 0 };
+    x[wat]++; (k.rij[n] = k.rij[n] || []).push(wat);
+    if (x.ja >= 2) { if (k.terug || n >= 10) k.klaar = true; else k.n = n + 1; }
+    else if (x.nee >= 2) { // sloeg je het niveau eronder over? Dan doe je dat alsnog
+      const o = k.over.includes(n - 1) && !k.t[n - 1] ? n - 1 : 0;
+      if (o) { k.n = o; k.terug = true; } else k.klaar = true;
+    }
+    return k;
+  }
+  // drie routes boven je niveau gehaald in de laatste vier klimtrainingen: een niveau erbij.
+  // Niet binnen drie trainingen, want je vingers moeten meekomen. Een testdag telt niet mee
+  function niveauVoortgang(st) {
     const nu = st.klimniveau || 1;
     const sinds = klaar(st).filter(s => s.soort === 'test' || s.niveauOp).map(s => s.datum).sort().pop() || '';
     const recent = klaar(st).filter(s => klimt(s) && s.soort !== 'test' && s.datum > sinds).slice(-4);
-    if (recent.length < 3) return nu; // niet te snel zwaarder: je vingers moeten meekomen
-    const hoger = recent.flatMap(s => s.routes || []).filter(r => r.gehaald && r.niveau > nu);
-    return hoger.length >= 3 ? nu + 1 : nu;
+    return { trainingen: recent.length, hoger: recent.flatMap(s => s.routes || []).filter(r => r.gehaald && r.niveau > nu).length };
   }
+  function nieuwNiveau(st) { const v = niveauVoortgang(st), nu = st.klimniveau || 1; return v.trainingen >= 3 && v.hoger >= 3 ? nu + 1 : nu; }
 
   // ---- een training afronden: geeft de nieuwe staat en wat er veranderde
   function rondAf(st0, s0, vandaag) {
@@ -298,6 +314,6 @@ const Regels = (() => {
     return gem(nu) - gem(toen) < 0.3;
   }
 
-  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, NIVEAUS, FASEN, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, onderdelen, routes, zwaarNiveau, techniekNiveau, niveauUitTest, nieuwNiveau, rondAf, vulAan, oranjeTeLang, gewichtTip };
+  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, NIVEAUS, FASEN, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, onderdelen, routes, zwaarNiveau, techniekNiveau, niveauUitTest, niveauBegin, niveauStap, niveauVoortgang, nieuwNiveau, rondAf, vulAan, oranjeTeLang, gewichtTip };
 })();
 if (typeof module !== 'undefined') module.exports = Regels;

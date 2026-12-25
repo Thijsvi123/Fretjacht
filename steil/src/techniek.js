@@ -6,7 +6,7 @@
   const greep = (x, y, s = 1, n = 0) => `<path class="greep" transform="translate(${x} ${y}) scale(${s})" d="${VORM[n % 3]}"/>`;
   const treden = l => l.map(([x, y], i) => greep(x, y + 5, 0.62, i)).join(''), handen = l => l.map(([x, y], i) => greep(x, y - 1, 1, i)).join('');
   // de wand recht van voren: multiplex met boutgaten, ruim buiten beeld zodat hij het hele vak vult
-  const gaten = Array.from({ length: 11 * 9 }, (_, i) => `<circle class="boutgat" cx="${-50 + (i % 11) * 30}" cy="${-68 + Math.floor(i / 11) * 30}" r="1.6"/>`).join('');
+  const gaten = Array.from({ length: 21 * 9 }, (_, i) => `<circle class="boutgat" cx="${-200 + (i % 21) * 30}" cy="${-68 + Math.floor(i / 21) * 30}" r="1.6"/>`).join('');
   const paneel = `<rect class="paneel" x="-400" y="-200" width="1000" height="600"/>${gaten}`;
   const mat = '<rect class="matje" x="-400" y="163" width="1000" height="90"/>';
   // de wand van opzij
@@ -76,7 +76,7 @@
   // 9. Rustweek
   {
     const a = { hp: [116, 155], n: [127, 114], hL: [89, 131], hR: [84, 135], vL: [70, 158], vR: [62, 158] }, b = van(a, { n: [127.5, 111.5], hL: [89, 130], hR: [84, 134] });
-    B.t9 = { techniek: true, zij: true, kant: { aL: -1, aR: -1, bL: 1, bR: 1 }, vb: '20 62 150 122', achter: zijwand(140, 170, 0) + mat + '<g class="fles"><rect x="34" y="143" width="11" height="20" rx="3"/><rect x="37" y="138" width="5" height="6" rx="1"/></g>', een: true, eind: 0, film: [[a, 1900], [b, 2100]] };
+    B.t9 = { techniek: true, zij: true, kijk: -1, kant: { aL: -1, aR: -1, bL: 1, bR: 1 }, vb: '20 62 150 122', achter: zijwand(140, 170, 0) + mat + '<g class="fles"><rect x="34" y="143" width="11" height="20" rx="3"/><rect x="37" y="138" width="5" height="6" rx="1"/></g>', een: true, eind: 0, film: [[a, 1900], [b, 2100]] };
   }
   // 10. Hiel en teen: de hiel trekt mee, zodat een hand los kan
   {

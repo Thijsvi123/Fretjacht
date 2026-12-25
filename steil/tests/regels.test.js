@@ -21,6 +21,24 @@ eq('dip 1', R.vanMax.dip(1), { modus: 'zakken', herh: 4, kg: 0 });
 eq('dip 5', R.vanMax.dip(5), { modus: 'gewoon', herh: 4, kg: 0 });
 eq('dip 14', R.vanMax.dip(14), { modus: 'gewoon', herh: 10, kg: 0 });
 
+// hoever ben je van een niveau hoger?
+const metRoutes = l => ({ klimniveau: 2, sessies: [{ soort: 'test', datum: '2026-12-27', routes: [{ niveau: 3, gehaald: true }] }, ...l.map((n, i) => ({ soort: 'vol', datum: R.plus('2026-12-29', i * 5), routes: Array(n).fill({ niveau: 3, gehaald: true }) }))] });
+eq('testdag telt niet mee', R.niveauVoortgang(metRoutes([])), { trainingen: 0, hoger: 0 });
+eq('drie routes in een training is nog niet genoeg', [R.niveauVoortgang(metRoutes([3])), R.nieuwNiveau(metRoutes([3]))], [{ trainingen: 1, hoger: 3 }, 2]);
+eq('drie trainingen, drie routes: omhoog', [R.niveauVoortgang(metRoutes([1, 1, 1])), R.nieuwNiveau(metRoutes([1, 1, 1]))], [{ trainingen: 3, hoger: 3 }, 3]);
+
+// ---- teksten
+const T = new Function(require('fs').readFileSync(require('path').join(__dirname, '../src/inhoud.js'), 'utf8') + ';return { THEMAS, OPWARMEN, setsKort, setsBij, setsUitleg, setMinder, niveauKop, niveauWaarom, eindKop, eiwit };')();
+eq('dertien technieken', T.THEMAS.length, 13);
+waar('goed-zinnen sluiten aan op "Goed als"', T.THEMAS.every(t => /^(je|de|jij) /.test(t.goed) && t.goed.endsWith('.')));
+eq('sets', [T.setsKort({ herh: 2 }, 3), T.setsKort({ herh: 10 }, 1)], ['3 sets van 2', '10 keer']);
+eq('erbij', [T.setsBij('pull', { modus: 'zakken', kg: 0 }), T.setsBij('pull', { modus: 'gewicht', kg: 2.5 }), T.setsBij('split', { modus: 'stap3', kg: 5 }), T.setsBij('dip', { modus: 'gewoon', kg: 0 })], ['alleen omlaag', 'met 2,5 kilo extra', '5 kilo per hand', '']);
+eq('uitleg bij sets', T.setsUitleg({ herh: 8 }, 3, 'split'), 'Doe er 8 per been, rust even, en dat drie keer.');
+eq('een set minder', [T.setMinder({ herh: 2 }, 3, { herh: 3 }, 2), T.setMinder({ herh: 3 }, 2, { herh: 4 }, 2)], ['Een set minder, maar per set één meer.', '']);
+eq('eiwit bij 71,5 kilo', T.eiwit(71.5), [115, 135]);
+eq('einde van een training', [T.eindKop(0, 0)[0], T.eindKop(0, 4)[0], T.eindKop(1, 4)[0], T.eindKop(4, 4)[0], T.eindKop(1, 1)[0]], ['Kracht gedaan', '4 routes geprobeerd', '1 van 4 routes gehaald', '4 routes gehaald', '1 route gehaald']);
+eq('waarom dit niveau', T.niveauWaarom({ 2: { ja: 2, nee: 0 }, 3: { ja: 1, nee: 2 } }, 2), 'Je niveau is het hoogste cijfer waarvan je er twee haalt. Van 3 lukte er al één.');
+
 // ---- opbouw
 const k = { modus: 'gewoon', herh: 7, kg: 0 };
 eq('gehaald met een paar over', R.naOefening('dip', k, [7, 7, 7], 3, 'paar').k.herh, 8);
@@ -48,6 +66,19 @@ eq('kort', R.aantalSets('dip', k, 10, { soort: 'kort' }), 2);
 // ---- klimniveau
 eq('niveau uit test', R.niveauUitTest({ 1: { ja: 2, nee: 0 }, 2: { ja: 3, nee: 0 }, 3: { ja: 1, nee: 2 }, 4: { ja: 0, nee: 2 } }), 2);
 eq('niveau met een enkele', R.niveauUitTest({ 1: { ja: 1, nee: 0 } }), 1);
+// je niveau bepalen, route voor route
+const stap = (...l) => l.reduce((k, w) => R.niveauStap(k, w), R.niveauBegin()), kort = k => [k.n, k.klaar, R.niveauUitTest(k.t)];
+eq('begint bij 2, 1 telt al mee', kort(R.niveauBegin()), [2, false, 1]);
+eq('twee gehaald: een niveau hoger', kort(stap('ja', 'ja')), [3, false, 2]);
+eq('een van twee: nog een route', kort(stap('ja', 'nee')), [2, false, 1]);
+eq('twee gemist: klaar', kort(stap('ja', 'ja', 'nee', 'ja', 'nee')), [3, true, 2]);
+eq('niveau 2 lukt niet: niveau 1', kort(stap('nee', 'ja', 'nee')), [2, true, 1]);
+eq('te makkelijk slaat over', kort(stap('sprong')), [3, false, 1]);
+eq('daarna gemist: het overgeslagen niveau alsnog', kort(stap('sprong', 'nee', 'nee')), [2, false, 1]);
+eq('dat haal je: niveau 2 en klaar', kort(stap('sprong', 'nee', 'nee', 'ja', 'ja')), [2, true, 2]);
+eq('dat haal je niet: niveau 1 en klaar', kort(stap('sprong', 'nee', 'nee', 'nee', 'nee')), [2, true, 1]);
+eq('twee keer overgeslagen en gehaald', kort(stap('sprong', 'sprong', 'ja', 'ja', 'nee', 'nee')), [5, true, 4]);
+eq('niveau 10 is het einde', kort(stap(...Array(8).fill('sprong'), 'ja', 'ja')), [10, true, 10]);
 
 // ---- rooster en plan
 const begin = () => R.nieuw('2026-12-25');
