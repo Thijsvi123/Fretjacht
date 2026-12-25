@@ -27,6 +27,16 @@ eq('testdag telt niet mee', R.niveauVoortgang(metRoutes([])), { trainingen: 0, h
 eq('drie routes in een training is nog niet genoeg', [R.niveauVoortgang(metRoutes([3])), R.nieuwNiveau(metRoutes([3]))], [{ trainingen: 1, hoger: 3 }, 2]);
 eq('drie trainingen, drie routes: omhoog', [R.niveauVoortgang(metRoutes([1, 1, 1])), R.nieuwNiveau(metRoutes([1, 1, 1]))], [{ trainingen: 3, hoger: 3 }, 3]);
 
+// op welke wand klim je de moeilijke routes?
+const wand = (week, half) => R.routes({}, { week, half }).wanden.join(' ');
+eq('week 1 en 4: twee keer overhang, twee keer rechte wand of slab', [wand(1), wand(4)], ['recht steil slab steil', 'recht steil slab steil']);
+eq('vanaf week 5 vooral overhang', [wand(5), wand(12)], ['steil steil steil recht', 'steil steil steil recht']);
+eq('een halve training: van elk een', [wand(2, true), wand(9, true)], ['recht steil', 'steil recht']);
+const rij = R.routes({}, { week: 1 }).wanden, beurt = l => { const uit = l.slice(); while (uit.length < 5) uit.push(R.volgendeWand(rij, uit)); return uit.join(' '); };
+eq('de rij af, en een extra route op een rechte wand', beurt([]), 'recht steil slab steil recht');
+eq('zelf een slab gekozen: de rest blijft staan', beurt(['recht', 'slab']), 'recht slab steil steil recht');
+eq('zelf een overhang gekozen: de rechte wand komt nog', beurt(['steil']), 'steil recht slab steil recht');
+
 // ---- teksten
 const T = new Function(require('fs').readFileSync(require('path').join(__dirname, '../src/inhoud.js'), 'utf8') + ';return { THEMAS, OPWARMEN, setsKort, setsBij, setsUitleg, setMinder, niveauKop, niveauWaarom, eindKop, eiwit };')();
 eq('dertien technieken', T.THEMAS.length, 13);
@@ -194,8 +204,8 @@ function loop(naam, klimmer, zaad) {
         if (p.fase === 'rust') waar(`${naam} ${dag}: rustweek is lichter`, n <= 2, n);
         waar(`${naam} ${dag}: doel is een getal`, Number.isFinite(doel.herh) && doel.herh >= 1 && doel.herh <= 15 && doel.kg >= 0 && doel.kg <= 60, JSON.stringify(doel));
       }
-      const rt = R.routes(st, { half: p.half });
-      if (delen.includes('hard')) for (let i = 0; i < rt.aantal; i++) ses.routes.push({ niveau: R.zwaarNiveau(st, check), wand: i < rt.steil ? 'steil' : 'recht', pogingen: 1 + Math.floor(kans() * 4), gehaald: kans() < klimmer.haalt });
+      const rt = R.routes(st, { half: p.half, week: p.week });
+      if (delen.includes('hard')) for (let i = 0; i < rt.aantal; i++) ses.routes.push({ niveau: R.zwaarNiveau(st, check), wand: rt.wanden[i], pogingen: 1 + Math.floor(kans() * 4), gehaald: kans() < klimmer.haalt });
       if (check.kleur === 'oranje' && (check.waar || []).includes('vingers')) waar(`${naam} ${dag}: oranje zonder pull-ups`, !ses.kracht.pull);
     }
     for (const [groep, l] of Object.entries({ duwen: ['dip', 'push'], benen: ['split'] })) if (l.some(o => ses.kracht[o])) {

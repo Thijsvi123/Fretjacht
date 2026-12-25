@@ -194,7 +194,7 @@ def eerste_testdag(br):
 
 def gewone_training(br):
     a = eerste_testdag(br); a.dag('2026-12-29'); eq('dinsdag', a.h1(), 'Klimmen en kracht'); a.foto('33-training', True); waar('past zonder scrollen', a.p.evaluate('document.documentElement.scrollHeight <= innerHeight'))
-    a.regel('4 moeilijke routes'); waar('onderdeel uitgelegd', 'twee handen op de bovenste greep' in a.vel()); a.foto('34-uitleg-routes'); a.tik('Sluiten'); a.regel('Dips'); waar('sets uitgelegd', 'Doe er 4, rust even, en dat drie keer' in a.vel(), a.vel()); a.tik('Sluiten')
+    a.regel('4 moeilijke routes'); waar('onderdeel uitgelegd', 'twee handen op de bovenste greep' in a.vel()); waar('welke wanden', 'Twee op een overhang met grote grepen, twee op een rechte wand of slab. Let daar vooral op je voeten.' in a.vel(), a.vel()); a.foto('34-uitleg-routes'); a.tik('Sluiten'); a.regel('Dips'); waar('sets uitgelegd', 'Doe er 4, rust even, en dat drie keer' in a.vel(), a.vel()); a.tik('Sluiten')
     a.greep('Start'); a.goed(); a.greep('Warm, verder')
     eq('pull-ups', a.h1(), 'Pull-ups'); a.foto('35-pullups'); a.tik('Uitleg bij Pull-ups'); a.foto('36-uitleg-in-training'); a.tik('Sluiten')
     a.greep('Klaar'); klok = lambda: re.search(r'\d:\d\d', a.p.locator('.rust-klok').inner_text())[0]
@@ -207,8 +207,8 @@ def gewone_training(br):
     eq('techniek', a.h1(), 'Stille voeten'); a.tik('Klopt niet'); waar('laatste tik terug', a.st()['bezig']['kracht']['pull']['sets'] == [2, 2]); a.greep('Nog 3+'); a.p.clock.fast_forward(9000); a.foto('41-techniek')
     a.tik('Overzicht', exact=False); a.foto('42-overzicht'); waar('overzicht', 'Klaar rond' in a.vel() and '2, 2, 2' in a.vel(), a.vel()); a.tik('Stoppen'); a.foto('43-stoppen'); a.p.locator('dialog .regel', has_text='Pauzeer').tap(); eq('pauze', a.h1(), 'Pauze'); waar('de klok staat stil', 'De klok staat stil' in a.tekst()); a.foto('44-pauze')
     t0 = a.st()['bezig']['tel']['techniek']; a.p.clock.fast_forward(600000); a.greep('Ga verder'); waar('tijdens de pauze staat de klok stil', a.st()['bezig']['tel']['techniek'] - t0 >= 600000); waar('nog een kwartier', re.search('nog 1[45] min', a.tekst()), a.tekst())
-    a.greep('Klaar'); waar('moeilijke route', a.h1() == 'Route 1 van 4' and a.p.locator('.reuze').inner_text() == '3' and 'overhang' in a.tekst(), a.tekst()); a.foto('45-route')
-    a.greep('Nog niet'); waar('rust 2:30', re.match(r'2:(30|29)', klok()), klok()); a.foto('46-rust-na-poging'); a.tik('Klopt niet'); waar('poging teruggedraaid', 'Poging 1 van 5' in a.tekst()); a.greep('Nog niet'); a.rust(); waar('poging 2', 'Poging 2 van 5' in a.tekst()); a.greep('Gehaald'); a.foto('47-rust-na-route')
+    a.greep('Klaar'); waar('moeilijke route', a.h1() == 'Route 1 van 4' and a.p.locator('.reuze').inner_text() == '3' and ' recht ' in a.tekst(), a.tekst()); a.foto('45-route')
+    a.greep('Nog niet'); waar('rust 2:30', re.match(r'2:(30|29)', klok()), klok()); a.foto('46-rust-na-poging'); a.tik('Klopt niet'); waar('poging teruggedraaid', 'Poging 1 van 5' in a.tekst()); a.greep('Nog niet'); a.rust(); waar('poging 2', 'Poging 2 van 5' in a.tekst()); a.greep('Gehaald'); waar('volgende route: overhang', 'Overhang, met grote grepen. Zoek hem alvast.' in ' '.join(a.p.locator('.rust').inner_text().split())); a.foto('47-rust-na-route')
     a.tik('Klopt niet'); waar('route weer open', 'Poging 2 van 5' in a.tekst() and not a.st()['bezig']['routes']); a.greep('Gehaald'); a.rust()
     a.tik('Wijzig'); a.foto('48-andere-route'); a.tik('Niveau 4'); a.tik('Slab'); a.greep('Deze route'); waar('ander niveau en andere wand', a.p.locator('.reuze').inner_text() == '4' and 'slab' in a.tekst(), a.tekst()); a.foto('49-slab'); a.greep('Gehaald'); a.rust(); waar('daarna weer volgens je schema', a.p.locator('.reuze').inner_text() == '3' and 'overhang' in a.tekst())
     for _ in range(5): a.greep('Nog niet'); a.rust()
@@ -216,7 +216,7 @@ def gewone_training(br):
     eq('meteen door naar dips', a.h1(), 'Dips'); waar('route 4 terug te draaien', 'Route 4: gehaald' in a.tekst()); a.sets('Nog 1–2'); eq('dan push-ups', a.h1(), 'Push-ups'); a.sets(); a.p.clock.fast_forward(9000); a.foto('50-split-squats'); a.sets('Geen')
     eq('klaar', a.h1(), '3 van 4 routes gehaald'); a.foto('51-training-klaar', True)
     s = a.st(); eq('pull-ups met 3 over: 2 erbij', s['kracht']['pull']['herh'], 4); eq('dips: 1 erbij', s['kracht']['dip']['herh'], 5); eq('split: gelijk', s['kracht']['split']['herh'], 8)
-    t = s['sessies'][-1]; eq('vier routes bewaard', [[r['gehaald'], r['pogingen'], r['niveau'], r['wand']] for r in t['routes']], [[True, 2, 3, 'steil'], [True, 1, 4, 'slab'], [False, 5, 3, 'steil'], [True, 1, 3, 'steil']])
+    t = s['sessies'][-1]; eq('vier routes bewaard', [[r['gehaald'], r['pogingen'], r['niveau'], r['wand']] for r in t['routes']], [[True, 2, 3, 'recht'], [True, 1, 4, 'slab'], [False, 5, 3, 'steil'], [True, 1, 3, 'steil']])
     eq('extra push-ups bewaard', t['kracht']['pushextra']['sets'], [s['kracht']['push']['herh']]); eq('niets open', s['bezig'], None); waar('minder sets uitgelegd', 'Een set minder, maar per set twee meer' in a.tekst(), a.tekst())
     a.tik('Laatste tik klopt niet'); eq('terug naar de laatste set', a.h1(), 'Split squats'); eq('training weer open', len(a.st()['sessies']), 1); a.greep('Geen'); eq('weer klaar', len(a.st()['sessies']), 2)
     a.greep('Klaar'); a.tik('Voortgang'); a.foto('52-voortgang', True); waar('split squats: wat hij deed, niet het doel', re.search(r'Split squats 29 dec, per been, achterste voet op een bankje 8', a.tekst()), a.tekst()); waar('alleen routes die hij zelf aantikte', '2 trainingen, 6 routes gehaald' in a.tekst(), a.tekst()); a.regel('Je niveau is 2'); waar('hoever tot niveau 3', 'Je hebt er nu drie' in a.vel() or 'Die drie heb je' in a.vel(), a.vel()); a.foto('52b-wanneer-hoger'); a.tik('Sluiten'); a.wakker(); a.p.locator('.logwand button').first.tap(); a.foto('53-logboek'); waar('logboek', 'Routes van niveau 3' in a.vel(), a.vel()); a.tik('Sluiten')
@@ -317,8 +317,11 @@ def hele_schema(br):
         if start and n % 7 != 5:
             a.maat(f'vandaag {dag}')
             if dag in ('2027-02-07', '2027-03-23'): a.foto(f'71-vandaag-{dag}', True)
+            vier = '4 moeilijke routes' in a.tekst(); voeten = dag <= '2027-01-24'  # week 1 tot en met 4
+            if vier: a.regel('4 moeilijke routes'); waar(f'{dag} uitleg over de wanden', ('Twee op een overhang met grote grepen, twee op een rechte wand of slab.' if voeten else 'Drie op een overhang met grote grepen, één op een rechte wand.') in a.vel(), a.vel()); a.tik('Sluiten')
             half = 'Rustweek' in a.tekst(); a.greep('Start'); a.goed(); soort = a.st()['bezig']['soort']; delen = a.training(reserve=['Nog 1–2', 'Nog 3+', 'Geen'][n % 3]); soorten[soort] = soorten.get(soort, 0) + 1
             waar(f'{dag} afgerond', a.st()['bezig'] is None and a.st()['sessies'][-1]['datum'] == dag, kop); a.maat(f'klaar {dag}')
+            if vier: eq(f'{dag} wanden', [r['wand'] for r in a.st()['sessies'][-1]['routes']], ['recht', 'steil', 'slab', 'steil'] if voeten else ['steil', 'steil', 'steil', 'recht'])
             if half: waar(f'{dag} rustweek: twee routes', len(a.st()['sessies'][-1]['routes']) == 2)
         if start or kop != 'Rustdag': n += 1
         if d == datetime.date(2027, 1, 24): a.foto('72-na-testdag-2', True)

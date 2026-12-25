@@ -195,7 +195,7 @@ const duurVan = (soort, o = {}) => duurTekst(blokkenVan(delenVan(soort, o).delen
 
 // wat staat er in de regel van een onderdeel?
 function deelRegel(deel, p, soort) {
-  const o = { soort, half: p.half }, k = st.kracht;
+  const o = { soort, half: p.half, week: p.week }, k = st.kracht;
   if (KRACHT.includes(deel)) return k[deel] ? { naam: kortNaam(deel), bij: setsBij(deel, k[deel]), na: setsKort(k[deel], R.aantalSets(deel, k[deel], p.week, o)) } : { naam: kortNaam(deel) };
   if (deel === 'pushextra') return { naam: 'Push-ups', na: setsKort(k.push, R.pushErbij(k.dip, o)) };
   if (deel === 'techniek') return { naam: thema(p.week).titel, bij: 'techniek van deze week', na: '15 min' };
@@ -205,13 +205,13 @@ function deelRegel(deel, p, soort) {
 }
 // tik op een onderdeel: zo doe je het
 function deelVel(deel, p, soort) {
-  const o = { soort, half: p.half }, k = st.kracht;
+  const o = { soort, half: p.half, week: p.week }, k = st.kracht;
   if (deel === 'techniek') return themaVel(p.week);
   if (KRACHT.includes(deel)) return uitlegVel(deel, k[deel], k[deel] && R.aantalSets(deel, k[deel], p.week, o));
   if (deel === 'pushextra') return uitlegVel('push', k.push, R.pushErbij(k.dip, o), 'Tot je meer dips haalt, doe je er push-ups bij.');
   if (deel === 'warm' || deel === 'warmthuis') return vel('Opwarmen', h('p', { class: 'duurtje', text: deel === 'warm' ? '10 minuten, van rustig naar warm' : '5 minuten' }), acht(deel === 'warm' ? OPWARMEN : OPWARMEN_THUIS));
   if (deel === 'vallen') return valVel();
-  if (deel === 'hard') { const r = R.routes(st, o), n = R.zwaarNiveau(st); return vel('Moeilijke routes', hout('t8', 'Een moeilijke route'), h('p', { class: 'groot', text: `Je kiest ${inWoord(r.aantal)} routes van niveau ${n}, met grote grepen.` }), h('ul', { class: 'lijstje' }, [`Per route krijg je ${inWoord(r.pogingen)} pogingen, met rust ertussen.`, GEHAALD, `Moeilijk is de bedoeling. Eén van de ${inWoord(r.aantal)} halen is al goed.`].map(x => h('li', { text: x })))); }
+  if (deel === 'hard') { const r = R.routes(st, o), n = R.zwaarNiveau(st); return vel('Moeilijke routes', hout('t8', 'Een moeilijke route'), h('p', { class: 'groot', text: `Je kiest ${inWoord(r.aantal)} routes van niveau ${n}.` }), h('ul', { class: 'lijstje' }, [wandenZin(r), `Per route krijg je ${inWoord(r.pogingen)} pogingen, met rust ertussen.`, GEHAALD, `Moeilijk is de bedoeling. Eén van de ${inWoord(r.aantal)} halen is al goed.`].map(x => h('li', { text: x })))); }
   if (deel === 'klimtest') return vel('Je niveau', hout('makkelijk', 'Een route met een cijfer erbij'), h('p', { class: 'groot', text: 'Je klimt steeds een niveau hoger, tot het niet meer lukt.' }), NIVEAU_UITLEG.map(x => h('p', { class: 'sub', text: x })));
   if (deel === 'vrij') return vel('Klimmen', hout('t1', 'Klimmen'), h('p', { class: 'groot', text: 'Klim waar je zin in hebt.' }), h('p', { class: 'sub', text: 'Bijhouden mag, hoeft niet.' }));
   if (deel === 'splittest') return uitlegVel('split', null, null, 'Je kijkt welke split squat bij je past.');

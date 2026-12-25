@@ -221,7 +221,18 @@ const Regels = (() => {
     else l = [];
     return l.filter(x => !(pullUit && (x === 'pull' || x === 'pullmax')) && !(duwUit && ['dip', 'push', 'dipmax'].includes(x)) && !(beenUit && ['split', 'splittest', 'vallen'].includes(x)));
   }
-  const routes = (st, o = {}) => ({ aantal: o.half ? 2 : 4, pogingen: o.half ? 3 : 5, steil: o.half ? 1 : 3 });
+  // De moeilijke routes, in de volgorde waarin je ze klimt. Week 1 tot en met 4: om en om een overhang en een rechte
+  // wand of slab, want daar leer je nauwkeurig staan. Je begint op de rechte wand, als je nog fris bent. Daarna vooral overhang.
+  const VOETENWEKEN = 4;
+  const routes = (st, o = {}) => {
+    const aantal = o.half ? 2 : 4, voeten = (o.week || 1) <= VOETENWEKEN;
+    return { aantal, pogingen: o.half ? 3 : 5, voeten, wanden: voeten ? ['recht', 'steil', 'slab', 'steil'].slice(0, aantal) : o.half ? ['steil', 'recht'] : ['steil', 'steil', 'steil', 'recht'] };
+  };
+  // welke wand is nu aan de beurt? Koos je zelf een andere, dan blijft de rest van de rij staan
+  function volgendeWand(wanden, gedaan) {
+    const over = wanden.slice(); for (const w of gedaan) { const i = over.indexOf(w); if (i >= 0) over.splice(i, 1); }
+    return over[0] || 'recht';
+  }
   const zwaarNiveau = (st, check) => klem((st.klimniveau || 1) + (check && check.kleur === 'oranje' ? 0 : 1), 1, 10);
   const techniekNiveau = st => klem((st.klimniveau || 1) - 1, 1, 10);
 
@@ -314,6 +325,6 @@ const Regels = (() => {
     return gem(nu) - gem(toen) < 0.3;
   }
 
-  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, NIVEAUS, FASEN, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, onderdelen, routes, zwaarNiveau, techniekNiveau, niveauUitTest, niveauBegin, niveauStap, niveauVoortgang, nieuwNiveau, rondAf, vulAan, oranjeTeLang, gewichtTip };
+  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, NIVEAUS, FASEN, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, aantalSets, pushErbij, nieuweSet, volgendeWand, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, onderdelen, routes, zwaarNiveau, techniekNiveau, niveauUitTest, niveauBegin, niveauStap, niveauVoortgang, nieuwNiveau, rondAf, vulAan, oranjeTeLang, gewichtTip };
 })();
 if (typeof module !== 'undefined') module.exports = Regels;

@@ -23,6 +23,7 @@ Alle regels staan in `src/regels.js`, los van het scherm.
 - Dinsdag en zondag klimmen en kracht, vanaf week 6 ook donderdag voor de lol. Testdagen aan het begin en op zondag in week 4, 8 en 13. Week 9 is een rustweek met de helft.
 - Alle sets gehaald: volgende keer 1 herhaling erbij, of 2 als je er nog 3 of meer over had. Was je op, dan blijft het doel gelijk.
 - Bovengrens gehaald: een zwaardere stap met minder herhalingen. Twee keer op rij niet gehaald: een stap terug.
+- Moeilijke routes: in week 1 tot en met 4 twee op een overhang en twee op een rechte wand of slab, om nauwkeurig te leren staan. Daarna drie van de vier op een overhang.
 - Niveau omhoog: drie routes boven je niveau in je laatste vier klimtrainingen, en niet vaker dan eens per drie trainingen.
 - Dinsdag gemist: donderdag klimmen, of thuis als je dan niet kunt. Een gemiste training wordt nooit een dubbele.
 - Twee weken niet geklommen: een week met de helft. Gevoelig: grote grepen op rechte wanden. Scherpe pijn of zwelling: klimmen staat uit tot je zegt dat het weer goed is, en dan begin je kort.

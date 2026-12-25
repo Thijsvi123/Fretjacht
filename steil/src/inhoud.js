@@ -105,6 +105,12 @@ function eindKop(gehaald, totaal) {
 }
 const TIPS = ['Kijk eerst waar je handen en voeten komen.', 'Bedenk wat er misging en verander één ding.', 'Zet je voeten eens anders neer.', 'Kijk nog eens vanaf de grond waar je kunt rusten.', 'Dit is je laatste poging, daarna kies je een andere route.'];
 
+// welke wanden kies je? r komt uit Regels.routes
+function wandenZin(r) {
+  const steil = r.wanden.filter(w => w === 'steil').length, rest = r.aantal - steil;
+  return `${['Nul', 'Eén', 'Twee', 'Drie', 'Vier'][steil]} op een overhang met grote grepen, ${inWoord(rest)} op een rechte wand${r.wanden.includes('slab') ? ' of slab' : ''}.${r.voeten ? ' Let daar vooral op je voeten.' : ''}`;
+}
+
 const eiwit = kg => [1.6, 1.9].map(f => Math.round(f * kg / 5) * 5); // gram per dag
 const ETEN_DAG = [
   ['Ontbijt', '300 gram kwark, 80 gram muesli, een banaan en een handje noten'],

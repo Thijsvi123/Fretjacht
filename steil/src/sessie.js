@@ -313,8 +313,8 @@ const DELEN = {
 
   // ---- moeilijke routes: het scherm is de route, je tikt na elke poging
   hard(b) {
-    const o = R.routes(st, { half: b.half }), rustig = b.check && b.check.kleur === 'oranje', min = b.half ? 20 : 40, n = R.zwaarNiveau(st, b.check);
-    const kies = () => ({ niveau: n, wand: rustig ? 'recht' : b.routes.filter(r => r.wand === 'steil').length < o.steil ? 'steil' : 'recht', pogingen: 0 });
+    const o = R.routes(st, { half: b.half, week: b.week }), rustig = b.check && b.check.kleur === 'oranje', min = b.half ? 20 : 40, n = R.zwaarNiveau(st, b.check);
+    const kies = () => ({ niveau: n, wand: rustig ? 'recht' : R.volgendeWand(o.wanden, b.routes.map(r => r.wand)), pogingen: 0 });
     if (b.routes.length >= o.aantal && !b.meer && !b.route) { // hier kom je alleen als je teruggaat
       return { titel: 'Moeilijke routes', lang: true, hoever: `${b.routes.filter(r => r.gehaald).length} van ${b.routes.length} gehaald`, klas: 'tekstvak', podium: [h('ul', { class: 'delen' }, b.routes.map(r => h('li', {}, h('span', { text: `Niveau ${r.niveau}, ${WANDNAAM[r.wand]}` }), h('b', { text: r.gehaald ? 'gehaald' : 'nog niet' })))), h('div', { class: 'kleintjes', style: 'margin-top:16px;justify-content:flex-start' }, klein('Nog een route', () => { b.meer = true; opnieuw(); }))], mat: mat([['Verder', erna(b), () => Sessie.volgende()]]) };
     }
@@ -330,7 +330,7 @@ const DELEN = {
       if (dicht && (b.routes.length >= o.aantal || tijdOm())) { b.meer = false; Sessie.volgende(); return; }
       if (dicht) { b.meer = false; b.route = kies(); }
       const w = b.route;
-      b.rust = Object.assign({ tot: Date.now() + st.inst.rustRoute * 1000, duur: st.inst.rustRoute }, dicht ? { hierna: [w.niveau, `${hoofd(WANDNAAM[w.wand])}, met grote grepen. Zoek hem alvast.`], tekst: gehaald ? 'Gehaald!' : `Route ${nr}: nog niet`, dan: `Rust, dan route ${nr + 1}` } : { tekst: `Poging ${w.pogingen}: nog niet`, tip: `Tip: ${TIPS[w.pogingen].charAt(0).toLowerCase()}${TIPS[w.pogingen].slice(1)}`, dan: `Rust, dan poging ${w.pogingen + 1} van ${o.pogingen}` });
+      b.rust = Object.assign({ tot: Date.now() + st.inst.rustRoute * 1000, duur: st.inst.rustRoute }, dicht ? { hierna: [w.niveau, `${rustig ? 'Rechte wand, met grote grepen.' : WANDZIN[w.wand]} Zoek hem alvast.`], tekst: gehaald ? 'Gehaald!' : `Route ${nr}: nog niet`, dan: `Rust, dan route ${nr + 1}` } : { tekst: `Poging ${w.pogingen}: nog niet`, tip: `Tip: ${TIPS[w.pogingen].charAt(0).toLowerCase()}${TIPS[w.pogingen].slice(1)}`, dan: `Rust, dan poging ${w.pogingen + 1} van ${o.pogingen}` });
       opnieuw();
     };
     const laat = () => { // deze route laat je voor wat hij is
@@ -340,7 +340,7 @@ const DELEN = {
     const eersteKeer = !st.sessies.some(s => (s.routes || []).length && s.soort !== 'test') && nr === 1 && r.pogingen === 0;
     return { titel: b.meer || nr > o.aantal ? `Route ${nr}` : `Route ${nr} van ${o.aantal}`, hoever: `Poging ${r.pogingen + 1} van ${o.pogingen}`, merken: merken(Array.from({ length: o.pogingen }, (_, i) => [i < r.pogingen ? 'mis' : i === r.pogingen ? 'nu' : '']), 'vijf'), bij: h('button', { class: 'klein bij', type: 'button', text: 'Wijzig', onclick: () => routeVel(b, r) }),
       podium: [h('div', { html: Plaat.wandsoort(r.wand, { alt: `Een wand: ${WANDNAAM[r.wand]}` }) }), h('div', { class: 'links' }, h('p', { class: 'voorzet', text: 'niveau' }), h('p', { class: `reuze ${r.niveau > 9 ? 'twee' : ''}`, text: r.niveau }),
-        h('div', { class: 'eenheid' }, h('b', { text: WANDNAAM[r.wand] }), klokje(b, 'hard', min, m => (m > 8 ? `nog ${m} min` : m ? `nog ${m} min: je laatste route` : `De ${min} minuten zijn om`)), rustig ? h('span', { text: 'Alleen grote grepen, niet boven je niveau.' }) : eersteKeer ? h('span', { text: 'Tik na elke poging. Moeilijk is de bedoeling.' }) : r.pogingen === 0 ? h('span', { text: TIPS[0] }) : null, tijdOm() || r.pogingen ? klein(tijdOm() || (nr >= o.aantal && !b.meer) ? 'Genoeg geklommen' : 'Laat deze route', laat) : null))],
+        h('div', { class: 'eenheid' }, h('b', { text: WANDNAAM[r.wand] }), klokje(b, 'hard', min, m => (m > 8 ? `nog ${m} min` : m ? `nog ${m} min: je laatste route` : `De ${min} minuten zijn om`)), rustig ? h('span', { text: 'Alleen grote grepen, niet boven je niveau.' }) : eersteKeer ? h('span', { text: 'Tik na elke poging. Moeilijk is de bedoeling.' }) : r.pogingen === 0 ? h('span', { text: r.wand === 'steil' ? TIPS[0] : 'Wijs eerst aan waar elke voet komt.' }) : null, tijdOm() || r.pogingen ? klein(tijdOm() || (nr >= o.aantal && !b.meer) ? 'Genoeg geklommen' : 'Laat deze route', laat) : null))],
       mat: mat([['Nog niet', r.pogingen + 1 >= o.pogingen ? (nr >= o.aantal && !b.meer ? erna(b) : 'dan een andere route') : `dan ${mmss(st.inst.rustRoute)} rust`, () => klaar(false), 'wit'], ['Gehaald', nr >= o.aantal && !b.meer ? erna(b) : `dan route ${nr + 1}`, () => klaar(true), 'mint']]) };
   },
 
@@ -355,6 +355,7 @@ const DELEN = {
 const tik0 = (b, tekst) => { if (b.vorig) b.vorig.tekst = tekst; };
 const opwarmen = (b, lijst) => ({ titel: 'Opwarmen', hoever: lijst === OPWARMEN ? 'Acht korte oefeningen, 10 minuten' : 'Vijf korte oefeningen, 5 minuten', zacht: true, klas: 'rolt', podium: acht(lijst), mat: mat([['Warm, verder', erna(b), () => { b.vorig = null; Sessie.volgende(); }]]) });
 const WANDNAAM = { steil: 'overhang', recht: 'recht', slab: 'slab' };
+const WANDZIN = { steil: 'Overhang, met grote grepen.', recht: 'Rechte wand. Let op je voeten.', slab: 'Slab. Let op je voeten.' };
 const WANDUITLEG = { steil: 'De wand hangt naar je toe.', recht: 'De wand staat rechtop.', slab: 'De wand ligt van je af.' };
 function routeVel(b, r) { // een ander niveau of een andere wand
   let niveau = r.niveau, wand = r.wand;
