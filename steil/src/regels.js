@@ -243,7 +243,11 @@ const Regels = (() => {
   // Op welke wanden probeer je iets moeilijks? Week 1 tot en met 4 één overhang en één rechte wand of slab, want daar leer je
   // nauwkeurig staan. Je begint op de rechte wand, als je nog fris bent. Daarna drie van de vier routes in een week op een overhang.
   const VOETENWEKEN = 4;
-  const wanden = (week, dag) => { const zo = weekdag(dag) === ZO; return week <= VOETENWEKEN ? [zo ? 'slab' : 'recht', 'steil'] : zo ? [week % 2 ? 'recht' : 'slab', 'steil'] : ['steil', 'steil']; };
+  // Weet Steil wat je zwakste type is, dan is de eerste route elke training van dat type. De tweede blijft een overhang
+  const wanden = (week, dag, zwak) => {
+    const zo = weekdag(dag) === ZO, gewoon = week <= VOETENWEKEN ? [zo ? 'slab' : 'recht', 'steil'] : zo ? [week % 2 ? 'recht' : 'slab', 'steil'] : ['steil', 'steil'];
+    return !zwak ? gewoon : [zwak, zwak !== 'steil' ? 'steil' : gewoon.find(w => w !== 'steil') || 'steil'];
+  };
 
   // ---- het cijfer bij een route. Het is een houvast bij het kiezen, geen doel.
   // Op een testdag klim je steeds drie routes met hetzelfde cijfer en tel je je pogingen: 1, 2, 3 (of meer) of 0 (niet gehaald).
@@ -269,6 +273,13 @@ const Regels = (() => {
   function vergelijk(rij) {
     const g = rij.filter(x => x.aantal >= 3), a = g[0], z = g[g.length - 1];
     return g.length > 1 && a.top > z.top ? { sterk: a.t, zwak: z.t } : null;
+  }
+  const zwakste = st => (vergelijk(types(st)) || {}).zwak || null;
+  // welke cijfers je kunt aantikken: van een onder je laagste type tot een boven je sterkste, minstens vijf en hooguit zes
+  function cijferrij(l) {
+    let a = Math.max(1, Math.min(...l) - 1), b = Math.min(10, Math.max(...l) + 1);
+    while (b - a < 4) { if (a > 1) a--; if (b - a < 4 && b < 10) b++; }
+    return [Math.max(a, b - 5), b];
   }
 
   // ---- iets gevoelig of pijn. c: { kleur, waar }
@@ -332,6 +343,6 @@ const Regels = (() => {
     return gem(nu) - gem(toen) < 0.3;
   }
 
-  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, TYPES, behaald, types, vergelijk, rondAf, vulAan, oranjeTeLang, gewichtTip };
+  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, TYPES, behaald, types, vergelijk, zwakste, cijferrij, rondAf, vulAan, oranjeTeLang, gewichtTip };
 })();
 if (typeof module !== 'undefined') module.exports = Regels;

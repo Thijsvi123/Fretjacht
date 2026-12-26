@@ -68,9 +68,10 @@ const Training = {
     }
     if (n.routes) s.gehaald = n.routes;
     if (b.antw.na) s.na = b.antw.na;
-    const uit = R.rondAf(st, s);
+    const voor = R.types(st), eerst = R.zwakste(st), uit = R.rondAf(st, s);
     Opslag.st = st = uit.st; this.nu = null;
-    st.sessies.find(y => y.id === s.id).nieuws = uit.nieuws;
+    const af = st.sessies.find(y => y.id === s.id), zwak = R.zwakste(st); af.nieuws = uit.nieuws;
+    if (zwak !== eerst) af.type = { nu: zwak, van: eerst && (!zwak || voor.find(x => x.t === zwak).aantal >= 3) ? eerst : null }; // haalde je eerste type het andere in, of kende Steil dat nu pas?
     delete st.dagen[s.datum];
     bewaar(); ga('klaar', s.id);
   },
@@ -224,7 +225,10 @@ function vKlaar(id) {
     const g = s.gehaald, zwaar = s.moeilijk != null ? 'moeilijke ' : '';
     if (g) lijst.push(h('p', { class: 'groot muurzin', text: g.length > 1 ? `Je haalde ${g.length} ${zwaar}routes.` : `Je haalde een ${g[0].c} ${TYPE[g[0].t].op}.` }), g.length > 1 ? h('ul', { class: 'delen kaart gehaald' }, g.map(x => h('li', {}, h('span', { text: TYPE[x.t].naam }), h('b', { text: `een ${x.c}` })))) : null);
     else if (s.moeilijk != null) lijst.push(h('p', { class: 'groot muurzin', text: ['Iets moeilijks lukte nog niet. Dat hoort erbij.', 'Iets moeilijks lukte bijna.', 'Je haalde iets wat eerst niet lukte.'][s.moeilijk] }));
-    const n = s.nieuws || []; if (n.length && !pijn) lijst.push(h('h2', { text: 'Volgende keer' }), nieuwsLijst(n, s.week, week));
+    // de volgende keer dat je dit doet is niet altijd de eerstvolgende training: soms komt er eerst een testdag, of een donderdag voor de lol
+    const van = R.plus(s.datum > nu ? s.datum : nu, 1), komt = R.vooruit(st, van, R.plus(van, 13)), dan = Object.keys(komt).find(d => komt[d].soort === 'vol');
+    const n = s.nieuws || [], type = s.type && (!dan || blokkenVan(komt[dan]).some(b => b.id === 'hard'));
+    if ((n.length || type) && !pijn) lijst.push(h('h2', { text: dan && volg && dan !== volg.dag ? `${hoofd(wanneer(dan))} doe je` : 'Volgende keer' }), type ? nieuwsType(s.type) : null, n.length ? nieuwsLijst(n, s.week, dan ? komt[dan].week : week) : null);
   }
   return h('main', { class: 'dag klaar' }, held({ kop: hoofd(datumLang(s.datum)), titel, sub: volg ? `${hoofd(wanneer(volg.dag))} weer.` : null, tand: false, klas: 'smal', beeld: Tekening.film(pijn ? 'treurig' : 'danst', '') }), h('div', { class: 'blad' }, lijst),
     voet(grijp('Klaar', null, () => { Training.vorige = null; ga('vandaag'); }), Training.vorige ? h('div', { class: 'midden' }, link('Er klopt iets niet', () => Training.aanpassen())) : null));

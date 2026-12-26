@@ -71,7 +71,7 @@ function typeKaart() {
 function typeVel(t) {
   const T = TYPE[t], l = R.behaald(st).filter(x => x.t === t), per = {}, punten = []; let hoog = 0;
   for (const x of l) { per[x.c] = (per[x.c] || 0) + 1; hoog = Math.max(hoog, x.c); const p = punten[punten.length - 1]; if (p && p.x === x.dag) p.y = hoog; else punten.push({ x: x.dag, y: hoog }); }
-  vel(T.naam, hout(typeBeeld(t), T.naam), h('p', { class: 'groot', text: T.zin }),
+  vel(T.naam, hout(typeBeeld(t), T.naam), h('p', { class: 'groot', text: T.zin }), R.zwakste(st) === t ? h('p', { text: `Hier valt nu het meest te winnen. Daarom begin je bij Iets moeilijks met ${T.een}.` }) : null,
     l.length ? [h('h3', { text: 'Wat je haalde' }), punten.length > 1 ? lijn(punten, { naam: 'Hoogste cijfer', trap: true, minBereik: 3 }) : null, h('ul', { class: 'delen kaart', style: 'margin-top:8px' }, Object.keys(per).map(Number).sort((a, b) => b - a).map(c => h('li', {}, h('span', { text: `Een ${c}` }), h('b', { text: `${per[c]} keer` }))))] : null,
     h('h3', { text: 'Deze technieken helpen hier' }), h('div', { class: 'regels', style: 'margin-top:9px' }, T.tech.map(w => regel(thema(w).titel, thema(w).let, () => themaVel(w), { voor: techprent(w) }))));
 }

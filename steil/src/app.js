@@ -176,7 +176,7 @@ const eersteTest = () => !st.sessies.some(s => s.soort === 'test');
 const DUUR = { vol: '1 uur 45', test: '1 uur 45', lol: '1 uur 15', kort: '45 min', thuis: '25 min', krachtthuis: '15 min' };
 const duurVan = (soort, o = {}) => (soort === 'vol' && o.half ? '1 uur' : DUUR[soort]);
 const blokkenVan = p => R.blokken(st, p.soort, { half: p.half, week: p.week, open: p.open });
-const blokInfo = (b, p, dag) => blokTekst(b.id, { week: p.week, soort: p.soort, half: p.half, wanden: R.wanden(p.week, dag), oranje: !!st.klacht, eerste: eersteTest(), cijfer: st.klimniveau, duw: DUWOEF(), vallen: b.delen.includes('vallen') });
+const blokInfo = (b, p, dag) => blokTekst(b.id, { week: p.week, soort: p.soort, half: p.half, wanden: R.wanden(p.week, dag, R.zwakste(st)), zwak: R.zwakste(st), oranje: !!st.klacht, eerste: eersteTest(), cijfer: st.klimniveau, duw: DUWOEF(), vallen: b.delen.includes('vallen') });
 // de oefeningen van het blok kracht, met hoeveel je er vandaag doet. Voor je eerste testdag is dat nog niet bekend (k is dan leeg)
 const krachtRijen = (b, p) => b.delen.map(deel => {
   const oef = deel === 'pushextra' ? 'push' : deel, k = st.kracht[oef]; if (!k) return { deel, oef, k, n: 0, naam: kortNaam(oef), bij: '', tekst: '', klein: '' };
@@ -206,7 +206,11 @@ function blokVel(b, p, dag) {
   return {
     warm: () => (p.soort === 'thuis' || p.soort === 'krachtthuis' ? vel('Opwarmen', acht(OPWARMEN_THUIS)) : vel('Opwarmen', acht(OPWARMEN), b.delen.includes('vallen') ? h('div', { class: 'regels', style: 'margin-top:12px' }, regel('Vallen', 'Tien keer, van laag naar hoog', () => valVel(true), { voor: plaatje('vallen') })) : null)),
     techniek: () => themaVel(p.week, h('p', { class: 'groot', text: i.zin }), p.week === 13 || st.klacht ? null : houvast(n - 1)),
-    hard: () => vel(i.titel, hout('t8', 'Een moeilijke route'), h('p', { class: 'groot', text: i.zin }), lijst([...MOEILIJKTIPS, GEHAALD]), houvast(n + 1)),
+    hard: () => {
+      const z = R.zwakste(st), top = Object.fromEntries(R.types(st).map(x => [x.t, x.top])), haalde = [...new Set(R.wanden(p.week, dag, z))].filter(t => top[t]).map((t, j) => `${TYPE[t].op} ${j ? '' : 'haalde je tot nu toe '}een\u00a0${top[t]}`);
+      return vel(i.titel, hout('t8', 'Een moeilijke route'), h('p', { class: 'groot', text: i.zin }), z ? h('div', { class: 'regels', style: 'margin-top:13px' }, regel(`Eerst ${TYPE[z].een}`, 'Daar valt het meest te winnen, en nu ben je nog fris.', () => typeVel(z), { voor: typePrent(z) })) : null,
+        lijst([...MOEILIJKTIPS, GEHAALD]), haalde.length ? h('p', { class: 'sub', text: `Houvast: ${haalde.join(', ')}.` }) : houvast(n + 1));
+    },
     vrij: () => vel(i.titel, hout('t6', 'Klimmen'), h('p', { class: 'groot', text: i.zin })),
     kracht: () => { const r = krachtRijen(b, p); return vel(i.titel, h('p', { class: 'duurtje', text: 'Rust een minuut of twee tussen je sets.' }), oefeningen(r.map(x => [x.deel, x.naam, [x.tekst || 'Hoeveel weet je na je testdag', x.bij].filter(Boolean).join(', '), () => uitlegVel(x.oef, x.k, x.n, x.deel === 'pushextra' ? 'Tot je meer dips haalt, doe je er push-ups bij.' : null)]))); },
     pulltest: () => uitlegVel('pull', null, null, i.zin),
@@ -261,16 +265,19 @@ const pijnRegel = uitleg => regel('Doet er iets pijn?', uitleg ? 'Doorgaan, rust
 
 // ---------- Een gelukte route noteren ----------
 // Eén knop op je trainingsblad: tik aan wat er lukte, Dyno juicht even, en je telefoon kan weer weg
-const techprent = w => h('span', { class: 'techprent', 'aria-hidden': 'true', html: Tekening.stil(w === 6 ? 'met' : `t${w}`) });
+const techprent = week => { const w = themaNr(week); return h('span', { class: 'techprent', 'aria-hidden': 'true', html: Tekening.stil(w === 6 ? 'met' : `t${w}`) }); };
 const typeBeeld = t => (t === 'dyn' ? 'sprong' : Plaat.wandsoort(t)), typePrent = t => h('span', { class: `typeprent${t === 'dyn' ? ' bord-achter' : ''}`, 'aria-hidden': 'true', html: Tekening.stil(typeBeeld(t)) });
-// Het cijfer staat al goed voor: dat van je vorige route, en de eerste keer iets boven je niveau. Een tik op het type is genoeg
+// Bij elk type staat het cijfer van je vorige route van dat type, en de eerste keer iets boven je niveau. Klopt dat, dan is één tik genoeg.
+// Was het een ander cijfer, dan tik je dat eerst aan en geldt het voor alle vier
 function typeKeuze(p, kies) {
-  const nu = ((st.bezig || {}).noot || {}).routes || [], vorige = nu[nu.length - 1] || [...st.sessies].reverse().flatMap(s => [...(s.gehaald || [])].reverse())[0];
-  let c = vorige ? vorige.c : Math.max(1, Math.min(10, (st.klimniveau || 2) + (p.soort === 'vol' ? 1 : 0))); const van = Math.max(1, Math.min(6, c - 2));
-  const knop = n => h('button', { type: 'button', 'aria-label': `Cijfer ${n}`, 'aria-pressed': n === c ? 'true' : 'false', onclick: e => { c = n; [...e.currentTarget.parentNode.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', x === e.currentTarget ? 'true' : 'false')); } }, String(n));
-  return [h('div', { class: 'cijferrij' }, h('span', { text: 'Cijfer' }), Array.from({ length: 5 }, (_, i) => knop(van + i))),
-    h('ul', { class: 'typekeus' }, R.TYPES.map(t => h('li', {}, h('button', { type: 'button', onclick: e => kies(t, c, e) }, typePrent(t), h('b', { text: TYPE[t].naam }))))),
-    h('p', { class: 'sub', text: 'Twijfel je? Kies wat hem moeilijk maakte.' })];
+  const nu = ((st.bezig || {}).noot || {}).routes || [], alles = R.behaald(st).concat(nu), begin = Math.max(1, Math.min(10, (st.klimniveau || 2) + (p.soort === 'vol' ? 1 : 0)));
+  const eigen = Object.fromEntries(R.TYPES.map(t => [t, (alles.filter(x => x.t === t).pop() || { c: begin }).c])); let ander = null;
+  const tegels = R.TYPES.map(t => { const c = h('small', {}); return { t, c, knop: h('button', { type: 'button', onclick: e => kies(t, ander || eigen[t], e) }, typePrent(t), h('span', {}, h('b', { text: TYPE[t].naam }), c)) }; });
+  const zet = () => tegels.forEach(x => { x.c.textContent = `een ${ander || eigen[x.t]}`; }), [van, tot] = R.cijferrij(Object.values(eigen));
+  const rij = h('div', { class: `cijferrij${tot - van > 4 ? ' lang' : ''}`, style: `--n:${tot - van + 1}` }, h('span', { text: 'Cijfer' }), Array.from({ length: tot - van + 1 }, (_, i) => van + i).map(n => h('button', { type: 'button', 'aria-label': `Cijfer ${n}`, 'aria-pressed': 'false',
+    onclick: e => { ander = ander === n ? null : n; rij.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', ander && x === e.currentTarget ? 'true' : 'false')); zet(); } }, String(n))));
+  zet();
+  return [rij, h('ul', { class: 'typekeus' }, tegels.map(x => h('li', {}, x.knop))), h('p', { class: 'sub', text: 'Twijfel je? Kies wat hem moeilijk maakte.' })];
 }
 function noteerVel(dag, p) {
   const wat = Training.noteerbaar(p), noot = () => (st.bezig && st.bezig.datum === dag && st.bezig.noot) || {}; if (!wat) return;
@@ -408,6 +415,8 @@ const REDEN = {
   meer: () => '', zwaarder: x => (x.oef === 'split' && x.was.modus !== x.wordt.modus ? `Een stap zwaarder: ${OEFENINGEN.split.stappen[x.wordt.modus].kort}` : `Zwaarder: ${setsBij(x.oef, x.wordt)}`), gelijk: () => 'Hetzelfde, want je was op', nogeens: () => 'Nog een keer hetzelfde', terug: x => `Even ${x.wordt.herh} per set, dan gaat het weer netjes`,
   testdag: () => 'Op je volgende testdag kijk je of er een hele lukt', rustweek: () => 'Hetzelfde, het is rustweek', pauze: () => 'Hetzelfde, je bent net terug', kort: () => 'Hetzelfde, dit was een korte training', oranje: () => 'Hetzelfde tot het niet meer gevoelig is', 'nieuwe-set': () => 'Evenveel per set, maar je doet er een set bij',
 };
+// je zwakste type werd bekend, of het is nu een ander. a: het type waar je net vooruitging
+const nieuwsType = ({ nu: z, van: a }) => h('div', { class: 'regels' }, regel(z ? `Eerst ${TYPE[z].een}` : 'Weer je gewone schema', a ? `${hoofd(TYPE[a].op)} ben je vooruitgegaan.` : 'Daar valt nu het meest te winnen.', () => typeVel(z || a), { voor: typePrent(z || a) }));
 const setsRij = (oef, k, n, onder) => h('li', {}, h('span', {}, kortNaam(oef), onder ? h('small', { text: onder }) : null), h('em', { text: setsKort(k, n) }));
 function nieuwsLijst(n, was, week) {
   return h('ul', { class: 'delen' }, n.map(x => {

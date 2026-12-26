@@ -25,6 +25,10 @@ eq('dip 14', R.vanMax.dip(14), { modus: 'gewoon', herh: 10, kg: 0 });
 const di = w => R.plus('2026-12-29', (w - 1) * 7), zo = w => R.plus('2027-01-03', (w - 1) * 7), paar = (w, d) => R.wanden(w, d).join(' ');
 eq('week 1 tot en met 4: een overhang en een rechte wand of slab', [1, 4].flatMap(w => [paar(w, di(w)), paar(w, zo(w))]), ['recht steil', 'slab steil', 'recht steil', 'slab steil']);
 eq('daarna drie van de vier op een overhang', [paar(5, di(5)), paar(5, zo(5)), paar(6, zo(6))], ['steil steil', 'recht steil', 'slab steil']);
+const zwak = (w, d, z) => R.wanden(w, d, z).join(' ');
+eq('je zwakste type staat elke training voorop, met een overhang erbij', [zwak(2, di(2), 'slab'), zwak(2, zo(2), 'slab'), zwak(6, di(6), 'dyn'), zwak(6, zo(6), 'recht')], ['slab steil', 'slab steil', 'dyn steil', 'recht steil']);
+eq('ook als dat de overhang is', [zwak(2, di(2), 'steil'), zwak(2, zo(2), 'steil'), zwak(6, di(6), 'steil'), zwak(7, zo(7), 'steil')], ['steil recht', 'steil slab', 'steil steil', 'steil recht']);
+for (const z of [null, ...R.TYPES]) for (let w = 1; w <= 13; w++) for (const d of [di(w), R.plus(di(w), 2), zo(w)]) { const l = R.wanden(w, d, z); eq(`week ${w} ${z}: twee routes`, l.length === 2 && l.every(x => R.TYPES.includes(x)) && l.includes('steil') && (!z || l[0] === z), true); }
 
 // ---- teksten
 const T = new Function(require('fs').readFileSync(require('path').join(__dirname, '../src/inhoud.js'), 'utf8') + ';return { THEMAS, OPWARMEN, OEFEN, blokTekst, VRAAG, setsKort, setsBij, setsKlein, setsUitleg, setMinder, eiwit };')();
@@ -60,6 +64,9 @@ const uitk = (uitkomst, extra = {}, vast) => R.naUitkomst('dip', { ...k, ...extr
   eq('nog te weinig om te vergelijken', R.vergelijk(R.types(rt(['steil', 6], ['steil', 6], ['steil', 6], ['slab', 4], ['slab', 4]))), null);
   eq('sterk en zwak', R.vergelijk(R.types(rt(['steil', 6], ['steil', 6], ['steil', 5], ['slab', 4], ['slab', 4], ['slab', 3], ['dyn', 2]))), { sterk: 'steil', zwak: 'slab' });
   eq('even goed is geen verschil', R.vergelijk(R.types(rt(['steil', 5], ['steil', 5], ['steil', 5], ['slab', 5], ['slab', 4], ['slab', 4]))), null);
+  eq('je zwakste type, of nog geen', [R.zwakste(rt(['steil', 6], ['steil', 6], ['steil', 5], ['slab', 4], ['slab', 4], ['slab', 3])), R.zwakste(rt(['steil', 6], ['slab', 4])), R.zwakste(R.nieuw())], ['slab', null, null]);
+  eq('cijfers om uit te kiezen: rond wat je haalt', [[6, 6, 6, 6], [5, 6, 4, 6], [1, 1, 1, 1], [10, 10, 10, 10], [3, 5, 8, 6]].map(R.cijferrij), [[4, 8], [3, 7], [1, 5], [6, 10], [4, 9]]);
+  for (let a = 1; a <= 10; a++) for (let b = a; b <= 10; b++) { const [x, y] = R.cijferrij([a, b]); eq(`cijfers bij ${a} en ${b}`, x >= 1 && y <= 10 && y - x >= 4 && y - x <= 5 && y >= Math.min(10, b + 1), true); }
 }
 eq('na afloop gehaald: een erbij', uitk('ja').k.herh, 8);
 eq('na afloop makkelijk: twee erbij', uitk('makkelijk').k.herh, 9);

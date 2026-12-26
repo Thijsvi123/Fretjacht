@@ -94,14 +94,15 @@ const setsUitleg = (k, n, oef) => (n > 1 ? `Doe er ${k.herh}${oef === 'split' ? 
 const setMinder = (was, nWas, wordt, nWordt) => (nWordt < nWas && wordt.herh > was.herh ? `Een set minder, maar per set ${inWoord(wordt.herh - was.herh)} meer.` : '');
 
 // ---- de kaart van een blok: titel, hoelang ongeveer, wat je doet en waar je op let.
-// o: { week, soort, wanden, oranje, eerste, cijfer, duw, vallen }
-const TWEEWANDEN = { 'recht steil': ': een rechte wand en een overhang', 'slab steil': ': een slab en een overhang', 'steil steil': ', op een overhang' };
+// o: { week, soort, wanden, zwak, oranje, eerste, cijfer, duw, vallen }
+// welke twee routes. Weet Steil je zwakste type (zwak), dan staat die voorop
+const tweeRoutes = ([a, b], zwak) => (a === b ? `, ${TYPE[a].op}` : zwak ? `: eerst ${TYPE[a].een}, dan ${TYPE[b].een}` : `: ${TYPE[a].een} en ${TYPE[b].een}`);
 function blokTekst(id, o = {}) {
   const t = thema(o.week), thuis = ['thuis', 'krachtthuis'].includes(o.soort);
   return {
     warm: () => (thuis ? { titel: 'Opwarmen', duur: '5 min', zin: 'Tot je het warm hebt.' } : { titel: 'Opwarmen', duur: o.vallen ? '20 min' : '10 min', zin: o.vallen ? 'Vier heel makkelijke routes, en tien keer vallen.' : 'En vier heel makkelijke routes.' }),
     techniek: () => ({ titel: t.kaart || t.titel, duur: o.week === 13 ? 'uurtje' : 'half uur', zin: o.oranje ? 'Klim rustig. Alleen grote grepen, op een rechte wand.' : t.klim || OEFEN, let: t.let }),
-    hard: () => ({ titel: 'Iets moeilijks', duur: '20 min', zin: `Twee routes die net niet lukken${TWEEWANDEN[(o.wanden || ['recht', 'steil']).join(' ')]}.`, let: 'Neem veel rust tussendoor.' }),
+    hard: () => ({ titel: 'Iets moeilijks', duur: '20 min', zin: `Twee routes die net niet lukken${tweeRoutes(o.wanden || ['recht', 'steil'], o.zwak)}.`, let: 'Neem veel rust tussendoor.' }),
     vrij: () => ({ titel: 'Klimmen', duur: o.soort === 'kort' ? '25 min' : 'uurtje', zin: o.oranje ? 'Klim rustig. Alleen grote grepen, op een rechte wand.' : 'Klim waar je zin in hebt.' }),
     kracht: () => ({ titel: 'Kracht', duur: o.soort === 'krachtthuis' ? '10 min' : o.soort === 'kort' || o.half ? 'kwartier' : thuis ? '20 min' : 'half uur' }),
     pulltest: () => ({ titel: 'Pull-ups', duur: '5 min', zin: 'Zoveel als je netjes achter elkaar kunt.' }),
@@ -144,10 +145,10 @@ const SOORTEN = {
 
 // ---- de types boulders. tech: de technieken die er het meest helpen
 const TYPE = {
-  recht: { naam: 'Rechte wand', op: 'op een rechte wand', zin: 'De wand staat recht omhoog.', tech: [4, 3, 12] },
-  steil: { naam: 'Overhang', op: 'op een overhang', zin: 'De wand hangt naar je toe.', tech: [5, 6, 10] },
-  slab: { naam: 'Slab', op: 'op een slab', zin: 'De wand helt van je af.', tech: [1, 2, 8] },
-  dyn: { naam: 'Dynamisch', op: 'met een sprong', zin: 'Je moet springen of vaart maken.', tech: [11, 7] },
+  recht: { naam: 'Rechte wand', een: 'een rechte wand', op: 'op een rechte wand', zin: 'De wand staat recht omhoog.', tech: [4, 3, 12] },
+  steil: { naam: 'Overhang', een: 'een overhang', op: 'op een overhang', zin: 'De wand hangt naar je toe.', tech: [5, 6, 10] },
+  slab: { naam: 'Slab', een: 'een slab', op: 'op een slab', zin: 'De wand helt van je af.', tech: [1, 2, 8] },
+  dyn: { naam: 'Dynamisch', een: 'een dynamische', op: 'met een sprong', zin: 'Je moet springen of vaart maken.', tech: [11, 7] },
 };
 const GEHAALD = 'Gehaald is: twee handen op de bovenste greep.';
 const NIVEAU_UITLEG = ['Elke route heeft een cijfer. 1 is het makkelijkst, 10 het moeilijkst.', 'Zie je alleen kleuren? Op een bord in de hal staat welke kleur bij welk cijfer hoort.'];
