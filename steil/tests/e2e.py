@@ -60,7 +60,7 @@ class App:
         if SHOTS: self.p.wait_for_timeout(260); self.p.screenshot(path=os.path.join(SHOTS, f'{naam}.png'), full_page=heel)
     def maat(self, naam):  # past alles, en zijn de knoppen groot genoeg voor een duim?
         r = self.p.evaluate("""() => { document.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} }); // alles staat op zijn plek
-          const w = innerWidth, uit = [], vel = document.querySelector('dialog[open]'), bron = vel || document;
+          const w = innerWidth, uit = [], vel = [...document.querySelectorAll('dialog[open]')].pop(), bron = vel || document;
           if (document.documentElement.scrollWidth > w) uit.push('te breed: ' + document.documentElement.scrollWidth);
           for (const b of bron.querySelectorAll('button:not(.latten button), input:not(.hx input)')) { const r = (b.closest('label.schakel') || b).getBoundingClientRect(); if (!r.width) continue;
             if (r.height < 43.5 || r.width < 40) uit.push(`klein: ${b.textContent.trim().slice(0, 20) || b.getAttribute('aria-label')} ${r.width.toFixed(0)}x${r.height.toFixed(0)}`);
@@ -278,6 +278,21 @@ def noteren(br):
     a = straks('2027-02-09', (('2027-01-31', 5), ('2027-02-02', 6), ('2027-02-07', 6)), dict(toets, id='t4', datum='2027-01-24', week=4)); waar('eerst een donderdag voor de lol', 'Donderdag weer.' in a.tekst() and 'Zondag doe je Eerst een slab' in a.tekst(), a.tekst()); a.dicht()
     a = straks('2027-02-16', (('2027-02-07', 6), ('2027-02-09', 7), ('2027-02-14', 7)), dict(toets, id='t4', datum='2027-01-24', week=4)); waar('in de rustweek niets moeilijks, dus ook geen type', 'Dinsdag 23 februari doe je Pull-ups' in a.tekst() and 'Eerst een slab' not in a.tekst(), a.tekst()); a.dicht()
 
+def muscle(br):
+    """Op weg naar een muscle-up, en dips als opdrukken pijn doet."""
+    a = testdag(br); s0 = a.st(); a.dicht(); s0['kracht']['dip'] = {'modus': 'zakken', 'herh': 4, 'kg': 0}; s0['sessies'][0]['test'].update(pull=7, dip=1); s0['dipstation'] = True
+    for w, h in ((390, 797), (320, 548)):
+        a = App(br, '2026-12-29', s0, w=w, h=h); a.tik('Voortgang'); waar('stand', 'Op weg naar een muscle-up Pull-ups 7 van 10 Nog 3 erbij Dips 1 van 8 Nog 7 erbij De beweging Leer je na week 13' in a.tekst(), a.tekst()); a.foto(f'a1-{w}-voortgang', True)
+        a.wakker(); a.p.locator('.types button', has_text='De beweging').tap(); waar('nog geen knop', 'De stappen, na week 13' in a.vel() and not a.p.locator('dialog .grijp').count(), a.vel()); a.foto(f'a2-{w}-stappen')
+        for t in ('1. Hoge', '2. Dips', '3. Rustig', '4. Met'): a.regel(t); a.foto(f'a3-{w}-{t[0]}'); a.tik('Sluiten')
+        a.tik('Sluiten'); a.wakker(); a.p.locator('.types button', has_text='1 van 8').tap(); a.regel('Doet opdrukken pijn?'); a.foto(f'a4-{w}-pijn'); a.greep('Alleen omlaag'); eq('alle vellen dicht', a.p.locator('dialog').count(), 0); eq('bewaard', [a.st()['dipPijn'], a.st()['kracht']['dip']['modus']], [True, 'zakken']); waar('op de kaart', 'Eerst opdrukken zonder pijn' in a.tekst(), a.tekst()); a.foto(f'a5-{w}', True)
+        a.tik('Vandaag'); waar('op je blad', 'Dips alleen omlaag 3 sets van 4' in a.tekst(), a.tekst()); a.tik('Instellingen'); a.maat(f'{w} instellingen'); a.regel('Je gaat bij dips'); a.foto(f'a6-{w}-terug'); a.greep('Opdrukken gaat weer'); eq('twee per set', a.st()['kracht']['dip'], {'modus': 'gewoon', 'herh': 2, 'kg': 0}); a.regel('Doet opdrukken pijn?'); a.tik('Omlaag doet ook pijn'); eq('push-ups', a.st()['dipstation'], False); a.dicht()
+    s = json.loads(json.dumps(TESTDAG2)) | {'dipPijn': True}; s['kracht']['dip'] = {'modus': 'zakken', 'herh': 6, 'kg': 0}; a = App(br, '2027-01-24', s); waar('testdag zonder dips', 'Push-ups en benen' in a.tekst() and 'Dips' not in a.tekst(), a.tekst()); a.invullen(); eq('push-ups getest', ['push' in a.st()['sessies'][-1]['test'], 'dip' in a.st()['sessies'][-1]['test'], a.st()['kracht']['dip']['modus']], [True, False, 'zakken']); a.foto('a7-testdag', True); a.dicht()
+    s = json.loads(json.dumps(TESTDAG2)); s['sessies'] += [{'id': f't{w}', 'datum': d, 'soort': 'test', 'week': w, 'over': [], 'kracht': {}, 'routes': [], 'test': {'pull': 11, 'dip': 9, 'split': 'stap2', 'cijfer': 5}} for d, w in (('2027-01-24', 4), ('2027-02-21', 8), ('2027-03-28', 13))]
+    a = App(br, '2027-03-30', s); a.regel('Muscle-up'); a.greep('Begin met stap 1'); waar('stap 1', 'Stap 1 van 4: hoge pull-ups' in a.tekst(), a.tekst())
+    for n in range(2, 5): a.regel('Muscle-up'); a.greep('Deze stap lukt'); eq(f'stap {n}', a.st()['muscle'], n)
+    a.regel('Muscle-up'); a.foto('a8-stap-4'); a.tik('Een stap terug'); eq('terug', a.st()['muscle'], 3); a.regel('Muscle-up'); a.greep('Deze stap lukt'); a.regel('Muscle-up'); a.greep('Deze stap lukt'); waar('gehaald', 'Muscle-up Gehaald!' in a.tekst(), a.tekst()); a.regel('Muscle-up'); a.foto('a9-gehaald'); a.dicht()
+
 def anders(br):
     """Vandaag niet, thuis, korter, gevoelig, pijn, vergeten, en een training die open bleef staan."""
     a = testdag(br); s0 = a.st(); a.dicht(); nieuw = lambda dag='2026-12-29', s=s0: App(br, dag, s)
@@ -409,7 +424,7 @@ TESTDAG2 = {'v': 1, 'gemaakt': '2026-12-25', 'start': '2026-12-27', 'basis': '20
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
     kies = sys.argv[1:]
-    for f in (begin, rustig, installeren, gewone_training, vragen, noteren, anders, bewaren, offline, klein, aapje, hele_schema):
+    for f in (begin, rustig, installeren, gewone_training, vragen, noteren, muscle, anders, bewaren, offline, klein, aapje, hele_schema):
         if kies and f.__name__ not in kies: continue
         v = goed; 
         try: f(br)

@@ -16,6 +16,7 @@ Alles wat je invult blijft op je telefoon. In deze map staat alleen de code.
 - **De testdag**: zoveel pull-ups en dips als je kunt, en drie routes met steeds hetzelfde cijfer. Je telt hoeveel pogingen je nodig hebt.
 - **Schema** toont de dertien weken als een route die steeds steiler wordt, en van elke week alle zeven dagen. Kan een dag niet, dan schuift de rest mee.
 - **Voortgang** begint met je wand: voor elke klimtraining een greep, en de kleur zegt hoe netjes je klom. Daaronder waar je goed in bent: per type route het hoogste cijfer dat je haalde, je sterkste type en het type waar het meest te winnen valt, met de technieken die daar helpen. Dan je technieken, je testdagen en je trainingen. Je niveau staat onderaan, als houvast bij het kiezen van een route.
+- **Op weg naar een muscle-up**: in Voortgang zie je hoe ver je pull-ups en dips zijn. Na week 13 leer je de beweging in vier stappen.
 - **Uitleg** staat bij elkaar onder Schema. Daar staat ook wat je doet als er iets pijn doet.
 - **Instellingen**: een vaste vrije donderdag om de week, dipstation, trillen, een back-up en een kopie als tekst. Na elke testdag vraagt hij zelf of je een back-up wilt bewaren.
 
@@ -33,6 +34,8 @@ Alle regels staan in `src/regels.js`, los van het scherm.
 - Je sterkste en zwakste type: het hoogste cijfer telt, en bij hetzelfde cijfer wat je vaker haalde. Pas bij minstens drie routes van twee types volgt er een oordeel. De drie routes van een testdag tellen mee.
 - Iets moeilijks: in week 1 tot en met 4 één overhang en één rechte wand of slab, om nauwkeurig te leren staan. Daarna drie van de vier op een overhang. Weet Steil wat je zwakste type is, dan begin je daar elke training mee en is de tweede route een overhang. Haal je de andere types in, dan verandert het vanzelf mee. In week 13 is je eindproject het moeilijke werk.
 - Het cijfer op een testdag gaat pas omhoog als je alle drie de routes in één keer haalt. Je kunt het zelf aanpassen.
+- Doet opdrukken bij dips pijn, dan ga je alleen omlaag en test je push-ups. Gaat het weer, dan begin je met 2 dips per set.
+- Een muscle-up begint bij 10 pull-ups en 8 dips achter elkaar, zonder pijn. Dat is een vuistregel: bronnen noemen 8 tot 15 pull-ups en 5 tot 15 dips.
 - Dinsdag gemist: donderdag klimmen, of thuis als je dan niet kunt. Een gemiste training wordt nooit een dubbele.
 - Twee weken niet geklommen: eerst een rustige week. Gevoelig: alleen grote grepen op een rechte wand, tot je zegt dat het weer goed is. Scherpe pijn of zwelling: klimmen staat uit, en daarna begin je kort.
 

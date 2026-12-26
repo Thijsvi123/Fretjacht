@@ -105,6 +105,19 @@ const Regels = (() => {
     if (f === 'rust' || o.half) return Math.max(1, Math.round((basis + extra) / 2));
     return basis + extra;
   }
+  // Doet opdrukken pijn in je schouders, dan ga je bij dips alleen omlaag en test je push-ups. Gaat het weer, dan begin je met twee per set
+  const testDuw = st => (st.dipstation === false || st.dipPijn ? 'push' : 'dip');
+  function zetDipPijn(st, aan) {
+    st.dipPijn = aan; const k = st.kracht;
+    if (aan && k.dip) k.dip = { modus: 'zakken', herh: 4, kg: 0 }; else if (!aan && k.dip && k.dip.modus === 'zakken') k.dip = { modus: 'gewoon', herh: 2, kg: 0 };
+    return st;
+  }
+  // ---- op weg naar een muscle-up: eerst genoeg kracht, en opdrukken zonder pijn. Je laatste testdag telt
+  const MUSCLE = { pull: 10, dip: 8 };
+  function muscle(st) {
+    const laatst = veld => { const l = klaar(st).filter(s => s.test && s.test[veld] != null); return l.length ? l[l.length - 1].test[veld] : null; }, pull = laatst('pull'), dip = laatst('dip');
+    return { pull, dip, sterk: !st.dipPijn && pull >= MUSCLE.pull && dip >= MUSCLE.dip };
+  }
   // push-ups na de dips, zolang je er nog weinig haalt
   const pushErbij = (k, o = {}) => (!k || o.half || o.soort === 'kort' ? 0 : k.modus === 'zakken' ? 2 : k.modus === 'gewoon' && k.herh < 6 ? 1 : 0);
   // in de week dat er een set bij komt, blijven de herhalingen gelijk
@@ -326,7 +339,7 @@ const Regels = (() => {
   function vulAan(st) {
     const k = st.kracht;
     if (!k.pull) k.pull = vanMax.pull(3);
-    if (!k.dip) k.dip = vanMax.dip(3);
+    if (!k.dip) k.dip = vanMax.dip(st.dipPijn ? 0 : 3);
     if (!k.push) k.push = { modus: 'gewoon', herh: 10, kg: 0 };
     if (!k.split) k.split = { modus: 'stap1', herh: 8, kg: 0 };
     if (!st.klimniveau) st.klimniveau = 2;
@@ -343,6 +356,6 @@ const Regels = (() => {
     return gem(nu) - gem(toen) < 0.3;
   }
 
-  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, TYPES, behaald, types, vergelijk, zwakste, cijferrij, rondAf, vulAan, oranjeTeLang, gewichtTip };
+  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, TYPES, behaald, types, vergelijk, zwakste, cijferrij, testDuw, zetDipPijn, MUSCLE, muscle, rondAf, vulAan, oranjeTeLang, gewichtTip };
 })();
 if (typeof module !== 'undefined') module.exports = Regels;

@@ -25,6 +25,16 @@ eq('dip 14', R.vanMax.dip(14), { modus: 'gewoon', herh: 10, kg: 0 });
 const di = w => R.plus('2026-12-29', (w - 1) * 7), zo = w => R.plus('2027-01-03', (w - 1) * 7), paar = (w, d) => R.wanden(w, d).join(' ');
 eq('week 1 tot en met 4: een overhang en een rechte wand of slab', [1, 4].flatMap(w => [paar(w, di(w)), paar(w, zo(w))]), ['recht steil', 'slab steil', 'recht steil', 'slab steil']);
 eq('daarna drie van de vier op een overhang', [paar(5, di(5)), paar(5, zo(5)), paar(6, zo(6))], ['steil steil', 'recht steil', 'slab steil']);
+{ // pijn bij het opdrukken, en op weg naar een muscle-up
+  const t = (d, pull, dip) => ({ id: d, datum: d, soort: 'test', kracht: {}, test: { pull, dip, split: 'stap1', cijfer: 5 } });
+  let st = R.rondAf(R.nieuw('2026-12-26'), t('2026-12-26', 7, 1)).st;
+  eq('stand', R.muscle(st), { pull: 7, dip: 1, sterk: false });
+  st.kracht.dip = { modus: 'gewoon', herh: 6, kg: 0 }; R.zetDipPijn(st, true); eq('alleen omlaag', [st.kracht.dip, R.testDuw(st)], [{ modus: 'zakken', herh: 4, kg: 0 }, 'push']);
+  st = R.rondAf(st, { id: 'x', datum: '2027-01-24', soort: 'test', kracht: {}, test: { pull: 11, push: 25, split: 'stap1', cijfer: 5 } }).st;
+  eq('een testdag verandert dat niet', [st.kracht.dip.modus, st.kracht.push.herh, R.muscle(st)], ['zakken', 12, { pull: 11, dip: 1, sterk: false }]);
+  R.zetDipPijn(st, false); eq('daarna rustig opbouwen', [st.kracht.dip, R.testDuw(st)], [{ modus: 'gewoon', herh: 2, kg: 0 }, 'dip']);
+  eq('sterk genoeg', [R.muscle(R.rondAf(st, t('2027-02-21', 10, 8)).st).sterk, R.muscle(R.rondAf(st, t('2027-02-21', 10, 7)).st).sterk, R.muscle(R.zetDipPijn(R.rondAf(st, t('2027-02-21', 10, 8)).st, true)).sterk], [true, false, false]);
+}
 const zwak = (w, d, z) => R.wanden(w, d, z).join(' ');
 eq('je zwakste type staat elke training voorop, met een overhang erbij', [zwak(2, di(2), 'slab'), zwak(2, zo(2), 'slab'), zwak(6, di(6), 'dyn'), zwak(6, zo(6), 'recht')], ['slab steil', 'slab steil', 'dyn steil', 'recht steil']);
 eq('ook als dat de overhang is', [zwak(2, di(2), 'steil'), zwak(2, zo(2), 'steil'), zwak(6, di(6), 'steil'), zwak(7, zo(7), 'steil')], ['steil recht', 'steil slab', 'steil steil', 'steil recht']);

@@ -170,13 +170,13 @@ function held(o) {
 
 // ---------- Een training in blokken ----------
 const beeldVan = (oef, k) => (oef === 'split' ? OEFENINGEN.split.stappen[k ? k.modus : 'stap1'].beeld : k && k.modus === 'zakken' ? OEFENINGEN[oef].zakken.beeld : OEFENINGEN[oef].beeld);
-const DUWOEF = () => (st.dipstation === false ? 'push' : 'dip');
+const DUWOEF = () => (st.dipstation === false ? 'push' : 'dip'), TESTDUW = () => R.testDuw(st);
 const eersteTest = () => !st.sessies.some(s => s.soort === 'test');
 // hoelang ongeveer, met lopen en uitrusten erbij
 const DUUR = { vol: '1 uur 45', test: '1 uur 45', lol: '1 uur 15', kort: '45 min', thuis: '25 min', krachtthuis: '15 min' };
 const duurVan = (soort, o = {}) => (soort === 'vol' && o.half ? '1 uur' : DUUR[soort]);
 const blokkenVan = p => R.blokken(st, p.soort, { half: p.half, week: p.week, open: p.open });
-const blokInfo = (b, p, dag) => blokTekst(b.id, { week: p.week, soort: p.soort, half: p.half, wanden: R.wanden(p.week, dag, R.zwakste(st)), zwak: R.zwakste(st), oranje: !!st.klacht, eerste: eersteTest(), cijfer: st.klimniveau, duw: DUWOEF(), vallen: b.delen.includes('vallen') });
+const blokInfo = (b, p, dag) => blokTekst(b.id, { week: p.week, soort: p.soort, half: p.half, wanden: R.wanden(p.week, dag, R.zwakste(st)), zwak: R.zwakste(st), oranje: !!st.klacht, eerste: eersteTest(), cijfer: st.klimniveau, duw: TESTDUW(), vallen: b.delen.includes('vallen') });
 // de oefeningen van het blok kracht, met hoeveel je er vandaag doet. Voor je eerste testdag is dat nog niet bekend (k is dan leeg)
 const krachtRijen = (b, p) => b.delen.map(deel => {
   const oef = deel === 'pushextra' ? 'push' : deel, k = st.kracht[oef]; if (!k) return { deel, oef, k, n: 0, naam: kortNaam(oef), bij: '', tekst: '', klein: '' };
@@ -212,10 +212,10 @@ function blokVel(b, p, dag) {
         lijst([...MOEILIJKTIPS, GEHAALD]), haalde.length ? h('p', { class: 'sub', text: `Houvast: ${haalde.join(', ')}.` }) : houvast(n + 1));
     },
     vrij: () => vel(i.titel, hout('t6', 'Klimmen'), h('p', { class: 'groot', text: i.zin })),
-    kracht: () => { const r = krachtRijen(b, p); return vel(i.titel, h('p', { class: 'duurtje', text: 'Rust een minuut of twee tussen je sets.' }), oefeningen(r.map(x => [x.deel, x.naam, [x.tekst || 'Hoeveel weet je na je testdag', x.bij].filter(Boolean).join(', '), () => uitlegVel(x.oef, x.k, x.n, x.deel === 'pushextra' ? 'Tot je meer dips haalt, doe je er push-ups bij.' : null)]))); },
+    kracht: () => { const r = krachtRijen(b, p); return vel(i.titel, h('p', { class: 'duurtje', text: 'Rust een minuut of twee tussen je sets.' }), oefeningen(r.map(x => [x.deel, x.naam, [x.tekst || 'Hoeveel weet je na je testdag', x.bij].filter(Boolean).join(', '), () => uitlegVel(x.oef, x.k, x.n, x.deel === 'pushextra' ? st.dipPijn ? 'Hiermee oefen je het opdrukken zonder pijn.' : 'Tot je meer dips haalt, doe je er push-ups bij.' : null)]))); },
     pulltest: () => uitlegVel('pull', null, null, i.zin),
     klimtest: () => vel(i.titel, hout('makkelijk', 'Een route met een cijfer erbij'), h('p', { class: 'groot', text: i.zin }), lijst([i.let, GEHAALD, ...(eersteTest() ? ['Elke route mag je een paar keer proberen.', NIVEAU_UITLEG[1]] : ['Neem veel rust tussen je pogingen.', 'Volgende testdag doe je dit weer. Zo zie je of je minder pogingen nodig hebt.'])])),
-    krachttest: () => vel(i.titel, oefeningen(b.delen.map(d => (d === 'splittest' ? ['split', 'Split squats', '8 keer per been, zo zwaar als netjes lukt', () => uitlegVel('split', null, null, 'Kijk welke je 8 keer per been haalt.')] : maxRegel(DUWOEF()))))),
+    krachttest: () => vel(i.titel, oefeningen(b.delen.map(d => (d === 'splittest' ? ['split', 'Split squats', '8 keer per been, zo zwaar als netjes lukt', () => uitlegVel('split', null, null, 'Kijk welke je 8 keer per been haalt.')] : maxRegel(TESTDUW()))))),
   }[b.id]();
 }
 // een dag met een training, open te tikken
@@ -244,7 +244,8 @@ function uitlegVel(oef, k, sets, zin) {
   const O = OEFENINGEN[oef], z = k && k.modus === 'zakken' && O.zakken, stap = oef === 'split' ? (k ? [O.stappen[k.modus]] : Object.values(O.stappen)) : null;
   vel(z ? z.naam : kortNaam(oef), stap ? stap.map(s => [stap.length > 1 ? h('h3', { text: `${s.hoe}: ${s.kort}` }) : null, blauw(s.beeld, s.kort)]) : blauw(beeldVan(oef, k), `Zo doe je ${kortNaam(oef).toLowerCase()}`),
     zin ? h('p', { class: 'groot', text: zin }) : null, h('ol', { class: 'genummerd' }, (z ? z.doe : O.doe).map(x => h('li', { text: x }))), letopVak(O.letop),
-    k && sets ? h('p', { class: 'setuitleg kaart' }, h('b', { text: `${setsKort(k, sets)}${oef === 'split' ? ' per been' : ''}${setsBij(oef, k) ? `, ${setsBij(oef, k)}` : ''}` }), setsUitleg(k, sets, oef)) : null);
+    k && sets ? h('p', { class: 'setuitleg kaart' }, h('b', { text: `${setsKort(k, sets)}${oef === 'split' ? ' per been' : ''}${setsBij(oef, k) ? `, ${setsBij(oef, k)}` : ''}` }), setsUitleg(k, sets, oef)) : null,
+    oef === 'dip' ? h('div', { class: 'regels', style: 'margin-top:14px' }, dipRegel()) : null);
 }
 // week 6 laat je zien hoe het fout en hoe het goed gaat
 const themaFilm = week => (themaNr(week) === 6 ? h('div', { class: 'duo' }, [['zonder', 'Je draait weg', 'fout-t', 'M-4-4L4 4M4-4L-4 4'], ['met', 'Je blijft hangen', 'goed-t', 'M-5 0.5L-1.5 4L5-4']].map(([f, t, kl, d]) => h('figure', {}, hout(f, t), h('figcaption', {}, h('span', { 'aria-hidden': 'true', html: `<svg viewBox="-12 -12 24 24"><g class="teken ${kl}"><circle r="11"/><path d="${d}"/></g></svg>` }), t)))) : hout('t' + themaNr(week), `Zo doe je het: ${thema(week).titel.toLowerCase()}`));
@@ -393,7 +394,7 @@ function vVandaag() {
     return uit({ titel: ['Even niet', 'klimmen'], klas: 'smal', beeld: figuur('treurig'), voet: grijp('Het is weer goed', null, () => { st.blok = null; st.terug = true; bewaar(); teken(); meld('Fijn. Je eerste training is kort en rustig.'); }) }, h('p', { text: `${waar} op ${datumMetMaand(st.blok.sinds)}. Laat een fysiotherapeut of huisarts ernaar kijken voordat je weer begint. De app kan niet zien wat er mis is.` }), h('p', { class: 'sub', style: 'margin:10px 0 18px', text: 'Je eerste training daarna is kort en rustig.' }), h('div', { class: 'regels' }, pijnRegel(true)));
   }
   if (p.soort === 'wacht') return vVoor(dag, p);
-  if (p.soort === 'klaar') return uit({ titel: ['13 weken', 'klaar'], klas: 'smal', sub: `Kijk wat er veranderd is sinds ${datumMetMaand((st.sessies.find(s => s.soort === 'test') || { datum: st.start }).datum)}.`, beeld: figuur('danst'), voet: grijp('Je voortgang', null, () => ga('voortgang')) }, h('div', { class: 'regels' }, regel('Blijf trainen', 'Kies zelf wat je vandaag doet', () => tochTrainen(dag), { voor: plaatje('vrij') }), pijnRegel()));
+  if (p.soort === 'klaar') return uit({ titel: ['13 weken', 'klaar'], klas: 'smal', sub: `Kijk wat er veranderd is sinds ${datumMetMaand((st.sessies.find(s => s.soort === 'test') || { datum: st.start }).datum)}.`, beeld: figuur('danst'), voet: grijp('Je voortgang', null, () => ga('voortgang')) }, h('div', { class: 'regels' }, regel('Blijf trainen', 'Kies zelf wat je vandaag doet', () => tochTrainen(dag), { voor: plaatje('vrij') }), muscleRegel(), pijnRegel()));
   if (R.TRAINT.includes(p.soort)) return vTraining(dag, p);
   const open = p.open && p.open.length ? p.open : null;
   return rustig({ titel: 'Rustdag', sub: p.reden === 'kan-niet' ? 'Vandaag niet. Je hoeft niets in te halen.' : 'Van rust word je sterker.' },
@@ -413,7 +414,7 @@ function vVoor(dag, p) {
 // ---------- Wat verandert er de volgende keer? ----------
 const REDEN = {
   meer: () => '', zwaarder: x => (x.oef === 'split' && x.was.modus !== x.wordt.modus ? `Een stap zwaarder: ${OEFENINGEN.split.stappen[x.wordt.modus].kort}` : `Zwaarder: ${setsBij(x.oef, x.wordt)}`), gelijk: () => 'Hetzelfde, want je was op', nogeens: () => 'Nog een keer hetzelfde', terug: x => `Even ${x.wordt.herh} per set, dan gaat het weer netjes`,
-  testdag: () => 'Op je volgende testdag kijk je of er een hele lukt', rustweek: () => 'Hetzelfde, het is rustweek', pauze: () => 'Hetzelfde, je bent net terug', kort: () => 'Hetzelfde, dit was een korte training', oranje: () => 'Hetzelfde tot het niet meer gevoelig is', 'nieuwe-set': () => 'Evenveel per set, maar je doet er een set bij',
+  testdag: x => (x.oef === 'dip' && st.dipPijn ? 'Hetzelfde, tot opdrukken geen pijn meer doet' : 'Op je volgende testdag kijk je of er een hele lukt'), rustweek: () => 'Hetzelfde, het is rustweek', pauze: () => 'Hetzelfde, je bent net terug', kort: () => 'Hetzelfde, dit was een korte training', oranje: () => 'Hetzelfde tot het niet meer gevoelig is', 'nieuwe-set': () => 'Evenveel per set, maar je doet er een set bij',
 };
 // je zwakste type werd bekend, of het is nu een ander. a: het type waar je net vooruitging
 const nieuwsType = ({ nu: z, van: a }) => h('div', { class: 'regels' }, regel(z ? `Eerst ${TYPE[z].een}` : 'Weer je gewone schema', a ? `${hoofd(TYPE[a].op)} ben je vooruitgegaan.` : 'Daar valt nu het meest te winnen.', () => typeVel(z || a), { voor: typePrent(z || a) }));

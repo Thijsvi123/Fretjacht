@@ -174,8 +174,8 @@ function vVraag(arg) {
   // dips of push-ups, en welke split squat
   const v = stap.v || {}, duw = x.delen.includes('dipmax'), been = x.delen.includes('splittest'), klaarmet = n => (been ? naar({ v: n }) : zet(n));
   if (duw && !stap.v) {
-    if (st.dipstation == null) return toon('Wat deed je?', h('div', { class: 'stangvak', html: Plaat.ding('stangen') }), mat(['Push-ups', () => { st.dipstation = false; bewaar(); teken(true); }, 'leeg'], ['Dips', () => { st.dipstation = true; bewaar(); teken(true); }]));
-    const oef = DUWOEF(); return toon(`Hoeveel ${kortNaam(oef).toLowerCase()} haalde je?`, blauw(beeldVan(oef), ''), cijfers(n => klaarmet({ [oef]: n })));
+    if (st.dipstation == null && !st.dipPijn) return toon('Wat deed je?', h('div', { class: 'stangvak', html: Plaat.ding('stangen') }), mat(['Push-ups', () => { st.dipstation = false; bewaar(); teken(true); }, 'leeg'], ['Dips', () => { st.dipstation = true; bewaar(); teken(true); }]));
+    const oef = TESTDUW(); return toon(`Hoeveel ${kortNaam(oef).toLowerCase()} haalde je?`, blauw(beeldVan(oef), ''), cijfers(n => klaarmet({ [oef]: n })));
   }
   return toon('Welke split squat haalde je 8 keer per been?', h('div', { class: 'duo' }, [['split1', 'Voet op de grond'], ['split2', 'Voet op een bankje']].map(([f, t]) => h('figure', {}, blauw(f, t), h('figcaption', { text: t })))), mat(['Op de grond', e => zet(Object.assign({}, v, { split: 'stap1' }), e)], ['Op een bankje', e => zet(Object.assign({}, v, { split: 'stap2' }), e)]));
 }

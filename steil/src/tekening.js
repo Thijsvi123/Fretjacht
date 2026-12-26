@@ -9,6 +9,10 @@ const Tekening = (() => {
   const hang = { n: [100, 74], hp: [100, 118], hL: [67, 25], hR: [133, 25], vL: [94, 172], vR: [108, 170] };
   const span = van(hang, { n: [100, 69], hp: [100, 113], vL: [93, 167], vR: [110, 164] }), boven = van(hang, { n: [100, 41], hp: [101, 85], vL: [95, 139], vR: [111, 134] });
   const dipOp = { hL: [61, 100], hR: [139, 100], n: [100, 62], hp: [100, 106], vL: [95, 158], vR: [110, 154] }, dipNeer = van(dipOp, { n: [100, 88], hp: [100, 132], vL: [95, 180], vR: [111, 176] });
+  // muscle-up: de stang hangt op 92
+  const mHang = van(hang, { n: [100, 141], hp: [100, 185], hL: [66, 92], hR: [134, 92], vL: [94, 239], vR: [108, 237] }), mSpan = van(mHang, { n: [100, 135], hp: [100, 179], vL: [92, 232], vR: [111, 229] }), mBorst = van(mHang, { n: [100, 91], hp: [101, 135], vL: [95, 188], vR: [111, 183], mond: 'kracht' });
+  const mOver = van(mHang, { n: [100, 72], hp: [101, 116], vL: [95, 169], vR: [111, 164], mond: 'kracht' }), mSteun = van(mHang, { n: [100, 53], hp: [100, 97], vL: [95, 150], vR: [110, 146], mond: 'blij' });
+  const mGrond = van(mHang, { n: [100, 136], hp: [100, 178], vL: [90, 224], vR: [112, 224] }), mBuig = van(mGrond, { n: [100, 143], hp: [100, 190] });
   const pushOp = { n: [62, 108], hp: [106, 111], hL: [55, 157], hR: [65, 157], vL: [160, 106], vR: [163, 108], hoofd: -12, staart: [-22, 0.13] }, pushNeer = van(pushOp, { n: [58, 141], hp: [104, 127], hoofd: -14, mond: 'kracht', staart: [-34, 0.15] });
   const armenlang = { aL: -1, aR: -1, bL: 1, bR: 1 };
   const s1op = { n: [94, 62], hp: [97, 106], hL: [94, 109], hR: [101, 108], vL: [68, 167], vR: [139, 161], staart: [-14, -0.08] }, s1neer = van(s1op, { n: [93, 92], hp: [96, 136], hL: [92, 139], hR: [101, 139], vR: [141, 156], staart: [-24, -0.1], mond: 'kracht' });
@@ -34,6 +38,13 @@ const Tekening = (() => {
     pullzak: { zicht: 'rug', kant: { aL: -1, aR: 1 }, staart: [72, -0.12], k: 'lucht', vb: '16 -22 168 214', achter: C.wolken + C.stang(26, 174, 24), eind: 2, film: [[hang, 340, 'vlot'], [boven, 260, 'sinus'], [boven, 4000, 'recht'], [hang, 700, 'sinus']] },
     dip: { zicht: 'rug', kant: { aL: 1, aR: -1 }, staart: [70, -0.12], k: 'lucht', vb: '16 8 168 200', achter: C.wolken + C.paal(61, 104, 260) + C.paal(139, 104, 260), eind: 1, film: [[dipOp, 1250, 'sinus'], [dipNeer, 160, 'sinus'], [dipNeer, 760, 'vlot'], [dipOp, 420, 'sinus']] },
     dipzak: { zicht: 'rug', kant: { aL: 1, aR: -1 }, staart: [70, -0.12], k: 'lucht', vb: '16 8 168 200', achter: C.wolken + C.paal(61, 104, 260) + C.paal(139, 104, 260), eind: 1, film: [[dipOp, 4000, 'recht'], [dipNeer, 700, 'sinus'], [dipNeer, 420, 'vlot'], [dipOp, 500, 'sinus']] },
+    ...(() => { const basis = { zicht: 'rug', kant: { aL: -1, aR: 1 }, staart: [72, -0.12], k: 'lucht', vb: '0 -6 200 254', achter: C.wolken + C.stang(18, 182, 91) }; return {
+      muscle: { ...basis, eind: 4, film: [[mHang, 620, 'sinus'], [mSpan, 170, 'sinus'], [mSpan, 420, 'vlot'], [mBorst, 230, 'recht'], [mOver, 640, 'sinus'], [mSteun, 1100, 'sinus'], [mSteun, 900, 'sinus'], [mBorst, 700, 'sinus']] },
+      mhoog: { ...basis, eind: 3, film: [[mHang, 560, 'sinus'], [mSpan, 160, 'sinus'], [mSpan, 440, 'vlot'], [mBorst, 420, 'sinus'], [mBorst, 1100, 'sinus']] },
+      mdip: { ...basis, eind: 0, film: [[mSteun, 1200, 'sinus'], [mOver, 260, 'sinus'], [mOver, 720, 'vlot'], [mSteun, 420, 'sinus']] },
+      mzak: { ...basis, eind: 1, film: [[mSteun, 500, 'sinus'], [mSteun, 1700, 'recht'], [mOver, 1300, 'recht'], [mBorst, 2000, 'recht'], [mHang, 700, 'sinus'], [mHang, 700, 'sinus']] },
+      mspring: { ...basis, achter: basis.achter + C.bank(63, 230, 74, 40), eind: 3, film: [[mGrond, 420, 'sinus'], [mBuig, 200, 'sinus'], [mBuig, 380, 'vlot'], [mBorst, 200, 'recht'], [mOver, 560, 'sinus'], [mSteun, 1100, 'sinus'], [mSteun, 900, 'sinus']] },
+    }; })(),
     push: { zicht: 'zij', kijk: -1, kant: { aL: 1, aR: 1, bL: 1, bR: 1 }, k: 'lucht', vb: '6 40 188 136', achter: C.wolken + C.vloer(162) + C.bank(144, 112, 48, 51), eind: 1, film: [[pushOp, 1150, 'sinus'], [pushNeer, 140, 'sinus'], [pushNeer, 720, 'vlot'], [pushOp, 320, 'sinus']] },
     split1: { zicht: 'zij', kijk: -1, voetL: 0, kant: armenlang, k: 'lucht', vb: '20 14 160 174', achter: C.wolken + C.vloer(176), eind: 1, film: [[s1op, 1500, 'sinus'], [s1neer, 200, 'sinus'], [s1neer, 850, 'vlot'], [s1op, 320, 'sinus']] },
     split2: { zicht: 'zij', kijk: -1, voetL: 0, voetR: 0, kant: armenlang, k: 'lucht', vb: '20 10 166 178', achter: C.wolken + C.vloer(176) + C.bank(132, 133, 48, 44), eind: 1, film: [[s2op, 1500, 'sinus'], [s2neer, 200, 'sinus'], [s2neer, 850, 'vlot'], [s2op, 320, 'sinus']] },

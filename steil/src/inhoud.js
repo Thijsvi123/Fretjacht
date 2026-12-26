@@ -52,6 +52,15 @@ const OEFENINGEN = {
     letop: 'Doe eerst alles met één been, dan het andere.',
   },
 };
+// de weg terug als opdrukken pijn deed
+const DIPTERUG = ['Zet je voeten op een krukje of gebruik een band, zodat je minder gewicht drukt.', 'Doe alleen de bovenste helft. Trek je schouders laag voordat je drukt.', 'Ga pas dieper als het ook de dag erna geen pijn doet.'];
+// na week 13: de beweging van een muscle-up in stappen
+const MUSCLESTAPPEN = [
+  { titel: 'Hoge pull-ups', kort: 'Je borst tegen de stang', beeld: 'mhoog', doe: 'Trek snel en hoog, tot je borst de stang raakt.', hoeveel: '4 sets van 3, met veel rust.', goed: 'je borst vijf keer achter elkaar de stang raakt.' },
+  { titel: 'Dips op één stang', kort: 'Drukken boven de stang', beeld: 'mdip', doe: 'Steun boven de stang, met de stang tegen je buik. Zak een stukje en druk je weer op.', hoeveel: '3 sets van 5. Begin aan een lage stang, waar je zo op kunt stappen.', goed: 'je er vijf zonder pijn doet.' },
+  { titel: 'Rustig terug', kort: 'De hele beweging omlaag', beeld: 'mzak', doe: 'Stap via een kist tot boven de stang. Zak in vijf tellen, over de stang heen, tot je hangt.', hoeveel: '4 keer één, met veel rust.', goed: 'je nergens valt, ook niet als je over de stang gaat.' },
+  { titel: 'Met een sprong', kort: 'Je benen helpen mee', beeld: 'mspring', doe: 'Spring van een kist, trek door en breng je borst snel over de stang.', hoeveel: '5 keer één. Zet elke week iets minder hard af.', goed: 'je bijna niet meer hoeft af te zetten. Dan probeer je hem zonder.' },
+];
 const kortNaam = oef => OEFENINGEN[oef].naam.replace(' met je voeten omhoog', '');
 
 // film, groot, klein, titel en uitleg als je erop tikt
