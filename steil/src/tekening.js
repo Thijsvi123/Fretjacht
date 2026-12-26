@@ -30,8 +30,8 @@ const Tekening = (() => {
   const dipNeer = { hL: [62, 94], hR: [138, 94], eL: [45, 75], eR: [155, 75], sL: [81, 80], sR: [119, 80], k: [100, 60], n: [100, 80], hp: [100, 129], kL: [92, 153], kR: [108, 153], vL: [98, 175], vR: [112, 173] };
   const pushOp = { hL: [56, 157], eL: [58, 132], hR: [66, 157], eR: [66, 132], k: [45, 95], n: [62, 107], hp: [110, 109], kL: [138, 108], vL: [164, 104], kR: [139, 111], vR: [167, 107] };
   const pushNeer = { hL: [56, 157], eL: [84, 137], hR: [66, 157], eR: [90, 141], k: [38, 137], n: [57, 142], hp: [107, 126], kL: [136, 116], vL: [164, 104], kR: [137, 119], vR: [167, 107] };
-  const split1Op = { k: [97, 38], n: [96, 60], hp: [98, 106], kL: [75, 135], vL: [68, 169], kR: [121, 136], vR: [139, 166], eL: [89, 84], hL: [95, 105], eR: [105, 84], hR: [103, 106] };
-  const split1Neer = { k: [97, 69], n: [96, 91], hp: [98, 137], kL: [63, 136], vL: [68, 169], kR: [119, 163], vR: [144, 163], eL: [89, 115], hL: [95, 136], eR: [105, 115], hR: [103, 137] };
+  const split1Op = { k: [97, 38], n: [96, 60], hp: [98, 106], kL: [75, 135], vL: [68, 169], kR: [121, 135], vR: [139, 163], eL: [89, 84], hL: [95, 105], eR: [105, 84], hR: [103, 106] };
+  const split1Neer = { k: [97, 69], n: [96, 91], hp: [98, 137], kL: [63, 136], vL: [68, 169], kR: [118, 163], vR: [144, 158], eL: [89, 115], hL: [95, 136], eR: [105, 115], hR: [103, 137] };
   const split2Op = { k: [93, 34], n: [92, 56], hp: [96, 102], kL: [77, 135], vL: [72, 169], kR: [126, 125], vR: [152, 125], eL: [85, 80], hL: [90, 103], eR: [100, 80], hR: [99, 104] };
   const split2Neer = { k: [93, 67], n: [92, 89], hp: [96, 135], kL: [63, 137], vL: [72, 169], kR: [121, 161], vR: [152, 125], eL: [85, 113], hL: [90, 136], eR: [100, 113], hR: [99, 137] };
   const val1 = { k: [112, 44], n: [108, 65], hp: [104, 106], kL: [118, 124], vL: [110, 142], kR: [114, 126], vR: [104, 143], eL: [122, 80], hL: [134, 68], eR: [118, 82], hR: [130, 74] };
@@ -39,8 +39,9 @@ const Tekening = (() => {
   const val3 = { k: [24, 134], n: [44, 144], hp: [84, 148], kL: [100, 118], vL: [122, 130], kR: [96, 120], vR: [118, 134], eL: [60, 124], hL: [56, 138], eR: [62, 128], hR: [52, 134] };
 
   const stang = '<path class="ding" d="M34 22H166"/>', grond = y => `<path class="grond" d="M8 ${y}H192"/>`;
+  const mat = y => `<rect class="matje" x="-400" y="${y}" width="1000" height="90"/><path class="grond" d="M-400 ${y}H600"/>`;
   const bank = (x, y, b, h) => `<path class="bank" d="M${x} ${y}H${x + b}M${x + 8} ${y}V${y + h}M${x + b - 8} ${y}V${y + h}"/>`;
-  const halter = ([x, y]) => `<g class="halter" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M-13 4H13"/><rect x="-17" y="-3" width="7" height="14" rx="2"/><rect x="10" y="-3" width="7" height="14" rx="2"/></g>`;
+  const halter = ([x, y]) => `<g class="halter" transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path d="M-13 4H13"/><rect x="-17" y="-3" width="7" height="14" rx="2.5"/><rect x="10" y="-3" width="7" height="14" rx="2.5"/></g>`;
 
   // film: [houding, milliseconden tot de volgende]. zij: van opzij, kijk -1: naar links, voetR 0: die voet staat plat
   const BEELD = {
@@ -49,10 +50,10 @@ const Tekening = (() => {
     dip: { vb: '20 8 160 184', achter: '<path class="ding" d="M62 98V188M138 98V188"/>', film: [[dipOp, 1300], [dipNeer, 200], [dipNeer, 900], [dipOp, 350]] },
     dipzak: { vb: '20 8 160 184', achter: '<path class="ding" d="M62 98V188M138 98V188"/>', film: [[dipOp, 4000], [dipNeer, 700], [dipNeer, 420], [dipOp, 300]] },
     push: { kijk: -1, vb: '14 60 180 108', achter: grond(162) + bank(146, 111, 44, 51), zij: true, film: [[pushOp, 1200], [pushNeer, 150], [pushNeer, 850], [pushOp, 300]] },
-    split1: { kijk: -1, vb: '30 20 140 160', achter: grond(175), zij: true, film: [[split1Op, 1500], [split1Neer, 200], [split1Neer, 900], [split1Op, 300]] },
-    split2: { kijk: -1, voetR: 0, vb: '30 16 150 164', achter: grond(175) + bank(134, 131, 44, 44), zij: true, film: [[split2Op, 1500], [split2Neer, 200], [split2Neer, 900], [split2Op, 300]] },
-    split3: { kijk: -1, voetR: 0, vb: '30 16 150 164', achter: grond(175) + bank(134, 131, 44, 44), voor: j => halter(j.hL), zij: true, film: [[split2Op, 1500], [split2Neer, 200], [split2Neer, 900], [split2Op, 300]] },
-    vallen: { vb: '4 26 176 158', achter: '<path class="wandje" d="M150 26V164"/><rect class="matje" x="-200" y="163" width="600" height="80"/>', zij: true, film: [[val1, 300], [val2, 60], [val2, 480], [val3, 1300], [val3, 500], [val1, 700]] },
+    split1: { kijk: -1, voetL: 0, vb: '30 20 140 160', achter: grond(175), zij: true, film: [[split1Op, 1500], [split1Neer, 200], [split1Neer, 900], [split1Op, 300]] },
+    split2: { kijk: -1, voetL: 0, voetR: 0, vb: '30 16 150 164', achter: grond(175) + bank(134, 131, 44, 44), zij: true, film: [[split2Op, 1500], [split2Neer, 200], [split2Neer, 900], [split2Op, 300]] },
+    split3: { kijk: -1, voetL: 0, voetR: 0, vb: '30 16 150 164', achter: grond(175) + bank(134, 131, 44, 44), voor: j => halter(j.hL), zij: true, film: [[split2Op, 1500], [split2Neer, 200], [split2Neer, 900], [split2Op, 300]] },
+    vallen: { vb: '4 26 176 158', achter: `${Teken.zijwand(150, 163, 0, { dik: 11, lang: 200, onder: 12 }).svg}${mat(163)}`, zij: true, film: [[val1, 300], [val2, 60], [val2, 480], [val3, 1300], [val3, 500], [val1, 700]] },
   };
 
   const bouw = (b, e) => (b.techniek ? lijf(e, b.zij, b.kant) : e);
@@ -89,5 +90,5 @@ const Tekening = (() => {
 
   // elke week hangt de wand drie graden verder over
   const graden = week => (week < 1 ? 8 : 8 + (Math.min(week, 13) - 1) * 3);
-  return { film, stil, graden, rustig, BEELD, lijf };
+  return { film, stil, graden, rustig, BEELD, lijf, mat };
 })();

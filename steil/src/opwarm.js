@@ -1,5 +1,5 @@
 // ---------- Tekeningen bij het opwarmen ----------
-// Acht korte films voor het opwarmen, en flaggen zonder en met. Zelfde klimmer, zelfde houdingen.
+// Acht korte films voor het opwarmen, en flaggen zonder en met.
 (() => {
   const B = Tekening.BEELD, van = (a, b) => Object.assign({}, a, b), n1 = x => x.toFixed(1);
   // ---- bouwstenen
@@ -16,7 +16,7 @@
   const VORM = ['M-10-2C-9-8-3-8 1-7S11-5 11 1S4 7-2 6S-11 4-10-2Z', 'M-9 1C-11-5-4-8 2-7S10-3 9 3S0 8-5 6S-8 4-9 1Z', 'M-11 0C-10-6-2-6 3-7S12-2 10 3S2 6-4 6S-12 5-11 0Z'];
   const greep = (x, y, s = 1, n = 0, kl = 'greep') => `<path class="${kl}" transform="translate(${x} ${y}) scale(${s})" d="${VORM[n % 3]}"/>`;
   const gaten = Array.from({ length: 21 * 9 }, (_, i) => `<circle class="boutgat" cx="${-200 + (i % 21) * 30}" cy="${-68 + Math.floor(i / 21) * 30}" r="1.6"/>`).join('');
-  const paneel = `<rect class="paneel" x="-400" y="-200" width="1000" height="600"/>${gaten}`;
+  const paneel = gaten;
   const vloer = y => `<path class="grond" d="M-200 ${y}H360"/>`;
 
   // ---- opwarmen
@@ -30,17 +30,19 @@
     const v = [[-12, -26, -17, 24], [-4, -29, -6, 29], [4, -29, 6, 28], [12, -25, 18, 21]];
     const vingers = v.map(([vx, vy, g, l]) => { const h = (g * open - 90) * Math.PI / 180, L = 3 + l * open; return `M${vx} ${vy}L${n1(vx + L * Math.cos(h))} ${n1(vy + L * Math.sin(h))}`; }).join('');
     const d = open, duim = `M-13-12L${n1(-13 - 17 * d + 6 * (1 - d))} ${n1(-12 - 13 * d - 4 * (1 - d))}`;
-    return `<g class="hand" transform="translate(${x} ${y}) scale(${s * sp} ${s})"><path class="arm" d="M0 0V60"/><rect x="-17" y="-32" width="34" height="38" rx="12"/><path class="vinger" d="${vingers}${duim}"/></g>`;
+    const d1 = `<path class="s16" d="M0 0V60"/><rect x="-17" y="-32" width="34" height="38" rx="12"/><path class="s9" d="${vingers}${duim}"/>`;
+    return `<g class="hand" transform="translate(${x} ${y}) scale(${s * sp} ${s})"><g class="buiten">${d1}</g><g class="binnen">${d1}</g></g>`;
   };
   B.handen = { vb: '0 0 160 176', een: true, eind: 0, film: [[{}, 500], [{}, 350], [{}, 350], [{}, 350]],
     teken: (i, f) => { const o = [1, 1 - f, 0, f][i]; return hand(42, 112, o, 1.05, -1) + hand(118, 112, o, 1.05, 1); } };
   B.polsen = { vb: '0 0 160 176', een: true, eind: 0, film: [[{}, 1100], [{}, 1100]],
     teken: (i, f) => { const h = (i + f) * Math.PI, dx = 13 * Math.cos(h - 0.6), g = 20 * Math.cos(h - 0.6);
-      return `<g class="hand"><path class="arm" d="M80 128V200"/><g transform="translate(${n1(80 + dx * 0.25)} 122) rotate(${n1(g)})"><rect x="-19" y="-46" width="38" height="46" rx="15"/><path class="vinger" d="M-12-42V-47M-4-44V-50M4-44V-50M12-42V-46"/></g></g>` + boog(80, 98, 54, -160, 118, 'pijl', 0.6); } };
+      const vuist = `<path class="s16" d="M80 128V200"/><g transform="translate(${n1(80 + dx * 0.25)} 122) rotate(${n1(g)})"><rect x="-19" y="-46" width="38" height="46" rx="15"/><path class="s9" d="M-12-42V-47M-4-44V-50M4-44V-50M12-42V-46"/></g>`;
+      return `<g class="hand"><g class="buiten">${vuist}</g><g class="binnen">${vuist}</g></g>` + boog(80, 98, 54, -160, 118, 'pijl', 0.6); } };
   { // armcirkels, van opzij
     const a = { n: [76, 72], hp: [74, 116], hL: [76, 28], hR: [66, 115], vL: [78, 170], vR: [70, 170] }, op = g => { const h = g * Math.PI / 180; return [76 + 45.9 * Math.cos(h), 72 + 45.9 * Math.sin(h)]; };
     const st = Array.from({ length: 7 }, (_, i) => [van(a, { hL: op(205 + i * 360 / 7) }), 230]);
-    B.armen = { techniek: true, zij: true, vb: '0 0 160 176', achter: vloer(174), licht: ['armL'], een: true, eind: 2, film: st.map(x => [...x, 'recht']), extra: () => boog(76, 72, 60, -20, 250) };
+    B.armen = { techniek: true, zij: true, voetL: 0, voetR: 0, vb: '0 0 160 176', achter: vloer(176), licht: ['armL'], een: true, eind: 2, film: st.map(x => [...x, 'recht']), extra: () => boog(76, 72, 60, -20, 250) };
   }
   { // hangen met gestrekte armen, alleen de schouders zakken
     const lag = { hL: [50, 14], hR: [110, 14], eL: [55, 38], eR: [105, 38], sL: [62, 61], sR: [98, 61], k: [80, 57], n: [80, 70], hp: [80, 114], kL: [73, 140], kR: [87, 140], vL: [74, 166], vR: [88, 164] };
@@ -50,16 +52,16 @@
   }
   { // diep zakken
     const op = { n: [78, 66], hp: [76, 110], hL: [122, 70], hR: [120, 74], vL: [80, 164], vR: [74, 164] }, neer = { n: [84, 92], hp: [56, 127], hL: [129, 86], hR: [127, 90], vL: [80, 164], vR: [74, 164] };
-    B.squat = { techniek: true, zij: true, vb: '0 0 160 176', achter: vloer(171), een: true, eind: 1, film: [[op, 800], [neer, 150], [neer, 500], [op, 300]] };
+    B.squat = { techniek: true, zij: true, voetL: 0, voetR: 0, vb: '0 0 160 176', achter: vloer(171), een: true, eind: 1, film: [[op, 800], [neer, 150], [neer, 500], [op, 300]] };
   }
   { // grote stap naar voren
-    const sta = { n: [66, 66], hp: [66, 110], hL: [67, 109], hR: [65, 109], vL: [68, 164], vR: [64, 164] }, stap = { n: [82, 90], hp: [80, 134], hL: [83, 133], hR: [81, 133], vL: [112, 164], vR: [42, 164] };
-    B.stap = { techniek: true, zij: true, vb: '0 0 160 176', achter: vloer(171), een: true, eind: 1, film: [[sta, 700], [stap, 200], [stap, 600], [sta, 400]] };
+    const sta = { n: [66, 66], hp: [66, 110], hL: [67, 109], hR: [65, 109], vL: [68, 164], vR: [64, 164] }, stap = { n: [82, 90], hp: [80, 134], hL: [83, 133], hR: [81, 133], vL: [112, 164], vR: [42, 156] };
+    B.stap = { techniek: true, zij: true, voetL: 0, vb: '0 0 160 176', achter: vloer(171), een: true, eind: 1, film: [[sta, 700], [stap, 200], [stap, 600], [sta, 400]] };
   }
   { // een makkelijke route: grote grepen, met het cijfer erbij
     const h = [[74, 34], [116, 40]], v = [[76, 146], [114, 148]], a = { n: [95, 74], hp: [95, 116], hL: h[0], hR: h[1], vL: v[0], vR: v[1] };
     B.makkelijk = { techniek: true, vb: '0 0 160 176', een: true, eind: 0, film: [[a, 2000], [a, 2000]],
-      achter: paneel + greep(74, 33, 1.5, 0) + greep(116, 39, 1.5, 1) + greep(76, 153, 1.05, 2) + greep(114, 155, 1.05, 0) + greep(98, 2, 1.5, 2) + '<g class="bord"><rect x="16" y="128" width="32" height="32" rx="9"/><text x="32" y="152">1</text></g>' };
+      achter: paneel + greep(74, 33, 1.5, 0) + greep(116, 39, 1.5, 1) + greep(76, 153, 1.05, 2) + greep(114, 155, 1.05, 0) + '<g class="bord"><rect x="16" y="128" width="32" height="32" rx="9"/><text x="32" y="152">1</text></g>' };
   }
 
   { // vallen in één plaatje: van de wand, zakken, doorrollen
