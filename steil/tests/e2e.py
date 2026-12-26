@@ -59,17 +59,19 @@ class App:
         self.maat(naam)
         if SHOTS: self.p.wait_for_timeout(260); self.p.screenshot(path=os.path.join(SHOTS, f'{naam}.png'), full_page=heel)
     def maat(self, naam):  # past alles, en zijn de knoppen groot genoeg voor een duim?
-        r = self.p.evaluate("""() => { const w = innerWidth, uit = [], vel = document.querySelector('dialog[open]'), bron = vel || document;
+        r = self.p.evaluate("""() => { document.getAnimations().forEach(a => { try { a.finish(); } catch (e) {} }); // alles staat op zijn plek
+          const w = innerWidth, uit = [], vel = document.querySelector('dialog[open]'), bron = vel || document;
           if (document.documentElement.scrollWidth > w) uit.push('te breed: ' + document.documentElement.scrollWidth);
           for (const b of bron.querySelectorAll('button:not(.latten button), input:not(.hx input)')) { const r = (b.closest('label.schakel') || b).getBoundingClientRect(); if (!r.width) continue;
             if (r.height < 43.5 || r.width < 40) uit.push(`klein: ${b.textContent.trim().slice(0, 20) || b.getAttribute('aria-label')} ${r.width.toFixed(0)}x${r.height.toFixed(0)}`);
             if (r.left < -1 || r.right > w + 1) uit.push('valt buiten beeld: ' + b.textContent.trim().slice(0, 20)); }
-          for (const e of bron.querySelectorAll('h1,h2,h3,p,b,span,small,li,em')) if (e.scrollWidth > e.clientWidth + 3 && e.clientWidth && getComputedStyle(e).display !== 'inline' && !e.closest('.latten, .rust-klok') && !e.querySelector('svg')) uit.push('tekst loopt over: ' + e.textContent.slice(0, 30));
-          for (const e of document.querySelectorAll('.held')) if (e.scrollHeight > e.clientHeight + 2) uit.push(`kop afgesneden ${e.scrollHeight}/${e.clientHeight}`);
+          for (const e of bron.querySelectorAll('h1,h2,h3,p,b,span,small,li,em')) if (e.scrollWidth > e.clientWidth + 3 && e.clientWidth && getComputedStyle(e).display !== 'inline' && !e.closest('.latten, .raam, .bordje') && !e.querySelector('svg')) uit.push('tekst loopt over: ' + e.textContent.slice(0, 30));
+          for (const e of document.querySelectorAll('.held')) { const onder = Math.max(...[...e.querySelectorAll('h1, p, .latten button')].map(x => x.getBoundingClientRect().bottom)); if (onder > e.getBoundingClientRect().bottom + 1) uit.push(`kop afgesneden ${Math.round(onder - e.getBoundingClientRect().bottom)}`); }
+          for (const e of document.querySelectorAll('.held h1, .held-sub')) { const f = document.querySelector('.smal .tafereel, .klimt .tafereel'), g = document.createRange(); if (!f) continue; g.selectNodeContents(e); const d = f.querySelector('.dyno'), rand = d && d.getBoundingClientRect().left; if (rand && Math.max(...[...g.getClientRects()].map(r => r.right)) > rand + 14) uit.push('tekst loopt door Dyno heen: ' + e.textContent); }
           for (const b of bron.querySelectorAll('button')) { const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; if (!r.width || y < 0 || y > innerHeight || b.disabled) continue; // ligt er niets over een knop heen?
             const e = document.elementFromPoint(x, y); if (e && !b.contains(e) && !e.closest('.balk, .voet, .vel-kop, .rust, .netgetikt, .meld')) uit.push(`er ligt iets over: ${b.textContent.trim().slice(0, 20)} (${e.className.baseVal || e.className || e.tagName})`); }
-          const klok = document.querySelector('.wijzerplaat'); if (klok && klok.getBoundingClientRect().bottom > document.querySelector('.rust-in').getBoundingClientRect().top + 1) uit.push('de rustklok valt over de knoppen');
-          for (const m of document.querySelectorAll('.naam')) { const [a, b] = [m.querySelector('h1'), m.querySelector('.hoever')]; if (a && b && getComputedStyle(b).display !== 'none' && a.getBoundingClientRect().right > b.getBoundingClientRect().left && a.getBoundingClientRect().bottom > b.getBoundingClientRect().top + 2) uit.push('titel botst met ' + b.textContent); }
+          const klok = document.querySelector('.ringklok'); if (klok && klok.getBoundingClientRect().bottom > document.querySelector('.rust-in').getBoundingClientRect().top + 1) uit.push('de rustklok valt over de knoppen'); if (klok && klok.getBoundingClientRect().top < document.querySelector('.rust .naam').getBoundingClientRect().bottom - 4) uit.push('de rustklok valt over de titel');
+          for (const m of document.querySelectorAll('.naam')) for (const b of m.querySelectorAll('.merken, .gasticker')) { if (getComputedStyle(b).display === 'none') continue; const g = document.createRange(), r = b.getBoundingClientRect(); for (const e of m.querySelectorAll('h1, .hoever')) { g.selectNodeContents(e); for (const q of g.getClientRects()) if (q.right > r.left && q.bottom > r.top + 3 && q.top < r.bottom - 3) uit.push(`${e.textContent} botst met ${b.className}`); } }
           const ses = document.querySelector('.ses'); // in een training mag er niets half achter de mat verdwijnen
           if (ses && !vel && !document.querySelector('.rust') && innerHeight > 700) { const p = ses.querySelector('.podium').getBoundingClientRect().bottom, laagst = Math.max(...[...ses.querySelectorAll('.podium *')].filter(e => !e.closest('svg')).map(e => e.getBoundingClientRect().bottom)); if (laagst > p + 4) uit.push(`podium ${Math.round(laagst - p)} te hoog`); }
           return uit; }""")
@@ -87,7 +89,7 @@ class App:
 
     # ---- een training van begin tot eind; geeft de onderdelen terug
     def tot_ga(self):  # laat de klok lopen tot de rust voorbij is
-        m, s = re.search(r'(\d):(\d\d)', self.p.locator('.rust-klok').inner_text()).groups(); self.p.clock.fast_forward((int(m) * 60 + int(s)) * 1000 - 300); self.p.clock.run_for(600)
+        m, s = re.search(r'(\d):(\d\d)', self.p.locator('.raam').inner_text()).groups(); self.p.clock.fast_forward((int(m) * 60 + int(s)) * 1000 - 300); self.p.clock.run_for(600)
     def sets(self, reserve='Nog 1–2', herh=None):
         deel = self.deel()
         for _ in range(9):
@@ -131,8 +133,8 @@ THEMAS = ['Stille voeten', 'Precies op je tenen', 'Gestrekte armen', 'Heup naar 
 def begin(br):
     a = App(br, '2026-12-25')
     eq('voor de start', a.h1(), 'Zondag begin je'); a.foto('01-voor-de-start', True)
-    waar('zegt wat het is en wanneer', all(x in a.tekst() for x in ['Beter boulderen in 13 weken', 'elke dinsdag en zondag', 'testdag', '1:45 Klaar', 'klimschoenen']), a.tekst())
-    waar('past zonder scrollen', a.p.evaluate('document.documentElement.scrollHeight <= innerHeight'))
+    waar('zegt wat het is en wanneer', all(x in a.tekst() for x in ['Beter boulderen in 13 weken', 'elke dinsdag en zondag', 'testdag', '1 uur 45', 'klimschoenen']), a.tekst())
+    waar('past zonder scrollen', a.p.evaluate('document.documentElement.scrollHeight <= innerHeight')); dyno = lambda: a.p.locator('.tafereel .dyno').inner_html(); voor = dyno(); a.p.clock.run_for(600); waar('Dyno beweegt', len(voor) > 2000 and dyno() != voor)
     for t, x in (('Opwarmen', 'touwtje of trap'), ('Vallen', 'zet nooit een hand achter je neer'), ('Klimmen', 'steeds een niveau hoger'), ('Kracht', 'Nul mag ook')):
         a.regel(t); waar(f'{t} uitgelegd', x in a.vel(), a.vel()); a.foto(f'02-eerst-{t.lower()}'); a.tik('Sluiten')
     a.tik('Schema'); a.foto('03-schema-voor-de-start', True); waar('testdag in het schema', re.search(r'zo 27 Testdag', a.tekst()) and 'di 29 Klimmen en kracht' in a.tekst(), a.tekst()[:400])
@@ -155,7 +157,7 @@ def begin(br):
 
 def rustig(br):
     """Wie minder beweging wil, krijgt stilstaande tekeningen."""
-    a = App(br, '2026-12-25', reduced_motion='reduce'); a.tik('Schema'); a.regel('Alle uitleg'); a.tik('Pull-ups'); eq('begin en eind naast elkaar', a.p.locator('dialog .film.stil svg').count(), 2); a.tik('Sluiten')
+    a = App(br, '2026-12-25', reduced_motion='reduce'); voor = a.p.locator('.tafereel .dyno').inner_html(); a.p.clock.run_for(600); waar('Dyno staat stil', len(voor) > 2000 and a.p.locator('.tafereel .dyno').inner_html() == voor); a.tik('Schema'); a.regel('Alle uitleg'); a.tik('Pull-ups'); eq('begin en eind naast elkaar', a.p.locator('dialog .film.stil svg').count(), 2); a.tik('Sluiten')
     for t, n in (('Heup naar de wand', 2), ('Route lezen', 1), ('Been als tegengewicht', 2)): a.tik(t); eq(f'{t} stil', a.p.locator('dialog .film svg').count(), n); a.tik('Sluiten')
     a.dicht()
 
@@ -176,8 +178,8 @@ def eerste_testdag(br):
     waar('vallen, ronde 1', 'Ronde 1 van 3' in a.tekst() and 'vanuit stand' in a.tekst()); a.foto('17-vallen-1'); a.greep('3 keer gedaan'); waar('ronde 2', 'van een meter hoog' in a.tekst()); a.foto('18-vallen-2'); a.greep('4 keer gedaan'); a.foto('19-vallen-3')
     a.tik('Weer van een meter'); waar('weer een meter', 'Ronde 2 van 3' in a.tekst()); a.greep('4 keer gedaan'); a.greep('3 keer gedaan')
     eq('pull-ups testen', a.h1(), 'Pull-ups'); a.foto('20-pullups-testen'); a.cijfer(3); eq('bewaard', a.st()['bezig']['test']['pull'], 3); waar('wat je tikte staat er', 'Pull-ups: 3' in a.tekst()); a.tik('Klopt niet'); eq('teruggedraaid', a.h1(), 'Pull-ups'); a.cijfer(4)
-    eq('je niveau', a.h1(), 'Je niveau'); a.p.clock.fast_forward(9000); a.foto('21-niveau-uitleg'); a.greep('Begin'); waar('begint bij 2', a.p.locator('.reuze').inner_text() == '2'); a.foto('22-niveau')
-    a.greep('Gehaald'); a.foto('23-rust-niveau'); a.rust(); waar('nog een 2', a.p.locator('.reuze').inner_text() == '2'); a.greep('Gehaald'); waar('dan een 3', 'niveau 3' in a.p.locator('.rust').inner_text()); a.rust()
+    eq('je niveau', a.h1(), 'Je niveau'); a.p.clock.fast_forward(9000); a.foto('21-niveau-uitleg'); a.greep('Begin'); waar('begint bij 2', a.p.locator('.bordje b').inner_text() == '2'); a.foto('22-niveau')
+    a.greep('Gehaald'); a.foto('23-rust-niveau'); a.rust(); waar('nog een 2', a.p.locator('.bordje b').inner_text() == '2'); a.greep('Gehaald'); waar('dan een 3', 'niveau 3' in a.p.locator('.rust').inner_text()); a.rust()
     a.greep('Nog niet'); a.tik('Klopt niet'); eq('route teruggedraaid', a.st()['bezig']['niv']['t'].get('3'), None); a.greep('Gehaald'); a.rust(); a.greep('Nog niet'); a.rust(); a.foto('24-niveau-3'); a.greep('Nog niet')
     eq('dipstation', a.h1(), 'Is er een dipstation?'); a.p.clock.fast_forward(9000); a.foto('25-dipstation'); a.greep('Ja'); a.foto('26-dips-testen'); a.cijfer(5); a.p.clock.fast_forward(9000); a.foto('27-benen'); a.greep('Ja'); a.foto('28-benen-bankje'); a.greep('Ja')
     eq('klaar', a.h1(), 'Je schema is klaar'); a.foto('29-testdag-klaar', True)
@@ -201,8 +203,8 @@ def gewone_training(br):
     a.regel('4 moeilijke routes'); waar('onderdeel uitgelegd', 'twee handen op de bovenste greep' in a.vel()); waar('welke wanden', 'Twee op een overhang met grote grepen, twee op een rechte wand of slab. Let daar vooral op je voeten.' in a.vel(), a.vel()); a.foto('34-uitleg-routes'); a.tik('Sluiten'); a.regel('Dips'); waar('sets uitgelegd', 'Doe er 4, rust even, en dat drie keer' in a.vel(), a.vel()); a.tik('Sluiten')
     a.greep('Start'); a.goed(); a.greep('Warm, verder')
     eq('pull-ups', a.h1(), 'Pull-ups'); a.foto('35-pullups'); a.tik('Uitleg bij Pull-ups'); a.foto('36-uitleg-in-training'); a.tik('Sluiten')
-    a.greep('Klaar'); klok = lambda: re.search(r'\d:\d\d', a.p.locator('.rust-klok').inner_text())[0]
-    waar('rusttimer', re.match(r'1:(30|29)', klok()), klok()); waar('zegt wat erna komt', 'Dan set 2 van 3' in a.p.locator('.rust').inner_text()); a.p.clock.run_for(35000); a.foto('37-rust')
+    a.greep('Klaar'); klok = lambda: re.search(r'\d:\d\d', a.p.locator('.raam').inner_text())[0]
+    waar('rusttimer', re.match(r'1:(30|29)', klok()), klok()); waar('zegt wat erna komt', 'dan set 2 van 3' in a.p.locator('.rust').inner_text()); a.p.clock.run_for(35000); a.foto('37-rust')
     a.tik('30 tellen erbij'); waar('dertig tellen erbij', klok() in ('1:26', '1:25', '1:24', '1:23'), klok())
     a.p.reload(); a.p.wait_for_selector('.rust'); waar('rust loopt door na herladen', re.match(r'1:[0-2]\d', klok()), klok())
     a.tik('Klopt niet'); a.foto('38-klopt-niet'); a.cijfer(1); eq('set verbeterd', a.st()['bezig']['kracht']['pull']['sets'], [1]); waar('rust loopt nog', a.p.locator('.rust').count() == 1); a.tik('Klopt niet'); a.cijfer(2)
@@ -211,10 +213,10 @@ def gewone_training(br):
     eq('techniek', a.h1(), 'Stille voeten'); a.tik('Klopt niet'); waar('laatste tik terug', a.st()['bezig']['kracht']['pull']['sets'] == [2, 2]); a.greep('Nog 3+'); a.p.clock.fast_forward(9000); a.foto('41-techniek')
     a.tik('Overzicht', exact=False); a.foto('42-overzicht'); waar('overzicht', 'Klaar' in a.vel() and '2, 2, 2' in a.vel(), a.vel()); a.tik('Pauze of stoppen'); a.foto('43-stoppen'); a.p.locator('dialog .regel', has_text='Pauzeer').tap(); eq('pauze', a.h1(), 'Pauze'); waar('de klok staat stil', 'De klok staat stil' in a.tekst()); a.foto('44-pauze')
     t0 = a.st()['bezig']['tel']['techniek']; a.p.clock.fast_forward(600000); a.greep('Ga verder'); waar('tijdens de pauze staat de klok stil', a.st()['bezig']['tel']['techniek'] - t0 >= 600000); waar('nog een kwartier', re.search('nog 1[45] min', a.tekst()), a.tekst())
-    a.greep('Klaar'); waar('moeilijke route', a.h1() == 'Route 1 van 4' and a.p.locator('.reuze').inner_text() == '3' and ' recht ' in a.tekst(), a.tekst()); a.foto('45-route')
+    a.greep('Klaar'); waar('moeilijke route', a.h1() == 'Route 1 van 4' and a.p.locator('.bordje b').inner_text() == '3' and ' recht ' in a.tekst(), a.tekst()); a.foto('45-route')
     a.greep('Nog niet'); waar('rust 2:30', re.match(r'2:(30|29)', klok()), klok()); a.foto('46-rust-na-poging'); a.tik('Klopt niet'); waar('poging teruggedraaid', 'Poging 1 van 5' in a.tekst()); a.greep('Nog niet'); a.rust(); eq('poging 2', a.p.locator('.merken li').evaluate_all('l => l.map(e => e.className)'), ['mis', 'nu', '', '', '']); a.greep('Gehaald'); waar('volgende route: overhang', 'Overhang, met grote grepen. Zoek hem alvast.' in ' '.join(a.p.locator('.rust').inner_text().split())); a.foto('47-rust-na-route')
     a.tik('Klopt niet'); waar('route weer open', 'Poging 2 van 5' in a.tekst() and not a.st()['bezig']['routes']); a.greep('Gehaald'); a.rust()
-    a.tik('Andere route'); a.foto('48-andere-route'); a.tik('Niveau 4'); a.tik('Slab'); a.greep('Deze route'); waar('ander niveau en andere wand', a.p.locator('.reuze').inner_text() == '4' and 'slab' in a.tekst(), a.tekst()); a.foto('49-slab'); a.greep('Gehaald'); a.rust(); waar('daarna weer volgens je schema', a.p.locator('.reuze').inner_text() == '3' and 'overhang' in a.tekst())
+    a.tik('Andere route'); a.foto('48-andere-route'); a.tik('Niveau 4'); a.tik('Slab'); a.greep('Deze route'); waar('ander niveau en andere wand', a.p.locator('.bordje b').inner_text() == '4' and 'slab' in a.tekst(), a.tekst()); a.foto('49-slab'); a.greep('Gehaald'); a.rust(); waar('daarna weer volgens je schema', a.p.locator('.bordje b').inner_text() == '3' and 'overhang' in a.tekst())
     for _ in range(5): a.greep('Nog niet'); a.rust()
     waar('laatste route', a.h1() == 'Route 4 van 4'); a.greep('Gehaald')
     eq('meteen door naar dips', a.h1(), 'Dips'); waar('route 4 terug te draaien', 'Route 4: gehaald' in a.tekst()); a.sets('Nog 1–2'); eq('dan push-ups', a.h1(), 'Push-ups'); a.sets(); a.p.clock.fast_forward(9000); a.foto('50-split-squats'); a.sets('Geen')
@@ -235,7 +237,7 @@ def mat(br):
     # een vinger die schuift telt, een vinger die eraf glijdt niet, en de rand waar je de telefoon vasthoudt reageert niet
     c = a.c.new_cdp_session(a.p); raak = lambda soort, *p: c.send('Input.dispatchTouchEvent', {'type': soort, 'touchPoints': [{'x': p[0], 'y': p[1]}] if p else []})
     b = a.p.locator('.vak').bounding_box(); x, y = b['x'] + 90, b['y'] + 90
-    a.wakker(); raak('touchStart', x, y); raak('touchMove', x + 60, y + 30); raak('touchEnd'); a.p.wait_for_timeout(120); waar('schuivende vinger telt', a.p.locator('.reuze').count() == 1)
+    a.wakker(); raak('touchStart', x, y); raak('touchMove', x + 60, y + 30); raak('touchEnd'); a.p.wait_for_timeout(120); waar('schuivende vinger telt', a.p.locator('.bordje').count() == 1)
     a.wakker(); raak('touchStart', x, y); raak('touchMove', x, y - 320); raak('touchEnd'); a.p.wait_for_timeout(120); eq('van de knop geschoven telt niet', a.p.locator('.rust').count(), 0)
     a.wakker(); a.p.touchscreen.tap(4, y); a.p.wait_for_timeout(120); eq('de rand reageert niet', a.p.locator('.rust').count(), 0)
     a.p.keyboard.press('Escape'); a.p.locator('.vak').last.focus(); a.wakker(); a.p.keyboard.press('Enter'); eq('toetsenbord werkt ook', a.p.locator('.rust').count(), 1); a.dicht()
@@ -248,7 +250,7 @@ def anders(br):
     a.tik('Schema'); a.foto('55-schema-kan-niet', True); waar('schema toont de inhaaldag', 'do 31 Klimmen en kracht' in a.tekst(), a.tekst()[:500])
     a.regel('Kan niet'); a.tik('Vandaag'); eq('kan toch', a.h1(), 'Klimmen en kracht')
     a.dag('2026-12-31'); eq('dinsdag gemist', a.h1(), 'Klimmen en kracht'); waar('reden erbij', 'Vandaag in plaats van dinsdag' in a.tekst()); a.dicht()
-    a = App(br, '2026-12-29', s0); a.tik('Schema'); a.p.locator('.regel', has_text='zo3').tap(); a.foto('56-dag-vel'); a.tik('Dan kan ik niet'); eq('zondag staat uit', a.st()['dagen'], {'2027-01-03': {'keuze': 'niet'}}); a.foto('57-zondag-uit', True); a.dicht()
+    a = App(br, '2026-12-29', s0); a.tik('Schema'); a.p.locator('.regel', has_text='zo 3').tap(); a.foto('56-dag-vel'); a.tik('Dan kan ik niet'); eq('zondag staat uit', a.st()['dagen'], {'2027-01-03': {'keuze': 'niet'}}); a.foto('57-zondag-uit', True); a.dicht()
     a = App(br, '2026-12-29', s0); a.tik('Lukt het niet helemaal?'); a.regel('Kracht thuis'); eq('thuis', a.h1(), 'Kracht thuis'); a.foto('58-thuis', True); a.greep('Start'); a.goed(); eq('thuisversie', a.training(), ['warmthuis', 'pull', 'push', 'split']); a.greep('Klaar')
     a.dag('2026-12-31'); eq('na thuis geen inhaaltraining', a.h1(), 'Rustdag'); a.dicht()
     a = App(br, '2026-12-29', s0); a.tik('Lukt het niet helemaal?'); a.regel('Kort klimmen'); a.goed(); eq('korter', a.training(), ['warm', 'vrij', 'dip', 'split']); waar('korte training houdt het doel vast', 'dit was een korte training' in a.tekst(), a.tekst()); a.foto('59-na-kort', True); a.dicht()
@@ -302,7 +304,7 @@ def bewaren(br):
 
 def offline(br):
     a = App(br, '2026-12-25', sw=True); a.p.wait_for_function('navigator.serviceWorker.controller', timeout=8000)
-    a.c.set_offline(True); a.p.reload(); eq('zonder internet', a.h1(), 'Zondag begin je'); eq('letter zonder internet', a.p.evaluate("document.fonts.check('500 20px Geist')"), True); a.c.set_offline(False)
+    a.c.set_offline(True); a.p.reload(); eq('zonder internet', a.h1(), 'Zondag begin je'); eq('letter zonder internet', a.p.evaluate("document.fonts.check('500 20px Gabarito')"), True); a.c.set_offline(False)
     sw, html = (open(os.path.join(ROOT, 'steil', n), encoding='utf-8').read() for n in ('sw.js', 'index.html')); v = re.search(r'steil-(\w{8})', sw)[1]
     Server.extra = {'/steil/sw.js': sw.replace(v, 'nieuwe00').encode(), **{p: html.replace(v, 'nieuwe00').encode() for p in ('/steil/', '/steil/index.html')}}
     a.p.evaluate("caches.open('andere-app').then(c => c.put('/x', new Response('x')))"); a.p.reload(); a.p.wait_for_selector('.meld.nieuw', timeout=8000); a.foto('69-nieuwe-versie'); a.tik('Vernieuw'); a.p.wait_for_function("document.documentElement.dataset.versie === 'nieuwe00'", timeout=8000)
@@ -325,6 +327,7 @@ def hele_schema(br):
             if vier: a.regel('4 moeilijke routes'); waar(f'{dag} uitleg over de wanden', ('Twee op een overhang met grote grepen, twee op een rechte wand of slab.' if voeten else 'Drie op een overhang met grote grepen, één op een rechte wand.') in a.vel(), a.vel()); a.tik('Sluiten')
             half = 'Rustweek' in a.tekst(); a.greep('Start'); a.goed(); soort = a.st()['bezig']['soort']; delen = a.training(reserve=['Nog 1–2', 'Nog 3+', 'Geen'][n % 3]); soorten[soort] = soorten.get(soort, 0) + 1
             waar(f'{dag} afgerond', a.st()['bezig'] is None and a.st()['sessies'][-1]['datum'] == dag, kop); a.maat(f'klaar {dag}')
+            if a.st()['sessies'][-1].get('niveauOp'): waar(f'{dag} een niveau hoger is een feestje', 'Een niveau hoger!' in a.tekst(), a.tekst()); a.foto('71b-niveau-hoger', True)
             if vier: eq(f'{dag} wanden', [r['wand'] for r in a.st()['sessies'][-1]['routes']], ['recht', 'steil', 'slab', 'steil'] if voeten else ['steil', 'steil', 'steil', 'recht'])
             if half: waar(f'{dag} rustweek: twee routes', len(a.st()['sessies'][-1]['routes']) == 2)
         if start or kop != 'Rustdag': n += 1
