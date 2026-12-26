@@ -1,5 +1,5 @@
 // ---------- Feest ----------
-// Confetti, getallen die optellen en vakken die binnenkomen. Staat 'minder beweging' aan, dan blijft alles stil.
+// Confetti en vakken die binnenkomen. Staat 'minder beweging' aan, dan blijft alles stil.
 const Feest = (() => {
   const KLEUR = ['#FF5F92', '#FFC933', '#34CF7E', '#4B86FF', '#9A6BFF', '#FF9A3D'];
   let doek = null, c, snippers = [], bezig = false;
@@ -27,16 +27,11 @@ const Feest = (() => {
     open();
   }
   const uit = (e, n, o) => { const r = e.getBoundingClientRect(); strooi(n, r.left + r.width / 2, r.top + r.height / 2, o); };
+  const stil = () => { snippers = []; if (doek) doek.remove(); }; // geen feest als iets pijn doet
   const groot = () => { const b = innerWidth, l = innerHeight; strooi(60, -8, l * 0.62, { hoek: 62, breed: 42, kracht: 1150 }); strooi(60, b + 8, l * 0.62, { hoek: 118, breed: 42, kracht: 1150 }); };
-  // een getal telt op
-  function tel(e, naar, o = {}) {
-    const zet = o.zet || (x => String(Math.round(x))); if (Tekening.rustig() || !naar) { e.textContent = zet(naar); return; }
-    let t = -(o.wacht || 0); e.textContent = zet(0); let was = false, stil = 0;
-    Leven.klok((nu, dt) => { if (!e.isConnected) return !was && (stil += dt) < 3; was = true; t += dt * 1000; const q = Leven.klem(t / (o.ms || 900), 0, 1); e.textContent = zet(naar * Leven.V.vlot(q)); return q < 1 ? undefined : false; });
-  }
   // de vakken van een nieuw scherm komen één voor één binnen
-  const binnen = el => { el.classList.add('binnen'); [...el.querySelectorAll('.pop, .blok, .regels > *, .week, .stop, .acht > *, .cijfers > *, .zes > li, .tien > *, .tegel, .delen > li, .kaart')].slice(0, 24).forEach((x, i) => x.style.setProperty('--i', i)); };
+  const binnen = el => { el.classList.add('binnen'); [...el.querySelectorAll('.pop, .blokje, .melding, .regels > *, .week, .stop, .acht > *, .cijfers > *, .vak, .zes > li, .tien > *, .delen > li, .kaart')].slice(0, 24).forEach((x, i) => x.style.setProperty('--i', i)); };
   // tik Dyno aan, dan veert hij op
-  document.addEventListener('click', e => { const f = e.target.closest && e.target.closest('.tafereel .film, .prent .film, .tekstvak > .film, .vel-in > .film'); if (!f) return; f.classList.remove('aai'); void f.offsetWidth; f.classList.add('aai'); Tril.speel(); });
-  return { strooi, uit, groot, tel, binnen };
+  document.addEventListener('click', e => { const f = e.target.closest && e.target.closest('.tafereel .film, .podium > .film, .vel-in > .film'); if (!f) return; f.classList.remove('aai'); void f.offsetWidth; f.classList.add('aai'); Tril.speel(); });
+  return { uit, groot, stil, binnen };
 })();

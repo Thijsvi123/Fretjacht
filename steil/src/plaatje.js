@@ -45,7 +45,7 @@ const Plaat = (() => {
 
   // ---- een rond plaatje per onderdeel van een training
   const HOUDING = { warm: ['touw', 0], vallen: ['vallen', 5], pull: ['pull', 3], dip: ['dip', 1], push: ['push', 1], split: ['split1', 1], techniek: ['t10', 3], hard: ['wand-steil', 0], klimtest: ['t8', 3], vrij: ['t6', 3] };
-  const ALS = { warmthuis: 'warm', pullmax: 'pull', dipmax: 'dip', splittest: 'split', pushextra: 'push' }, klaar = {};
+  const ALS = { pushextra: 'push' }, klaar = {};
   const BIJ = { pull: () => C.stang(-100, 300, 25), dip: () => C.paal(61, 104, 400) + C.paal(139, 104, 400), push: () => C.vloer(162) + C.bank(144, 112, 90, 51), vallen: () => C.mat(164), hard: b => b.achter.replace(C.wolken, '') };
   function mini(deel) {
     const d = HOUDING[deel] ? deel : ALS[deel]; if (klaar[d]) return klaar[d];
@@ -55,38 +55,25 @@ const Plaat = (() => {
     return (klaar[d] = `<svg viewBox="${f((x0 + x1 - z) / 2)} ${f((y0 + y1 - z) / 2)} ${f(z)} ${f(z)}" aria-hidden="true">${BIJ[d] ? BIJ[d](b) : ''}${paden}</svg>`);
   }
 
-  // ---- je rust: een rond raam met de mat erin. Hij landt, juicht of drinkt; om het raam loopt de ring leeg.
-  // Alleen het decor is rond afgeknipt: springt Dyno hoog, dan komt hij uit het raam
-  const RAAM = { rust: [92, 163], juich: [100, 185], vallen: [98, 164] };
-  function raam(eerst) {
-    for (const [n, [x, y]] of Object.entries(RAAM)) if (!B[`raam-${n}`]) {
-      const b = B[n], wandje = n === 'vallen' ? C.zijwand(172, y, 0, { dik: 60, lang: 320, onder: 0 }).svg + C.bobbel([172, 40], 0, 15, 8) + C.bobbel([172, 64], 0, 15, 8, 'geel') + C.bobbel([172, 121], 0, 12, 6) + C.bobbel([172, 106], 0, 12, 6, 'geel') : '';
-      B[`raam-${n}`] = Object.assign({}, b, n === 'vallen' ? { film: b.film.slice(1) } : {}, { vb: `${x - 118} ${y - 146} 236 236`, k: 'raam', achter: `<clipPath id="rond-${n}"><circle cx="${x}" cy="${y - 28}" r="118"/></clipPath><g clip-path="url(#rond-${n})"><circle class="lucht" cx="${x}" cy="${y - 28}" r="118"/><circle class="wolk" cx="${x - 86}" cy="${y - 96}" r="58"/><circle class="wolk" cx="${x + 92}" cy="${y - 48}" r="62"/>${wandje}${C.mat(y)}</g>` });
-    }
-    return Tekening.film('raam-rust', '', { eerst: (eerst || []).map(n => `raam-${n}`) });
+  // ---- bij de vragen na afloop: hij klimt iets moeilijks, of laat zijn spieren zien
+  B['vraag-kracht'] = Object.assign({}, B.flex, { k: 'lucht', vb: '10 -14 180 216', achter: C.wolken + C.vloer(181) });
+  const vraag = id => (id === 'kracht' ? 'vraag-kracht' : wandsoort('steil'));
+
+  // ---- je wand: voor elke klimtraining een greep, onderaan beginnend, in de kolom van die week. De nieuwste ploft erin
+  function muur(weken, nu, nieuw) {
+    const b = 26, H = 118, y = n => H - 17 - n * 25; let s = `<clipPath id="muurvorm"><rect width="338" height="${H}" rx="17"/></clipPath><g clip-path="url(#muurvorm)"><rect class="hout" width="338" height="${H}"/><path class="naad" d="M${b * 4} 0V${H}M${b * 8} 0V${H}"/><rect class="nukolom" x="${(nu - 1) * b + 1}" y="4" width="${b - 2}" height="${H - 8}" rx="10"/>`, cijfers = '';
+    weken.forEach((l, w) => {
+      const x = w * b + b / 2;
+      for (let n = 0; n < 4; n++) { const g = l[n]; if (!g) { s += `<circle class="gat" cx="${x}" cy="${y(n)}" r="1.9"/>`; continue; } s += `<g transform="translate(${x} ${y(n)})"><g class="${g.id === nieuw ? 'nieuwgreep' : ''}">${C.greep(0, 0, { k: g.k, n: w + n * 2, s: 0.78, r: (w * 37 + n * 53) % 40 - 20 })}${g.ster ? '<path class="ster" d="M0-5.6L1.7-1.9L5.7-1.5L2.7 1.2L3.6 5.2L0 3.1L-3.6 5.2L-2.7 1.2L-5.7-1.5L-1.7-1.9Z"/>' : ''}</g></g>`; }
+      cijfers += `<text class="weeknr${w + 1 === nu ? ' nu' : ''}" x="${x}" y="${H + 17}">${w + 1}</text>`;
+    });
+    return `<svg viewBox="0 0 338 ${H + 21}" role="img" aria-label="Je wand: ${weken.reduce((a, l) => a + l.length, 0)} grepen, voor elke klimtraining één">${s}</g>${cijfers}</svg>`;
   }
-  const OMTREK = 2 * Math.PI * 140;
-  const ring = () => `<svg class="ringklok" viewBox="0 0 300 300" aria-hidden="true"><circle class="spoor" cx="150" cy="150" r="140"/><circle class="loop" cx="150" cy="150" r="140" transform="rotate(-90 150 150)" stroke-dasharray="${f(OMTREK)}"/></svg>`;
 
   // ---- de weg door dertien weken: een route die steeds steiler wordt
   const BIJZONDER = { 4: 'test', 8: 'test', 9: 'rust', 13: 'test' };
   // punten op gelijke afstand langs een boog, van bijna vlak naar bijna recht omhoog. Uitkomst in procenten van het vak
   const WEG = (() => { const N = 12, tot = 78 * Math.PI / 180, B0 = 320, H0 = 128, p = t => [Math.sin(t * tot) / Math.sin(tot) * B0, (1 - Math.cos(t * tot)) / (1 - Math.cos(tot)) * H0], l = [0]; let v = p(0); for (let i = 1; i <= 400; i++) { const q = p(i / 400); l.push(l[i - 1] + Math.hypot(q[0] - v[0], q[1] - v[1])); v = q; } return Array.from({ length: 13 }, (_, k) => { const doel = l[400] * k / N, i = l.findIndex(x => x >= doel - 1e-9), q = p(i / 400); return [q[0] / B0 * 100, 100 - q[1] / H0 * 100]; }); })();
-
-  // ---- de ladder bij het bepalen van je niveau. rijen: { niveau: ['ja', 'nee', 'nu'] }. Dyno hangt bij het niveau waar je bent
-  let trede = 1; // waar hing hij net?
-  function ladder(rijen, nu) {
-    const R = 34, y = n => 322 - (n - 1) * R; let s = '<rect class="hout" x="36" y="-500" width="600" height="1500"/><path class="naad" d="M36 -500V1000"/>';
-    for (let n = 1; n <= 10; n++) {
-      s += `${n === nu ? `<rect class="nurij" x="44" y="${y(n) - 15}" width="86" height="30" rx="15"/>` : ''}<g class="trede ${n === nu ? 'nu' : ''}" transform="translate(0 ${y(n)})"><rect class="tag" x="2" y="-13" width="28" height="26" rx="8"/><text x="16" y="6">${n}</text></g>`;
-      for (let k = 0; k < 3; k++) { const g = (rijen[n] || [])[k], x = 59 + k * 28; s += !g ? `<circle class="gat" cx="${x}" cy="${y(n)}" r="2.6"/>` : g === 'nu' ? `<g transform="translate(${x} ${y(n)})"><g class="nugreep">${C.greep(0, 0, { k: 'geel', n: 1, s: 0.86 })}</g></g>` : g === 'ja' ? C.vinkje(x, y(n), 0.98) : C.kruisje(x, y(n), 0.98); }
-      s += C.greep(149, y(n) + 1, { n, s: 0.6 }) + C.greep(177, y(n) + 1, { n: n + 1, s: 0.6 });
-    }
-    const van = trede; trede = nu; // van de vorige trede klimt hij naar deze
-    B.ladder = { zicht: 'rug', schaduw: true, staart: [76, 0.12], k: 'geen', vb: '0 0 388 700', achter: `<g transform="scale(2)">${s}</g>`,
-      pose: t => { const q = Leven.klem((t - 250) / (240 + 260 * Math.abs(nu - van)), 0, 1), h = van + (nu - van) * Leven.V.zacht(q), Y = 2 * y(h), z = nu === van ? 0 : Math.sin(q * Math.PI * 2 * Math.max(1, Math.abs(nu - van))) * 16 * (q > 0 && q < 1 ? 1 : 0); return { hL: [298, Y + z], hR: [354, Y - z], n: [326, Y + 46], hp: [326, Y + 90], vL: [300, Y + 136 - z], vR: [352, Y + 136 + z] }; } };
-    return Tekening.film('ladder', `Je bent bij niveau ${nu}`);
-  }
 
   // ---- een lijntje van een paar getallen
   function lijntje(v) {
@@ -103,5 +90,5 @@ const Plaat = (() => {
     randje: () => ding('0 0 106 70', C.zijwand(84, 78, 34, { dik: 30, lang: 160, onder: 60 }).svg + [18, 42, 66].map(t => { const w = C.zijwand(84, 78, 34).op(t); return C.bobbel(w, 34, 6, 3); }).join('')),
     stangen: () => ding('0 0 220 150', C.vloer(138) + C.paal(70, 52, 138) + C.paal(150, 52, 138) + '<path class="staal" d="M44 50H96M124 50H176"/><path class="staal2" d="M44 48.4H96M124 48.4H176"/>', 'stangen'),
   };
-  return { klimfilm, wandsoort, SOORT, klim, slaap, hallo, mini, raam, ring, OMTREK, WEG, BIJZONDER, ladder, lijntje, ding: n => DING[n]() };
+  return { wandsoort, klim, slaap, hallo, mini, vraag, muur, WEG, BIJZONDER, lijntje, ding: n => DING[n]() };
 })();

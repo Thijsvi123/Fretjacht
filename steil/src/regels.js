@@ -18,8 +18,8 @@ const Regels = (() => {
   const nieuw = vandaag => ({
     v: 1, gemaakt: vandaag, start: '2026-12-27', basis: null, gitaar: null, dipstation: null, klimniveau: null,
     kracht: { pull: null, dip: null, push: null, split: null },
-    sessies: [], bezig: null, gewicht: [], dagen: {}, blok: null, terug: false, oranjeSinds: null, tipOp: null, backupOp: null,
-    inst: { geluid: true, trillen: true, rust: 90, rustRoute: 150 },
+    sessies: [], bezig: null, gewicht: [], dagen: {}, blok: null, klacht: null, terug: false, tipOp: null, backupOp: null,
+    inst: { trillen: true },
   });
 
   const fase = w => (w < 1 ? 'start' : w <= 4 ? 'wennen' : w <= 8 ? 'opbouwen' : w === 9 ? 'rust' : w <= WEKEN ? 'doorpakken' : 'klaar');
@@ -86,6 +86,9 @@ const Regels = (() => {
     if (k.herh >= hoog) return k.modus === 'zakken' ? uit(k, 'testdag') : uit(zwaarder(oef, k), 'zwaarder');
     return uit(Object.assign({}, k, { herh: Math.min(hoog, k.herh + (reserve === 'veel' ? 2 : 1)) }), 'meer');
   }
+  // Na afloop zeg je per oefening hoe het ging: 'minder', 'ja' of 'makkelijk'. Trainingen van voor die tijd hebben nog getelde sets
+  const deed = u => !!u && (u.uitkomst ? true : !!(u.sets && u.sets.length));
+  const naUitkomst = (oef, k, u, vast) => naOefening(oef, k, u.uitkomst === 'minder' ? [] : Array(u.aantal).fill(k.herh), u.aantal, u.uitkomst === 'makkelijk' ? 'veel' : 'paar', vast);
 
   // ---- hoeveel sets
   const SETS = {
@@ -96,7 +99,7 @@ const Regels = (() => {
   };
   function aantalSets(oef, k, week, o = {}) {
     if (o.soort === 'kort') return 2;
-    if (o.soort === 'thuis' || o.soort === 'krachtthuis') return 3;
+    if (o.soort === 'thuis' || o.soort === 'krachtthuis') return fase(week) === 'rust' || o.half ? 2 : 3;
     const f = fase(week), basis = SETS[oef][f === 'rust' ? 'opbouwen' : f === 'klaar' ? 'doorpakken' : SETS[oef][f] ? f : 'wennen'];
     const extra = oef === 'pull' && k && k.modus === 'gewoon' && k.herh <= 2 ? 1 : 0;
     if (f === 'rust' || o.half) return Math.max(1, Math.round((basis + extra) / 2));
@@ -112,7 +115,7 @@ const Regels = (() => {
   const klimt = s => ['vol', 'kort', 'lol', 'test'].includes(s.soort);
   const opDag = (st, dag) => klaar(st).filter(s => s.datum === dag);
   const laatsteKlim = (st, voor) => klaar(st).filter(s => klimt(s) && s.datum < voor).map(s => s.datum).sort().pop() || null;
-  const heeftKracht = s => ['dip', 'push', 'split'].some(o => s.kracht && s.kracht[o] && s.kracht[o].sets.length);
+  const heeftKracht = s => ['dip', 'push', 'split'].some(o => s.kracht && deed(s.kracht[o]));
 
   const gitaarles = (st, dag) => (st.gitaar === 'nooit' ? false : st.gitaar ? verschil(st.gitaar, dag) % 14 === 0 : null); // null = onbekend
   // week 1 begint op de maandag van de week waarin je test; test je op vrijdag of later, dan op de maandag erna
@@ -158,8 +161,9 @@ const Regels = (() => {
   }
 
   // wat doe je op deze dag?
+  const TRAINT = ['test', 'vol', 'lol', 'kort', 'thuis', 'krachtthuis'];
   function plan(st, dag) {
-    const w = weekNr(st, dag), wd = weekdag(dag), keuze = (st.dagen[dag] || {}).keuze;
+    const w = weekNr(st, dag), wd = weekdag(dag), keuze = (st.dagen[dag] || {}).keuze, zelf = TRAINT.includes(keuze) ? keuze : null;
     const uit = o => Object.assign({ soort: 'rust', week: w, fase: fase(w), half: false }, o);
     if (st.blok) return uit({ soort: 'blok' });
     if (!st.basis) {
@@ -167,6 +171,7 @@ const Regels = (() => {
       if (dag === st.start || [DI, DO, ZO].includes(wd)) return uit(keuze === 'niet' ? { reden: 'kan-niet' } : { soort: 'test' });
       return uit({ soort: 'wacht' });
     }
+    if (zelf && (w < 1 || w > WEKEN || afgerond(st, dag))) return uit({ soort: zelf, reden: 'zelf' });
     if (afgerond(st, dag)) return uit({ soort: 'klaar' });
     if (w < 1) return uit({}); // eerder getest dan gepland: rust tot week 1
     const vorige = laatsteKlim(st, dag);
@@ -180,19 +185,18 @@ const Regels = (() => {
       if (gemistDinsdag(st, dag)) { reden = 'dinsdag-gemist'; soort = les === true ? 'thuis' : 'vol'; if (soort === 'vol' && testNodig(st, dag)) soort = 'test'; }
       else if (w >= 6 && w !== 9 && les !== true) { soort = 'lol'; if (les === null) reden = 'gitaarles-onbekend'; }
     }
-    if (soort === 'test' && half === 'pauze') { soort = 'vol'; reden = 'test-later'; } // niet voluit testen in je eerste week terug
+    if (soort === 'test' && (half === 'pauze' || st.klacht)) { soort = 'vol'; reden = 'test-later'; } // niet voluit testen in je eerste week terug, of als er iets gevoelig is
     if (keuze === 'niet') return uit({ reden: 'kan-niet', half });
     if (st.terug && ['vol', 'lol', 'test'].includes(soort)) return uit({ soort: 'kort', reden: 'terug', half });
-    if (keuze && soort !== 'test') soort = keuze;
-    return uit({ soort, reden, half, open: soort === 'rust' || soort === 'lol' ? openKracht(st, dag) : [] });
+    if (zelf && soort !== 'test' && soort !== zelf) { soort = zelf; reden = 'zelf'; }
+    return uit({ soort, reden, half, open: ['rust', 'lol', 'krachtthuis'].includes(soort) ? openKracht(st, dag) : [] });
   }
   function volgende(st, dag, max = 21) {
-    for (let i = 1; i <= max; i++) { const d = plus(dag, i), p = plan(st, d); if (['test', 'vol', 'lol', 'kort', 'thuis'].includes(p.soort)) return { dag: d, plan: p }; }
+    for (let i = 1; i <= max; i++) { const d = plus(dag, i), p = plan(st, d); if (TRAINT.includes(p.soort)) return { dag: d, plan: p }; }
     return null;
   }
 
   // wat staat er op de komende dagen, als je alles doet wat gepland is? Geeft { dag: plan }.
-  const TRAINT = ['test', 'vol', 'lol', 'kort', 'thuis'];
   function vooruit(st0, van, tot) {
     const st = JSON.parse(JSON.stringify(st0)), uit = {};
     for (let d = van; d <= tot; d = plus(d, 1)) {
@@ -204,70 +208,62 @@ const Regels = (() => {
     }
     return uit;
   }
+  // Je telefoon ligt in je tas, dus invullen schiet er weleens bij in. Is de vorige training niet ingevuld, dan vraagt Steil er
+  // de dagen erna naar. Zei je dat je niet ging, dan niet meer.
+  function vergeten(st, dag) {
+    if (st.blok || st.bezig) return null;
+    const laatste = klaar(st).map(s => s.datum).sort().pop() || '';
+    for (let i = 1; i <= 3; i++) {
+      const d = plus(dag, -i); if (d <= laatste || d < (st.basis || st.start) || (st.dagen[d] || {}).keuze === 'niet') return null;
+      const p = plan(st, d); if (['test', 'vol', 'kort', 'thuis'].includes(p.soort)) return { dag: d, plan: p };
+    }
+    return null;
+  }
 
   // ---- onderdelen van een training
-  const klacht = (check, ...plekken) => !!check && check.kleur === 'oranje' && plekken.some(p => (check.waar || []).includes(p));
-  function onderdelen(st, soort, o = {}) {
-    const c = o.check, eerste = !klaar(st).some(s => s.soort === 'test');
-    const pullUit = klacht(c, 'vingers', 'ellebogen', 'schouders'), duwUit = klacht(c, 'schouders'), beenUit = klacht(c, 'benen');
-    const duw = st.dipstation === false ? 'push' : 'dip';
-    let l;
-    if (soort === 'test') l = ['warm', ...(eerste ? ['vallen'] : []), 'pullmax', 'klimtest', 'dipmax', 'splittest'];
-    else if (soort === 'vol') l = ['warm', 'pull', 'techniek', 'hard', duw, 'split'];
-    else if (soort === 'kort') l = ['warm', 'vrij', duw, 'split'];
-    else if (soort === 'lol') l = ['warm', 'vrij', ...(o.open || []).map(x => (x === 'dip' ? duw : x))];
-    else if (soort === 'thuis') l = ['warmthuis', 'pull', 'push', 'split'];
-    else if (soort === 'krachtthuis') l = ['warmthuis', ...(o.open || ['dip', 'split']).map(x => (x === 'dip' ? 'push' : x))];
-    else l = [];
-    return l.filter(x => !(pullUit && (x === 'pull' || x === 'pullmax')) && !(duwUit && ['dip', 'push', 'dipmax'].includes(x)) && !(beenUit && ['split', 'splittest', 'vallen'].includes(x)));
+  const check = st => (st.klacht ? { kleur: 'oranje', waar: st.klacht.waar || [] } : { kleur: 'groen' });
+  // Een training is een paar blokken, in de volgorde waarin je ze doet: eerst klimmen, dan kracht.
+  // Doe je rustig aan (rustweek, net terug, iets gevoelig), dan valt het moeilijke klimmen weg. In week 13 is je eindproject het moeilijke werk
+  function blokken(st, soort, o = {}) {
+    const c = o.check || check(st), eerste = !klaar(st).some(s => s.soort === 'test'), rustig = o.half || c.kleur === 'oranje', duw = st.dipstation === false ? 'push' : 'dip';
+    const last = (...plekken) => c.kleur === 'oranje' && plekken.some(p => (c.waar || []).includes(p));
+    const pullUit = last('vingers', 'ellebogen', 'schouders'), duwUit = last('schouders'), beenUit = last('benen');
+    const extra = pushErbij(st.kracht.dip, { soort, half: o.half }) && duw === 'dip' ? ['pushextra'] : [];
+    const thuis = (o.open && o.open.length ? o.open : ['dip', 'split']).map(x => (x === 'dip' ? 'push' : x));
+    const l = {
+      test: [['warm', 'warm', ...(eerste ? ['vallen'] : [])], ['pulltest', 'pullmax'], ['klimtest', 'klimtest'], ['krachttest', 'dipmax', 'splittest']],
+      vol: [['warm', 'warm'], ['techniek', 'techniek'], ...(rustig || o.week === WEKEN ? [] : [['hard', 'hard']]), ['kracht', 'pull', duw, ...extra, 'split']],
+      kort: [['warm', 'warm'], ['vrij', 'vrij'], ['kracht', duw, 'split']],
+      lol: [['warm', 'warm'], ['vrij', 'vrij'], ['kracht', ...(o.open || []).map(x => (x === 'dip' ? duw : x))]],
+      thuis: [['warm', 'warmthuis'], ['kracht', 'pull', 'push', 'split']],
+      krachtthuis: [['warm', 'warmthuis'], ['kracht', ...thuis]],
+    }[soort] || [];
+    return l.map(([id, ...delen]) => ({ id, delen: delen.filter(x => !(pullUit && (x === 'pull' || x === 'pullmax')) && !(duwUit && ['dip', 'push', 'pushextra', 'dipmax'].includes(x)) && !(beenUit && ['split', 'splittest', 'vallen'].includes(x))) })).filter(b => b.delen.length);
   }
-  // De moeilijke routes, in de volgorde waarin je ze klimt. Week 1 tot en met 4: om en om een overhang en een rechte
-  // wand of slab, want daar leer je nauwkeurig staan. Je begint op de rechte wand, als je nog fris bent. Daarna vooral overhang.
+  // Op welke wanden probeer je iets moeilijks? Week 1 tot en met 4 één overhang en één rechte wand of slab, want daar leer je
+  // nauwkeurig staan. Je begint op de rechte wand, als je nog fris bent. Daarna drie van de vier routes in een week op een overhang.
   const VOETENWEKEN = 4;
-  const routes = (st, o = {}) => {
-    const aantal = o.half ? 2 : 4, voeten = (o.week || 1) <= VOETENWEKEN;
-    return { aantal, pogingen: o.half ? 3 : 5, voeten, wanden: voeten ? ['recht', 'steil', 'slab', 'steil'].slice(0, aantal) : o.half ? ['steil', 'recht'] : ['steil', 'steil', 'steil', 'recht'] };
-  };
-  // welke wand is nu aan de beurt? Koos je zelf een andere, dan blijft de rest van de rij staan
-  function volgendeWand(wanden, gedaan) {
-    const over = wanden.slice(); for (const w of gedaan) { const i = over.indexOf(w); if (i >= 0) over.splice(i, 1); }
-    return over[0] || 'recht';
-  }
-  const zwaarNiveau = (st, check) => klem((st.klimniveau || 1) + (check && check.kleur === 'oranje' ? 0 : 1), 1, 10);
-  const techniekNiveau = st => klem((st.klimniveau || 1) - 1, 1, 10);
+  const wanden = (week, dag) => { const zo = weekdag(dag) === ZO; return week <= VOETENWEKEN ? [zo ? 'slab' : 'recht', 'steil'] : zo ? [week % 2 ? 'recht' : 'slab', 'steil'] : ['steil', 'steil']; };
 
-  // ---- klimniveau
-  function niveauUitTest(tellingen) { // { niveau: { ja, nee } }
+  // ---- het cijfer bij een route. Het is een houvast bij het kiezen, geen doel.
+  // Op een testdag klim je steeds drie routes met hetzelfde cijfer en tel je je pogingen: 1, 2, 3 (of meer) of 0 (niet gehaald).
+  // Lukken ze alle drie in één keer, dan pak je de volgende keer een cijfer hoger
+  const TESTWANDEN = ['recht', 'steil', 'slab'];
+  const cijferNaTest = (n, pogingen) => (TESTWANDEN.every(w => pogingen[w] === 1) ? klem(n + 1, 1, 10) : n);
+  function niveauUitTest(tellingen) { // { niveau: { ja, nee } }, van testdagen waarop je nog per route telde
     const n = Object.keys(tellingen).map(Number).sort((a, b) => b - a);
     return n.find(x => tellingen[x].ja >= 2) || n.find(x => tellingen[x].ja >= 1) || 1;
   }
-  // je niveau bepalen, route voor route: twee gehaald is een niveau omhoog, twee gemist is klaar.
-  // Niveau 1 telt mee, want die routes klom je bij het opwarmen. wat: 'ja', 'nee' of 'sprong' (te makkelijk)
-  const niveauBegin = () => ({ n: 2, t: { 1: { ja: 2, nee: 0 } }, rij: { 1: ['ja', 'ja'] }, over: [], terug: false, klaar: false });
-  function niveauStap(k0, wat) {
-    const k = JSON.parse(JSON.stringify(k0)), n = k.n;
-    if (wat === 'sprong') { if (n < 10) { k.over.push(n); k.n = n + 1; } return k; }
-    const x = k.t[n] = k.t[n] || { ja: 0, nee: 0 };
-    x[wat]++; (k.rij[n] = k.rij[n] || []).push(wat);
-    if (x.ja >= 2) { if (k.terug || n >= 10) k.klaar = true; else k.n = n + 1; }
-    else if (x.nee >= 2) { // sloeg je het niveau eronder over? Dan doe je dat alsnog
-      const o = k.over.includes(n - 1) && !k.t[n - 1] ? n - 1 : 0;
-      if (o) { k.n = o; k.terug = true; } else k.klaar = true;
-    }
-    return k;
+
+  // ---- iets gevoelig of pijn. c: { kleur, waar }
+  function meldKlacht(st, c, dag) {
+    if (c.kleur === 'rood') { st.blok = { sinds: dag, waar: c.waar }; st.klacht = null; }
+    else st.klacht = c.kleur === 'oranje' ? { waar: c.waar, sinds: (st.klacht || {}).sinds || dag } : null;
+    return st;
   }
-  // drie routes boven je niveau gehaald in de laatste vier klimtrainingen: een niveau erbij.
-  // Niet binnen drie trainingen, want je vingers moeten meekomen. Een testdag telt niet mee
-  function niveauVoortgang(st) {
-    const nu = st.klimniveau || 1;
-    const sinds = klaar(st).filter(s => s.soort === 'test' || s.niveauOp).map(s => s.datum).sort().pop() || '';
-    const recent = klaar(st).filter(s => klimt(s) && s.soort !== 'test' && s.datum > sinds).slice(-4);
-    return { trainingen: recent.length, hoger: recent.flatMap(s => s.routes || []).filter(r => r.gehaald && r.niveau > nu).length };
-  }
-  function nieuwNiveau(st) { const v = niveauVoortgang(st), nu = st.klimniveau || 1; return v.trainingen >= 3 && v.hoger >= 3 ? nu + 1 : nu; }
 
   // ---- een training afronden: geeft de nieuwe staat en wat er veranderde
-  function rondAf(st0, s0, vandaag) {
+  function rondAf(st0, s0) {
     const st = JSON.parse(JSON.stringify(st0)), s = JSON.parse(JSON.stringify(s0)), nieuws = [];
     s.klaar = true;
     const week = weekNr(st, s.datum);
@@ -278,29 +274,24 @@ const Regels = (() => {
       if (t.dip != null) st.kracht.dip = eerst ? vanMax.dip(t.dip) : beste(st.kracht.dip, vanMax.dip(t.dip));
       if (t.push != null) st.kracht.push = eerst ? vanMax.push(t.push) : beste(st.kracht.push, vanMax.push(t.push));
       if (t.split) st.kracht.split = eerst ? { modus: t.split, herh: 8, kg: 0 } : beste(st.kracht.split, { modus: t.split, herh: 8, kg: 0 });
-      if (t.klim && Object.keys(t.klim).length) st.klimniveau = eerst ? niveauUitTest(t.klim) : Math.max(st.klimniveau || 1, niveauUitTest(t.klim));
+      if (t.wanden) st.klimniveau = cijferNaTest(t.cijfer, t.wanden);
+      else if (t.cijfer) st.klimniveau = t.cijfer;
+      else if (t.klim && Object.keys(t.klim).length) st.klimniveau = Math.max(eerst ? 1 : st.klimniveau || 1, niveauUitTest(t.klim));
       vulAan(st);
     } else if (s.kracht) {
       for (const oef of ['pull', 'dip', 'push', 'split']) {
         const u = s.kracht[oef];
-        if (!u || !u.sets.length || !st.kracht[oef] || u.extra) continue;
-        const vast = fase(week) === 'rust' ? 'rustweek' : s.half ? 'pauze' : s.soort === 'kort' ? 'kort' : s.check && s.check.kleur === 'oranje' ? 'oranje' : u.sets.length < u.aantal && u.sets.every(n => n >= st.kracht[oef].herh) ? 'gestopt' : nieuweSet(oef, week) ? 'nieuwe-set' : null;
-        const r = naOefening(oef, st.kracht[oef], u.sets, u.aantal, u.reserve, vast);
+        if (!u || !u.uitkomst || !st.kracht[oef]) continue;
+        const vast = fase(week) === 'rust' ? 'rustweek' : s.half ? 'pauze' : s.soort === 'kort' ? 'kort' : s.check && s.check.kleur === 'oranje' ? 'oranje' : nieuweSet(oef, week) ? 'nieuwe-set' : null;
+        const r = naUitkomst(oef, st.kracht[oef], u, vast);
         nieuws.push({ oef, was: st.kracht[oef], wordt: r.k, reden: r.reden });
         st.kracht[oef] = r.k;
       }
     }
-    if (s.check) {
-      if (s.check.kleur === 'oranje') st.oranjeSinds = st.oranjeSinds || s.datum;
-      else if (s.check.kleur === 'groen') st.oranjeSinds = null;
-    }
     if (st.terug && klimt(s)) st.terug = false;
+    if (s.na) meldKlacht(st, s.na, s.datum);
     st.sessies.push(s);
     st.sessies.sort((a, b) => (a.datum < b.datum ? -1 : a.datum > b.datum ? 1 : (a.begin || 0) - (b.begin || 0)));
-    if (klimt(s) && s.soort !== 'test') {
-      const nw = nieuwNiveau(st);
-      if (nw > (st.klimniveau || 1)) { st.klimniveau = nw; st.sessies.find(x => x.id === s.id).niveauOp = true; nieuws.push({ niveau: nw }); }
-    }
     st.bezig = null;
     return { st, nieuws };
   }
@@ -316,7 +307,7 @@ const Regels = (() => {
   }
 
   // ---- klachten en gewicht
-  const oranjeTeLang = (st, dag) => !!st.oranjeSinds && verschil(st.oranjeSinds, dag) >= 14;
+  const oranjeTeLang = (st, dag) => !!st.klacht && verschil(st.klacht.sinds, dag) >= 14;
   function gewichtTip(st, dag) { // drie weken lang niet zwaarder geworden
     const g = st.gewicht, gem = l => l.reduce((s, x) => s + x.kg, 0) / l.length;
     const nu = g.filter(x => verschil(x.datum, dag) <= 10 && x.datum <= dag), toen = g.filter(x => { const d = verschil(x.datum, dag); return d >= 18 && d <= 35; });
@@ -325,6 +316,6 @@ const Regels = (() => {
     return gem(nu) - gem(toen) < 0.3;
   }
 
-  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, NIVEAUS, FASEN, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, aantalSets, pushErbij, nieuweSet, volgendeWand, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, onderdelen, routes, zwaarNiveau, techniekNiveau, niveauUitTest, niveauBegin, niveauStap, niveauVoortgang, nieuwNiveau, rondAf, vulAan, oranjeTeLang, gewichtTip };
+  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, rondAf, vulAan, oranjeTeLang, gewichtTip };
 })();
 if (typeof module !== 'undefined') module.exports = Regels;

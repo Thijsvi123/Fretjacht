@@ -42,8 +42,6 @@ const Tekening = (() => {
 
     // ---- Dyno zelf
     hallo: { zicht: 'voor', kant: { aL: 1, aR: 1 }, k: 'geen', vb: '40 14 120 178', eind: 1, film: [[sta, 1700, 'sinus'], [zwaai, 190, 'sinus'], [van(zwaai, { hR: [152, 57] }), 190, 'sinus'], [zwaai, 190, 'sinus'], [van(zwaai, { hR: [152, 57] }), 190, 'sinus'], [zwaai, 190, 'sinus'], [van(zwaai, { hR: [152, 57] }), 190, 'sinus'], [zwaai, 420, 'sinus'], [sta, 2600, 'sinus']] },
-    sta: { zicht: 'voor', kant: aL, k: 'geen', vb: '40 14 120 178', eind: 0, film: [[sta, 2000, 'sinus'], [van(sta, { n: [100, 86], hp: [100, 129] }), 2000, 'sinus']] },
-    juich: { zicht: 'voor', kant: aL, k: 'geen', vb: '30 -6 140 198', eind: 4, film: [[klaarstaan, 180, 'vlot'], [buk, 210, 'vlot'], [hoog, 250, 'val'], [land, 160, 'vlot'], [jaa, 420, 'zacht'], [van(jaa, { hL: [66, 34], hR: [134, 34] }), 260, 'sinus'], [jaa, 220, 'zacht']] },
     dans: { zicht: 'voor', kant: aL, k: 'geen', vb: '26 -8 148 200', eind: 0, film: [[van(jaa, { n: [94, 86], hp: [101, 130], hL: [52, 52], hR: [128, 34] }), 330, 'sinus'], [van(jaa, { n: [100, 78], hp: [100, 122] }), 260, 'sinus'], [van(jaa, { n: [106, 86], hp: [99, 130], hL: [72, 34], hR: [148, 52] }), 330, 'sinus'], [buk, 230, 'vlot'], [hoog, 270, 'val'], [land, 190, 'vlot']] },
     flex: { zicht: 'voor', kant: { aL: -1, aR: 1 }, k: 'geen', vb: '34 14 132 178', eind: 0, film: [[flex, 900, 'sinus'], [van(flex, { hL: [63, 60], hR: [137, 60], n: [100, 79], mond: 'blij', dicht: 0.15 }), 300, 'sinus'], [flex, 260, 'sinus'], [van(flex, { hL: [63, 60], hR: [137, 60], n: [100, 79], mond: 'blij', dicht: 0.15 }), 620, 'sinus'], [flex, 1700, 'sinus']] },
     sip: { zicht: 'voor', kant: aL, k: 'geen', vb: '40 14 120 178', eind: 0, film: [[van(sta, { n: [100, 92], hp: [100, 133], hL: [84, 138], hR: [116, 138], mond: 'sip', dicht: 0.2, blik: [0, 0.7], staart: [40, 0.14] }), 1500, 'sinus'], [van(sta, { n: [100, 94], hp: [100, 134], hL: [84, 140], hR: [116, 140], mond: 'sip', dicht: 0.3, blik: [-0.4, 0.8], staart: [36, 0.14] }), 1500, 'sinus']] },
@@ -64,9 +62,9 @@ const Tekening = (() => {
   const eind = b => (b.eind != null ? b.eind : b.film ? Math.floor(b.film.length / 2) : 0);
   // één stilstaand beeld, als tekst
   const stil = (naam, i, alt) => { const b = BEELD[naam]; return doek(b, beeldje(b, i != null ? i : eind(b)), alt); };
-  // o.eerst: films die eerst één keer spelen, daarna gaat deze verder. o.langzaam: minder beelden per seconde, voor kleine vakjes
+  // o.langzaam: minder beelden per seconde, voor kleine vakjes
   function film(naam, alt, o = {}) {
-    const doos = document.createElement('div'); let b = BEELD[naam];
+    const doos = document.createElement('div'), b = BEELD[naam];
     doos.className = `film k-${b.k || 'lucht'}`;
     if (rustig()) { // stilstaand. Bij een oefening staan begin en eind naast elkaar
       const een = b.een || b.pose || ['geen', 'raam'].includes(b.k);
@@ -74,23 +72,21 @@ const Tekening = (() => {
       if (!een) doos.classList.add('stil');
       return doos;
     }
-    const rij = [...(o.eerst || []), naam]; let nr = -1, t = 0, fig, zet, bij, bijOud, schuifOud, som, sla = 0, was = false, wacht = 0;
-    const begin = () => { nr++; b = BEELD[rij[nr]]; doos.innerHTML = doek(b, '', alt); doos.dataset.film = rij[nr]; doos.classList.toggle('verder', nr > 0); const g = doos.querySelector('.dyno'); fig = b.teken ? null : Leven.figuur(b); zet = b.teken ? null : Leven.doek(g); bij = doos.querySelector('.erbij'); bijOud = null; som = b.pose ? Infinity : Leven.duur(b.film); t = 0; beeld(0); };
+    doos.innerHTML = doek(b, '', alt); doos.dataset.film = naam;
+    const g = doos.querySelector('.dyno'), bij = doos.querySelector('.erbij'), fig = b.teken ? null : Leven.figuur(b), zet = b.teken ? null : Leven.doek(g); let t = 0, bijOud, schuifOud, sla = 0, was = false, wacht = 0;
     const beeld = dt => {
       const { i, f, e } = b.pose ? { i: 0, f: 0, e: b.pose(t) } : Leven.opTijd(b.film, t);
-      if (b.teken) { doos.querySelector('.dyno').innerHTML = b.teken(i, f, t); return; }
+      if (b.teken) { g.innerHTML = b.teken(i, f, t); return; }
       zet(fig.stap(e, dt, { blik: b.naar ? naarBlik(b, e) : null }));
       if (b.voor) { const s = b.voor(fig.s.j, i, f, e, t); if (s !== bijOud) { bij.innerHTML = s; bijOud = s; } }
       if (b.schuif) { const s = b.schuif(t); if (s !== schuifOud) { doos.querySelector('.schuif').setAttribute('transform', s); schuifOud = s; } }
     };
-    begin();
+    beeld(0);
     Leven.klok((nu, dt) => {
       if (!doos.isConnected) return !was && (wacht += dt) < 3; // nog niet in beeld: even wachten. Weer weg: klaar
       was = true;
-      if (doos.closest('.stilgezet')) return; // onder de rusttimer hoeft niets te bewegen
       sla += dt; if ((o.langzaam || nu - Leven.aangeraakt() > 30000) && sla < 0.03) return; // in een klein vak, of ligt de telefoon even: minder beelden per seconde
       const stap = Math.min(sla, 0.05); t += stap * 1000; sla = 0;
-      if (nr < rij.length - 1 && t >= som) { begin(); return; }
       beeld(stap);
     });
     return doos;
