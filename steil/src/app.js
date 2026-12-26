@@ -162,7 +162,7 @@ function teken(nieuw) { // nieuw: een ander scherm, dan komen de vakken één vo
 function kleurBoven() {
   const e = document.querySelector('.rust') || document.querySelector('.ses') || document.querySelector('#app .held') || document.body, k = getComputedStyle(e).backgroundColor;
   document.querySelectorAll('meta[name=theme-color]').forEach(m => { m.content = k; });
-  document.documentElement.style.background = k;
+  document.documentElement.style.background = innerWidth > 480 ? '' : k; // op een breed scherm blijft de rand naast de app gewoon wit
 }
 // vangnet: liever een uitweg dan een leeg scherm midden in je training
 function vKapot(e) {
