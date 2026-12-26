@@ -50,6 +50,17 @@ eq('een keer niet gehaald', R.naOefening('dip', k, [7, 6, 5], 3, 'geen').k.herh,
 eq('twee keer niet gehaald', R.naOefening('dip', { ...k, mis: 1 }, [7, 6, 5], 3, 'geen').k.herh, 6);
 eq('te weinig sets', R.naOefening('dip', k, [7, 7], 3, 'veel').gehaald, false);
 const uitk = (uitkomst, extra = {}, vast) => R.naUitkomst('dip', { ...k, ...extra }, { uitkomst, aantal: 3 }, vast);
+// per type boulder: het hoogste cijfer telt, en pas bij drie routes per type komt er een oordeel
+{
+  const rt = (...l) => ({ sessies: [{ datum: '2026-12-29', soort: 'vol', gehaald: l.map(([t, c]) => ({ t, c })) }] }), kort = st => R.types(st).map(x => `${x.t} ${x.top} ${x.aantal}`).join(', ');
+  eq('nog niets genoteerd', kort({ sessies: [{ datum: '2026-12-26', soort: 'test', test: { cijfer: 5 } }] }), 'recht 0 0, steil 0 0, slab 0 0, dyn 0 0');
+  eq('hoogste cijfer bovenaan', kort(rt(['slab', 4], ['steil', 6], ['steil', 5], ['recht', 5])), 'steil 6 2, recht 5 1, slab 4 1, dyn 0 0');
+  eq('bij hetzelfde cijfer wat je vaker haalde', kort(rt(['recht', 5], ['slab', 5], ['slab', 5])), 'slab 5 2, recht 5 1, steil 0 0, dyn 0 0');
+  eq('een testdag telt mee, wat niet lukte niet', kort({ sessies: [{ datum: '2027-01-24', soort: 'test', test: { cijfer: 5, wanden: { recht: 1, steil: 3, slab: 0 } } }] }), 'recht 5 1, steil 5 1, slab 0 0, dyn 0 0');
+  eq('nog te weinig om te vergelijken', R.vergelijk(R.types(rt(['steil', 6], ['steil', 6], ['steil', 6], ['slab', 4], ['slab', 4]))), null);
+  eq('sterk en zwak', R.vergelijk(R.types(rt(['steil', 6], ['steil', 6], ['steil', 5], ['slab', 4], ['slab', 4], ['slab', 3], ['dyn', 2]))), { sterk: 'steil', zwak: 'slab' });
+  eq('even goed is geen verschil', R.vergelijk(R.types(rt(['steil', 5], ['steil', 5], ['steil', 5], ['slab', 5], ['slab', 4], ['slab', 4]))), null);
+}
 eq('na afloop gehaald: een erbij', uitk('ja').k.herh, 8);
 eq('na afloop makkelijk: twee erbij', uitk('makkelijk').k.herh, 9);
 eq('na afloop niet alles: nog een keer', [uitk('minder').k.herh, uitk('minder').reden], [7, 'nogeens']);

@@ -56,13 +56,30 @@ function techniekRijen(alles) {
   const per = {}; for (const s of st.sessies) if (s.techniek) (per[themaNr(s.techniek.week)] = per[themaNr(s.techniek.week)] || []).push(s);
   const w0 = st.basis ? R.weekNr(st, vandaag()) : 1, nu = Math.max(1, w0); if (nu <= 13 && !per[nu]) per[nu] = [];
   const l = Object.keys(per).map(Number).sort((a, b) => b - a);
-  return { meer: l.length > 3, rijen: (alles ? l : l.slice(0, 3)).map(w => regel(thema(w).titel, per[w].length ? hoofd(per[w].map(s => `${dagNaam(s.datum)} ${Training.zeg('techniek', s.techniek.hoe, w)}`).join(', ')) : w0 < 1 || !st.basis ? 'Hier begin je mee' : 'Deze week aan de beurt', () => themaVel(w), { voor: h('span', { class: 'techprent', 'aria-hidden': 'true', html: Tekening.stil(w === 6 ? 'met' : `t${w}`) }) })) };
+  return { meer: l.length > 3, rijen: (alles ? l : l.slice(0, 3)).map(w => regel(thema(w).titel, per[w].length ? hoofd(per[w].map(s => `${dagNaam(s.datum)} ${Training.zeg('techniek', s.techniek.hoe, w, s.techniek.keer)}`).join(', ')) : w0 < 1 || !st.basis ? 'Hier begin je mee' : 'Deze week aan de beurt', () => themaVel(w), { voor: techprent(w) })) };
+}
+// per type boulder hoe ver je komt, het sterkste bovenaan. Elk blokje is een cijfer
+function typeKaart() {
+  const rij = R.types(st), v = R.vergelijk(rij), n = rij.reduce((a, x) => a + x.aantal, 0);
+  return h('div', { class: 'types kaart pop' }, rij.map(x => {
+    const k = v && v.sterk === x.t ? 'sterk' : v && v.zwak === x.t ? 'zwak' : '', aantal = `${x.aantal} ${x.aantal === 1 ? 'route' : 'routes'}`;
+    return h('button', { type: 'button', class: k, onclick: () => typeVel(x.t) }, typePrent(x.t), h('span', {}, h('span', { class: 'typekop' }, h('b', { text: TYPE[x.t].naam }), h('em', { text: x.top ? `een ${x.top}` : '' })),
+      h('span', { class: 'treden', 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => h('i', { class: i < x.top ? 'aan' : '' }))),
+      h('small', { text: !x.aantal ? 'Nog niets genoteerd' : k === 'sterk' ? `Je sterkste, ${aantal}` : k === 'zwak' ? 'Hier valt het meest te winnen' : v && x.aantal < 3 ? `Nog maar ${aantal}` : `${aantal} gehaald` })));
+  }), v ? null : h('p', { class: 'sub', text: n ? 'Na een paar trainingen zie je hier wat je sterkste en je zwakste type is.' : 'Tik tijdens je training op Route gelukt. Dan zie je hier per type hoe ver je komt.' }));
+}
+function typeVel(t) {
+  const T = TYPE[t], l = R.behaald(st).filter(x => x.t === t), per = {}, punten = []; let hoog = 0;
+  for (const x of l) { per[x.c] = (per[x.c] || 0) + 1; hoog = Math.max(hoog, x.c); const p = punten[punten.length - 1]; if (p && p.x === x.dag) p.y = hoog; else punten.push({ x: x.dag, y: hoog }); }
+  vel(T.naam, hout(typeBeeld(t), T.naam), h('p', { class: 'groot', text: T.zin }),
+    l.length ? [h('h3', { text: 'Wat je haalde' }), punten.length > 1 ? lijn(punten, { naam: 'Hoogste cijfer', trap: true, minBereik: 3 }) : null, h('ul', { class: 'delen kaart', style: 'margin-top:8px' }, Object.keys(per).map(Number).sort((a, b) => b - a).map(c => h('li', {}, h('span', { text: `Een ${c}` }), h('b', { text: `${per[c]} keer` }))))] : null,
+    h('h3', { text: 'Deze technieken helpen hier' }), h('div', { class: 'regels', style: 'margin-top:9px' }, T.tech.map(w => regel(thema(w).titel, thema(w).let, () => themaVel(w), { voor: techprent(w) }))));
 }
 function vVoortgang() {
   const dag = vandaag(), n = st.sessies.length, tests = st.sessies.filter(s => s.soort === 'test'), w = R.weekNr(st, dag), k = st.kracht, week = Math.max(1, Math.min(13, w));
   const boven = held({ klas: 'smal', beeld: Tekening.film(n ? 'trots' : 'welkom', ''), kop: w >= 1 && w <= 13 ? `Week ${w} van 13` : hoofd(datumLang(dag)), sub: n ? `${n} ${n === 1 ? 'training' : 'trainingen'} gedaan` : 'Hier zie je straks wat er verandert.', titel: 'Voortgang' });
   if (!n) return h('main', { class: 'vol' }, boven, h('div', { class: 'blad' }, h('p', { text: 'Na je testdag staat hier hoe het gaat:' }), h('ul', { class: 'lijstje' }, ['Hoe netjes je klimt, elke week met een andere techniek', 'Hoeveel pull-ups en dips je achter elkaar doet', 'Je gewicht, als je dat invult'].map(x => h('li', { text: x })))));
-  const meer = tests.length > 1, metSplit = [...st.sessies].reverse().find(s => s.kracht && R.deed(s.kracht.split)), spl = metSplit && metSplit.kracht.split, gelukt = st.sessies.filter(s => s.moeilijk === 2).length;
+  const meer = tests.length > 1, metSplit = [...st.sessies].reverse().find(s => s.kracht && R.deed(s.kracht.split)), spl = metSplit && metSplit.kracht.split;
   const reeks = veld => tests.filter(s => s.test && s.test[veld] != null).map(s => ({ x: s.datum, y: s.test[veld] }));
   const naam2 = (naam, sub, klas) => h('span', { class: klas || '' }, h('b', { text: naam }), sub ? h('small', { text: sub }) : null);
   const meting = (naam, sub, punten, o = {}) => {
@@ -81,8 +98,8 @@ function vVoortgang() {
   const alles = (vul, naam) => h('div', { style: 'margin-top:14px' }, kleintjes(klein(naam, e => { vul(true); e.currentTarget.parentNode.parentNode.remove(); })));
   return h('main', { class: 'vol' }, boven, h('div', { class: 'blad' },
     h('div', { class: 'kopje' }, h('h2', { text: 'Je wand' }), h('p', { class: 'sub', text: 'elke klimtraining een greep' })), muurKaart(null, h('ul', { class: 'legenda' }, [['groen', 'gelukt'], ['geel', 'soms'], ['paars', 'nog niet'], ['blauw', 'geklommen']].map(([kl, x]) => h('li', { class: `g-${kl}` }, h('i'), x)))),
+    h('div', { class: 'kopje' }, h('h2', { text: 'Waar je goed in bent' })), typeKaart(),
     h('div', { class: 'kopje' }, h('h2', { text: 'Je techniek' })), tech, techniekRijen().meer ? alles(vulTech, 'Alle technieken') : null,
-    gelukt ? h('div', { class: 'regels', style: 'margin-top:9px' }, regel(`${gelukt} keer iets nieuws gehaald`, 'Routes die eerst niet lukten', null, { voor: plaatje('hard') })) : null,
     h('div', { class: 'kopje' }, h('h2', { text: 'Je testdagen' })),
     h('div', { class: 'metingen kaart pop' }, h('p', { class: 'koprij' }, h('span', { style: 'text-align:left', text: 'Achter elkaar' }), h('span', { text: meer ? datumKort(tests[0].datum) : '' }), h('span', { text: meer ? datumKort(tests[tests.length - 1].datum) : tests[0] ? datumKort(tests[0].datum) : '' })),
       meting('Pull-ups', null, reeks('pull'), { leeg: uitlegTest, uitleg: uitlegTest, vanaf0: true, minBereik: 5 }), meting(kortNaam(duw), null, reeks(duw), { leeg: uitlegTest, uitleg: uitlegTest, vanaf0: true, minBereik: 5 }),
@@ -102,8 +119,9 @@ function niveauVel() {
 function logRegels(s) {
   const l = [], over = d => ({ warm: 'opwarmen', warmthuis: 'opwarmen', vallen: 'vallen', techniek: thema(s.week).titel.toLowerCase(), hard: 'iets moeilijks', vrij: 'klimmen', pullmax: 'pull-ups', klimtest: 'klimmen', dipmax: kortNaam(DUWOEF()).toLowerCase(), splittest: 'split squats' }[d] || (d === 'pushextra' ? 'push-ups' : kortNaam(d).toLowerCase()));
   if (s.check && s.check.kleur !== 'groen') l.push(['Gevoelig', opsom((s.check.waar || []).map(x => PLEKKEN[x].toLowerCase()))]);
-  if (s.techniek) l.push([thema(s.techniek.week).titel, Training.zeg('techniek', s.techniek.hoe, s.techniek.week)]);
-  if (s.moeilijk != null) l.push(['Iets moeilijks', Training.zeg('hard', s.moeilijk)]);
+  if (s.techniek) l.push([thema(s.techniek.week).titel, s.project ? 'gehaald' : Training.zeg('techniek', s.techniek.hoe, s.techniek.week, s.techniek.keer)]);
+  if (s.gehaald) l.push([s.moeilijk != null ? 'Iets moeilijks' : 'Routes', `${s.gehaald.length} gehaald`, routesZin(s.gehaald)]);
+  else if (s.moeilijk != null) l.push(['Iets moeilijks', Training.zeg('hard', s.moeilijk)]);
   if (s.test) { const t = s.test; if (t.pull != null) l.push(['Pull-ups', `${t.pull} achter elkaar`]); if (t.wanden) l.push([`Drie routes van een ${t.cijfer}`, pogingenZin(t.wanden)]); else if (t.cijfer) l.push(['Hoogste cijfer', String(t.cijfer)]); if (t.dip != null) l.push(['Dips', `${t.dip} achter elkaar`]); if (t.push != null) l.push(['Push-ups', `${t.push} achter elkaar`]); if (t.split) l.push(['Split squats', OEFENINGEN.split.stappen[t.split].kort]); }
   for (const [oef, u] of Object.entries(s.kracht || {})) if (R.deed(u)) { const o = oef === 'pushextra' ? 'push' : oef, bij = u.doel ? setsBij(o, u.doel) : ''; l.push(u.sets ? [kortNaam(o), u.sets.join(', '), bij] : [kortNaam(o), UITKOMST[u.uitkomst], `${setsKort(u.doel, u.aantal)}${bij ? `, ${bij}` : ''}`]); }
   const r = s.routes || []; // van voor de versie zonder klokken: toen telde je per route
@@ -165,7 +183,8 @@ const Kopie = {
     for (const o of ['pull', 'dip', 'push', 'split']) if (k[o]) { const bij = setsBij(o, k[o]); r.push(`${OEFENINGEN[o].naam}: ${setsKort(k[o], R.aantalSets(o, k[o], Math.max(1, w)))}${bij ? `, ${bij}` : ''}${o === 'split' ? `, ${OEFENINGEN.split.stappen[k[o].modus].kort}` : ''}.`); }
     if (st.blok) r.push(`Klimt niet sinds ${datumMetMaand(st.blok.sinds)} door ${opsom(st.blok.waar || [])}.`); else if (st.klacht) r.push(`Gevoelig sinds ${datumMetMaand(st.klacht.sinds)}: ${opsom(st.klacht.waar)}.`);
     if (st.gewicht.length) r.push(`Gewicht: ${st.gewicht.slice(-10).map(g => `${datumKort(g.datum)} ${getal(g.kg)}`).join('; ')}.`);
-    if (st.sessies.length) r.push('', 'Laatste trainingen:', ...st.sessies.slice(-10).map(s => `- ${datumLang(s.datum)}, ${SOORTEN[s.soort].kort}${logRegels(s).length ? `: ${logRegels(s).map(([a, b, c]) => `${a.toLowerCase()} ${c ? `${c} ` : ''}${b}`).join('; ')}` : ''}`));
+    const types = R.types(st).filter(x => x.aantal); if (types.length) r.push(`Per type boulder: ${types.map(x => `${TYPE[x.t].naam.toLowerCase()} tot een ${x.top} (${x.aantal} keer gehaald)`).join(', ')}.`);
+    if (st.sessies.length) r.push('', 'Laatste trainingen:', ...st.sessies.slice(-10).map(s => `- ${datumLang(s.datum)}, ${SOORTEN[s.soort].kort}${logRegels(s).length ? `: ${logRegels(s).map(([a, b, c]) => `${a.toLowerCase()} ${b}${c ? ` (${c})` : ''}`).join('; ')}` : ''}`));
     return r.join('\n');
   },
   tekstKopie() {

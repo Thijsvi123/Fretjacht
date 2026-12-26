@@ -1,11 +1,43 @@
 // ---------- Een training invullen ----------
 // Je telefoon hoeft niet mee te doen. Op Vandaag staat je training in een paar blokken, meer is er niet.
-// Na afloop vul je in hoe het ging: één vraag per blok, en hoe je vingers voelen.
+// Lukt er een route, dan kun je die meteen noteren. Na afloop vul je de rest in: één vraag per blok, en hoe je vingers voelen.
 const VRAAGT = ['techniek', 'hard', 'kracht', 'pulltest', 'klimtest', 'krachttest'];
 const Training = {
   nu: null, // de training die je invult. Zodra er iets is ingevuld, staat hij ook in st.bezig
   van(dag, p) { return (this.nu = st.bezig && st.bezig.datum === dag ? st.bezig : { id: Date.now().toString(36), datum: dag, soort: p.soort, week: p.week, half: p.half || false, open: p.open || [], antw: {} }); },
   zet(id, antwoord) { this.nu.antw[id] = antwoord; st.bezig = this.nu; bewaar(); },
+  // ---- tijdens het klimmen: een route die lukte, meteen genoteerd. Wat je noteert, vraagt Steil na afloop niet meer.
+  // noot: { techniek: 2, routes: [{ t: 'steil', c: 6 }] }, dus hoe vaak je techniek lukte, en van elke route het type en het cijfer.
+  // Op een testdag { wanden: { recht: 2 } } met je pogingen, de eerste keer { cijfer: 4 }
+  net: null, // wat je zojuist noteerde: dan juicht Dyno even
+  noteerbaar(p) {
+    const l = blokkenVan(p).map(x => x.id); if (l.includes('klimtest')) return { test: true };
+    const uit = { techniek: l.includes('techniek') && p.half !== 'rustweek', routes: l.includes('hard') || ((l.includes('vrij') || p.week === 13) && !p.half && !st.klacht) };
+    return uit.techniek || uit.routes ? uit : null;
+  },
+  noteer(dag, p, veld, waarde) { // geen waarde: haal hem weg
+    const b = this.van(dag, p), n = Object.assign({}, b.noot); if (waarde && waarde.length !== 0) n[veld] = waarde; else delete n[veld];
+    if (Object.keys(n).length) b.noot = n; else delete b.noot;
+    delete b.antw[{ techniek: 'techniek', cijfer: 'klimtest', wanden: 'klimtest' }[veld] || 'hard'];
+    this.nu = st.bezig = b.noot || Object.keys(b.antw).length ? b : null; bewaar();
+  },
+  // het antwoord op de vraag van een blok: wat je invulde, of anders wat je noteerde
+  antwoord(id, b = this.nu) {
+    if (b.antw[id] !== undefined) return b.antw[id];
+    const n = b.noot || {};
+    if (id === 'techniek' && n.techniek) return 2;
+    if (id === 'hard' && n.routes) return 2;
+    if (id === 'klimtest' && n.cijfer) return { cijfer: n.cijfer };
+    if (id === 'klimtest' && n.wanden && R.TESTWANDEN.every(w => n.wanden[w])) return { cijfer: st.klimniveau, wanden: n.wanden };
+  },
+  // het groene briefje op de kaart van een blok
+  briefje(id, b) {
+    const n = (b && b.noot) || {};
+    if (id === 'techniek' && n.techniek) return b.week === 13 ? 'gehaald' : this.zeg('techniek', 2, b.week, n.techniek);
+    if ((id === 'hard' || id === 'vrij') && n.routes) return `${n.routes.length} gehaald`;
+    if (id === 'klimtest' && (n.cijfer || n.wanden)) return n.cijfer ? `een ${n.cijfer}` : `${Object.keys(n.wanden).length} van 3`;
+    return '';
+  },
   // een antwoord veranderen
   opnieuw(dag, p, id) { this.van(dag, p); this.stap = null; ga('vraag', { id }); },
   // alles wat nog niet is ingevuld, achter elkaar
@@ -17,24 +49,25 @@ const Training = {
     this.klaar();
   },
   blokken() { return blokkenVan(this.nu); },
-  open() { return this.blokken().filter(x => VRAAGT.includes(x.id) && this.nu.antw[x.id] === undefined); },
-  gedaan() { return this.blokken().some(x => x.id !== 'warm' && this.nu.antw[x.id] !== false); },
+  open() { return this.blokken().filter(x => VRAAGT.includes(x.id) && this.antwoord(x.id) === undefined); },
+  gedaan() { return this.blokken().some(x => x.id !== 'warm' && this.antwoord(x.id) !== false); },
   vorige: null, // de staat van vlak voor het afronden, voor als er iets niet klopt
   klaar() {
-    const b = this.nu, a = b.antw; Object.assign(b, { klaarOp: Date.now() });
+    const b = this.nu, n = b.noot || {}; Object.assign(b, { klaarOp: Date.now() });
     if (!this.gedaan()) { st.bezig = this.nu = null; bewaar(); ga('vandaag'); meld('Niets bewaard, want je deed niets.'); return; }
     this.vorige = JSON.stringify(Object.assign({}, st, { bezig: b }));
     const s = { id: b.id, datum: b.datum, soort: b.soort, week: b.week, half: b.half, check: R.check(st), over: [], kracht: {}, routes: [] };
     if (b.soort === 'test') s.test = {};
     for (const x of this.blokken()) {
-      const v = a[x.id]; if (v === false) { s.over.push(...x.delen); continue; }
-      if (x.id === 'techniek') s.techniek = { week: themaNr(b.week), hoe: v };
+      const v = this.antwoord(x.id); if (v === false) { s.over.push(...x.delen); continue; }
+      if (x.id === 'techniek') { s.techniek = { week: themaNr(b.week), hoe: v }; if (n.techniek > 1) s.techniek.keer = n.techniek; if (n.techniek && b.week === 13) s.project = true; }
       else if (x.id === 'hard') s.moeilijk = v;
       else if (x.id === 'kracht') for (const r of krachtRijen(x, b)) { if (v[r.deel] === 'niet') s.over.push(r.deel); else s.kracht[r.deel] = Object.assign({ uitkomst: v[r.deel], aantal: r.n, doel: r.k }, r.deel === 'pushextra' ? { extra: true } : {}); }
       else if (x.id === 'pulltest') s.test.pull = v;
       else if (x.id === 'klimtest' || x.id === 'krachttest') Object.assign(s.test, v);
     }
-    if (a.na) s.na = a.na;
+    if (n.routes) s.gehaald = n.routes;
+    if (b.antw.na) s.na = b.antw.na;
     const uit = R.rondAf(st, s);
     Opslag.st = st = uit.st; this.nu = null;
     st.sessies.find(y => y.id === s.id).nieuws = uit.nieuws;
@@ -45,9 +78,9 @@ const Training = {
   weg(dag) { vel('Toch niet getraind?', h('p', { text: 'Wat je hebt ingevuld, gaat weg.' }), dicht => kleintjes(klein('Gooi weg', () => { dicht(); st.bezig = this.nu = null; if (dag < vandaag()) st.dagen[dag] = { keuze: 'niet' }; bewaar(); ga('vandaag'); }, 'gevaar'), klein('Toch bewaren', dicht))); },
 
   // hoe het ging, in een paar woorden
-  zeg(id, v, week) {
+  zeg(id, v, week, keer) {
     if (v === false) return 'niet gedaan';
-    if (id === 'techniek') return ['nog niet', (thema(week).midden || 'Soms').toLowerCase(), 'gelukt'][v];
+    if (id === 'techniek') return ['nog niet', (thema(week).midden || 'Soms').toLowerCase(), keer > 1 ? `${keer} keer gelukt` : 'gelukt'][v];
     if (id === 'hard') return ['nog niet gehaald', 'bijna gehaald', 'gehaald'][v];
     if (id === 'kracht') { const per = w => Object.entries(v).filter(([d, u]) => u === w && d !== 'pushextra').map(([d]) => kortNaam(d).toLowerCase()), m = per('minder'), n = per('niet'), z = per('makkelijk'); return m.length || n.length ? [m.length ? `${opsom(m)} niet alles` : '', n.length ? `${opsom(n)} niet gedaan` : ''].filter(Boolean).join(', ') : z.length ? 'gehaald, ging makkelijk' : 'alles gehaald'; }
     if (id === 'pulltest') return `${v} achter elkaar`;
@@ -70,8 +103,9 @@ const Training = {
     return b;
   },
 };
-const WANDNAAM = { recht: 'Rechte wand', steil: 'Overhang', slab: 'Slab' };
-const pogingenZin = w => R.TESTWANDEN.map(x => `${WANDNAAM[x].toLowerCase()} ${w[x] ? `in ${w[x] > 2 ? '3 of meer' : w[x]}` : 'nog niet'}`).join(', ');
+// bijvoorbeeld: overhang een 6, slab een 4
+const routesZin = l => l.map(x => `${TYPE[x.t].naam.toLowerCase()} een ${x.c}`).join(', ');
+const pogingenZin = w => R.TESTWANDEN.map(x => `${TYPE[x].naam.toLowerCase()} ${w[x] ? `in ${w[x] > 2 ? '3 of meer' : w[x]}` : 'nog niet'}`).join(', ');
 
 // ---------- De knop onderaan ----------
 // Na elke wissel is het scherm even doof, zodat een dubbele tik niet op de volgende knop terechtkomt.
@@ -102,7 +136,10 @@ const cijfers = kies => h('footer', { class: 'matte' }, h('div', { class: 'cijfe
 
 // ---------- Eén vraag per scherm ----------
 // bovenaan een stukje per vraag. De laatste gaat over je vingers
-function stukken(id) { const l = Training.blokken().filter(y => VRAAGT.includes(y.id)).map(y => y.id).concat('na'), nr = l.indexOf(id); return h('div', { class: 'stukken', 'aria-hidden': 'true' }, l.map((y, n) => h('i', { class: n < nr ? 'af' : n === nr ? 'nu' : '' }))); }
+function stukken(id) { return h('div', { class: 'stukken', 'aria-hidden': 'true' }, Training.blokken().filter(y => VRAAGT.includes(y.id)).map(y => y.id).concat('na').map(y => h('i', { class: y === id ? 'nu' : Training.antwoord(y) !== undefined ? 'af' : '' }))); }
+// per wand in hoeveel pogingen het lukte. 0 is niet gehaald, 3 is drie of meer
+const pogingKeuze = (w, keuzes, kies) => h('div', { class: 'perstuk' }, R.TESTWANDEN.map(y => h('div', { class: 'kaart metwand' }, h('span', { class: 'wandje', 'aria-hidden': 'true', html: Tekening.stil(Plaat.wandsoort(y)) }), h('div', {}, h('p', {}, h('b', { text: TYPE[y].naam })),
+  h('div', { class: `keus ${keuzes.length > 3 ? 'vier' : ''}` }, keuzes.map(n => h('button', { type: 'button', 'aria-label': `${TYPE[y].naam}: ${n === 0 ? 'niet gehaald' : n === 3 ? '3 of meer' : n}`, 'aria-pressed': w[y] === n ? 'true' : 'false', onclick: e => { [...e.currentTarget.parentNode.children].forEach(z => z.setAttribute('aria-pressed', z === e.currentTarget ? 'true' : 'false')); kies(y, n, e); }, text: n === 0 ? 'Niet' : n === 3 ? '3+' : String(n) })))))));
 function vVraag(arg) {
   const b = Training.nu, x = b && VRAAGT.includes(arg.id) && Training.blokken().find(y => y.id === arg.id); if (!x) return vVandaag();
   const { id } = arg, i = blokInfo(x, b, b.datum), stap = Training.stap || {}; doof();
@@ -111,12 +148,13 @@ function vVraag(arg) {
   const terug = () => { if (Training.stap) { Training.stap = null; teken(true); } else ga('vandaag'); };
   // boven hoeveel vragen er nog zijn, dan het blok en de vraag, in het midden Dyno en onderaan de antwoorden
   const toon = (vraag, midden, onder, klas = '') => h('main', { class: `ses vraag v-${id}` }, h('header', { class: 'ses-kop' },
-    h('div', { class: 'ses-balk' }, knopje('terug', 'Terug', terug), stukken(id), klein('Niet gedaan', () => zet(false), 'kaal')),
+    h('div', { class: 'ses-balk' }, knopje('terug', 'Terug', terug), stukken(id), stap.welke ? null : klein('Niet gedaan', () => zet(false), 'kaal')),
     h('p', { class: 'vraagkop', text: i.titel }), h('h1', { text: vraag })), h('section', { class: `podium ${klas}` }, midden), onder);
-  const drie = (v, waarden) => mat(...v.kies.map((k, n) => [k, e => zet(waarden[n], e), ['leeg', '', 'goed'][n]]));
+  const drie = (v, waarden) => mat(...v.kies.map((k, n) => [k, e => { if (n === 2 && v.ja) { Feest.uit(e, 24, { breed: 150, kracht: 620 }); v.ja(); } else zet(waarden[n], e); }, ['leeg', '', 'goed'][n]]));
 
   if (id === 'techniek') { const v = VRAAG.techniek(b.week); return toon(v.vraag, themaFilm(b.week), drie(v, [0, 1, 2])); }
-  if (id === 'hard') { const v = VRAAG.hard(); return toon(v.vraag, Tekening.film(Plaat.vraag('hard'), ''), drie(v, [0, 1, 2])); }
+  if (id === 'hard' && stap.welke) return toon('Wat voor route was het?', Tekening.film(Plaat.vraag('hard'), ''), h('footer', { class: 'matte welke' }, typeKeuze(b, (t, c) => { Training.noteer(b.datum, b, 'routes', [{ t, c }]); Training.verder(); }), link('Weet ik niet meer', () => zet(2))));
+  if (id === 'hard') { const v = VRAAG.hard(); v.ja = () => naar({ welke: true }); return toon(v.vraag, Tekening.film(Plaat.vraag('hard'), ''), drie(v, [0, 1, 2])); }
   if (id === 'kracht') {
     const v = VRAAG.kracht(), rijen = krachtRijen(x, b), alle = u => Object.fromEntries(rijen.map(r => [r.deel, u]));
     if (!stap.per) return toon(v.vraag, [Tekening.film(Plaat.vraag('kracht'), ''), h('ul', { class: 'setlijst' }, rijen.map(r => h('li', {}, h('span', { text: r.naam }), h('b', { text: r.tekst }))))], mat([v.kies[0], () => (rijen.length > 1 ? naar({ per: alle('ja') }) : zet(alle('minder'))), 'leeg'], [v.kies[1], e => zet(alle('ja'), e)], [v.kies[2], e => zet(alle('makkelijk'), e), 'goed']), 'metlijst');
@@ -128,9 +166,8 @@ function vVraag(arg) {
   if (id === 'klimtest') {
     const tien = kies => h('footer', { class: 'matte' }, h('div', { class: 'cijfers' }, Array.from({ length: 10 }, (_, n) => cijfer(n + 1, null, () => kies(n + 1)))));
     if (eersteTest()) return toon('Wat was het hoogste cijfer dat je haalde?', Tekening.film(Plaat.vraag('hard'), ''), tien(n => zet({ cijfer: n })));
-    const w = stap.w || {}, vol = () => R.TESTWANDEN.every(y => w[y] !== undefined), door = vakknop('vak', e => vol() && zet({ cijfer: st.klimniveau, wanden: w }, e), h('span', { class: 'vlakknop' }, h('b', { text: 'Verder' }))); door.disabled = !vol();
-    return toon('Hoeveel pogingen had je nodig?', h('div', { class: 'perstuk' }, R.TESTWANDEN.map(y => h('div', { class: 'kaart metwand' }, h('span', { class: 'wandje', 'aria-hidden': 'true', html: Tekening.stil(Plaat.wandsoort(y)) }), h('div', {}, h('p', {}, h('b', { text: WANDNAAM[y] })),
-      h('div', { class: 'keus vier' }, [1, 2, 3, 0].map(n => h('button', { type: 'button', 'aria-label': `${WANDNAAM[y]}: ${n === 0 ? 'niet gehaald' : n === 3 ? '3 of meer' : n}`, 'aria-pressed': w[y] === n ? 'true' : 'false', onclick: e => { w[y] = n; Training.stap = { w }; [...e.currentTarget.parentNode.children].forEach(z => z.setAttribute('aria-pressed', z === e.currentTarget ? 'true' : 'false')); door.disabled = !vol(); }, text: n === 0 ? 'Niet' : n === 3 ? '3+' : String(n) }))))))),
+    const w = Object.assign({}, (b.noot || {}).wanden, stap.w), vol = () => R.TESTWANDEN.every(y => w[y] !== undefined), door = vakknop('vak', e => vol() && zet({ cijfer: st.klimniveau, wanden: w }, e), h('span', { class: 'vlakknop' }, h('b', { text: 'Verder' }))); door.disabled = !vol();
+    return toon('Hoeveel pogingen had je nodig?', pogingKeuze(w, [1, 2, 3, 0], (y, n) => { w[y] = n; Training.stap = { w }; door.disabled = !vol(); }),
       h('footer', { class: 'matte' }, h('div', { class: 'vakken' }, door)), 'rolt');
   }
   // dips of push-ups, en welke split squat
@@ -179,12 +216,14 @@ function vKlaar(id) {
   const titel = eerste ? ['Je schema', 'is klaar'] : test ? ['Testdag', 'zit erop'] : [`Training ${nr}`, 'zit erop'], oefs = ['pull', DUWOEF(), 'split'];
   const lijst = pijn ? [letopVak(`${STOPLICHT.rood.kop}. ${STOPLICHT.rood.nu}`)] : [];
   if (st.klacht && s.na && s.na.kleur === 'oranje') lijst.push(letopVak(`Je ${opsom(st.klacht.waar.map(x => PLEKKEN[x].toLowerCase()))} zijn gevoelig, dus je volgende training is rustig.`));
-  if (R.klimt(s)) lijst.push(muurKaart(s.id, h('p', { class: 'muurzin', text: test ? 'De greep met de ster is je testdag.' : s.techniek ? `${thema(s.techniek.week).titel}: ${Training.zeg('techniek', s.techniek.hoe, s.techniek.week)}.` : 'Er hangt een greep bij.' })));
+  if (R.klimt(s)) lijst.push(muurKaart(s.id, h('p', { class: 'muurzin', text: test ? 'De greep met de ster is je testdag.' : s.techniek ? s.project ? 'Je haalde je eindproject!' : `${thema(s.techniek.week).titel}: ${Training.zeg('techniek', s.techniek.hoe, s.techniek.week, s.techniek.keer)}.` : 'Er hangt een greep bij.' })));
   if (test) {
     const l = logRegels(s).filter(([a]) => a !== 'Overgeslagen'); if (l.length && !eerste) lijst.push(h('ul', { class: 'delen' }, l.map(logRij)));
     if (st.kracht.pull) lijst.push(h('h2', { text: volg ? `${hoofd(wanneer(volg.dag))} begin je met` : 'Hiermee ga je verder' }), h('ul', { class: 'delen' }, oefs.map(o => [setsRij(o, k[o], R.aantalSets(o, k[o], week), setsBij(o, k[o])), o === 'dip' && R.pushErbij(k.dip) ? setsRij('push', k.push, R.pushErbij(k.dip), 'na de dips, tot je meer dips haalt') : null])));
   } else {
-    if (s.moeilijk != null) lijst.push(h('p', { class: 'groot muurzin', text: ['Iets moeilijks lukte nog niet. Dat hoort erbij.', 'Iets moeilijks lukte bijna.', 'Je haalde iets wat eerst niet lukte.'][s.moeilijk] }));
+    const g = s.gehaald, zwaar = s.moeilijk != null ? 'moeilijke ' : '';
+    if (g) lijst.push(h('p', { class: 'groot muurzin', text: g.length > 1 ? `Je haalde ${g.length} ${zwaar}routes.` : `Je haalde een ${g[0].c} ${TYPE[g[0].t].op}.` }), g.length > 1 ? h('ul', { class: 'delen kaart gehaald' }, g.map(x => h('li', {}, h('span', { text: TYPE[x.t].naam }), h('b', { text: `een ${x.c}` })))) : null);
+    else if (s.moeilijk != null) lijst.push(h('p', { class: 'groot muurzin', text: ['Iets moeilijks lukte nog niet. Dat hoort erbij.', 'Iets moeilijks lukte bijna.', 'Je haalde iets wat eerst niet lukte.'][s.moeilijk] }));
     const n = s.nieuws || []; if (n.length && !pijn) lijst.push(h('h2', { text: 'Volgende keer' }), nieuwsLijst(n, s.week, week));
   }
   return h('main', { class: 'dag klaar' }, held({ kop: hoofd(datumLang(s.datum)), titel, sub: volg ? `${hoofd(wanneer(volg.dag))} weer.` : null, tand: false, klas: 'smal', beeld: Tekening.film(pijn ? 'treurig' : 'danst', '') }), h('div', { class: 'blad' }, lijst),

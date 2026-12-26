@@ -255,6 +255,22 @@ const Regels = (() => {
     return n.find(x => tellingen[x].ja >= 2) || n.find(x => tellingen[x].ja >= 1) || 1;
   }
 
+  // ---- per type boulder: hoe ver kom je?
+  const TYPES = ['recht', 'steil', 'slab', 'dyn'];
+  // alles wat je haalde waarvan het type bekend is: wat je noteerde, en de routes van je testdagen
+  const behaald = st => klaar(st).flatMap(s => [...(s.gehaald || []).map(x => ({ t: x.t, c: x.c, dag: s.datum })), ...(s.test && s.test.wanden ? TESTWANDEN.filter(w => s.test.wanden[w]).map(w => ({ t: w, c: s.test.cijfer, dag: s.datum })) : [])]);
+  // Het sterkste type eerst: het hoogste cijfer dat je haalde, en bij hetzelfde cijfer wat je vaker haalde.
+  // Pogingen zeggen hier weinig, want je kiest zelf routes die net niet lukken
+  function types(st) {
+    const l = behaald(st), rij = TYPES.map(t => { const x = l.filter(y => y.t === t), top = Math.max(0, ...x.map(y => y.c)); return { t, aantal: x.length, top, keer: x.filter(y => y.c === top).length }; });
+    return rij.sort((a, b) => b.top - a.top || b.keer - a.keer || TYPES.indexOf(a.t) - TYPES.indexOf(b.t));
+  }
+  // pas vergelijken als het iets zegt: van elk type minstens drie routes, en een verschil in cijfer
+  function vergelijk(rij) {
+    const g = rij.filter(x => x.aantal >= 3), a = g[0], z = g[g.length - 1];
+    return g.length > 1 && a.top > z.top ? { sterk: a.t, zwak: z.t } : null;
+  }
+
   // ---- iets gevoelig of pijn. c: { kleur, waar }
   function meldKlacht(st, c, dag) {
     if (c.kleur === 'rood') { st.blok = { sinds: dag, waar: c.waar }; st.klacht = null; }
@@ -316,6 +332,6 @@ const Regels = (() => {
     return gem(nu) - gem(toen) < 0.3;
   }
 
-  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, rondAf, vulAan, oranjeTeLang, gewichtTip };
+  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, TYPES, behaald, types, vergelijk, rondAf, vulAan, oranjeTeLang, gewichtTip };
 })();
 if (typeof module !== 'undefined') module.exports = Regels;

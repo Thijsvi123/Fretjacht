@@ -116,7 +116,7 @@ function vel(titel, ...inhoud) {
 
 // ---------- Knoppen ----------
 // de grote knop: hooguit één per scherm
-const grijp = (tekst, na, onclick) => h('button', { class: 'grijp', type: 'button', onclick }, h('b', { text: tekst }), na ? h('i', { text: na }) : null);
+const grijp = (tekst, na, onclick, klas = '') => h('button', { class: `grijp ${klas}`, type: 'button', onclick }, h('b', { text: tekst }), na ? h('i', { text: na }) : null);
 const voet = (...k) => h('div', { class: 'voet' }, k); // blijft onderaan staan
 const klein = (tekst, onclick, klas = '') => h('button', { class: `klein ${klas}`, type: 'button', onclick, text: tekst });
 const kleintjes = (...k) => (k.flat().some(Boolean) ? h('div', { class: 'kleintjes' }, k) : null);
@@ -186,12 +186,12 @@ const krachtRijen = (b, p) => b.delen.map(deel => {
 const BLOKKLEUR = { warm: 'warm', techniek: 'klim', vrij: 'klim', klimtest: 'klim', hard: 'hard', kracht: 'kracht', krachttest: 'kracht', pulltest: 'kracht' };
 const BLOKBEELD = { kracht: 'pull', pulltest: 'pull', krachttest: 'dip' };
 // Eén kaart per blok: wat je doet in één zin, en waar je op let. Tik erop voor de uitleg.
-// o.antw: hoe het ging, als je dat al invulde. Dan tik je erop om het te veranderen (o.doe). o.kort: alleen de titel
+// o.antw: hoe het ging, als je dat al invulde. Dan tik je erop om het te veranderen (o.doe). o.noot: wat je al noteerde. o.kort: alleen de titel
 function blokKaart(b, p, dag, o = {}) {
   const i = blokInfo(b, p, dag), af = o.antw !== undefined;
   return h('li', { class: `blokje b-${BLOKKLEUR[b.id]} ${af ? (o.antw === false ? 'af niet' : 'af') : ''}` },
     h('button', { class: 'blok-in', type: 'button', onclick: af && o.doe ? o.doe : () => blokVel(b, p, dag) }, h('span', { class: 'rondje', 'aria-hidden': 'true', html: Plaat.mini(BLOKBEELD[b.id] || b.id) }),
-      h('span', { class: 'blok-tekst' }, h('span', { class: 'blok-kop' }, h('b', { text: i.titel }), af ? null : h('em', { text: i.duur })),
+      h('span', { class: 'blok-tekst' }, h('span', { class: 'blok-kop' }, h('b', { text: i.titel }), af ? null : o.noot ? h('em', { class: `nootje${o.nieuw ? ' nieuw' : ''}` }, b.id === 'klimtest' ? null : h('i', { 'aria-hidden': 'true', html: Plaat.greepje() }), o.noot) : h('em', { text: i.duur })),
         af ? h('span', { class: 'hoe', text: Training.zeg(b.id, o.antw, p.week) }) : o.kort ? null : [i.zin ? h('span', { text: i.zin }) : null, i.let ? h('span', { class: 'let', text: i.let }) : null,
           b.id === 'kracht' ? h('span', { class: 'sets' }, krachtRijen(b, p).map(r => h('span', {}, h('span', {}, r.naam, r.klein ? h('small', { text: ` ${r.klein}` }) : null), h('strong', { text: r.tekst })))) : null]), af ? vakje(o.antw === false ? 'streep' : 'vink', o.antw === false ? 'grijs' : 'groen') : pijltje()));
 }
@@ -259,6 +259,52 @@ function pijnVel(...onder) {
 // op Vandaag past Steil je volgende trainingen aan, in de uitleg lees je alleen wat je kunt doen
 const pijnRegel = uitleg => regel('Doet er iets pijn?', uitleg ? 'Doorgaan, rustig aan of stoppen' : 'Dan past Steil je training aan', () => (uitleg ? pijnVel() : ga('check', {})), { voor: vakje('pleister', 'rood') });
 
+// ---------- Een gelukte route noteren ----------
+// Eén knop op je trainingsblad: tik aan wat er lukte, Dyno juicht even, en je telefoon kan weer weg
+const techprent = w => h('span', { class: 'techprent', 'aria-hidden': 'true', html: Tekening.stil(w === 6 ? 'met' : `t${w}`) });
+const typeBeeld = t => (t === 'dyn' ? 'sprong' : Plaat.wandsoort(t)), typePrent = t => h('span', { class: `typeprent${t === 'dyn' ? ' bord-achter' : ''}`, 'aria-hidden': 'true', html: Tekening.stil(typeBeeld(t)) });
+// Het cijfer staat al goed voor: dat van je vorige route, en de eerste keer iets boven je niveau. Een tik op het type is genoeg
+function typeKeuze(p, kies) {
+  const nu = ((st.bezig || {}).noot || {}).routes || [], vorige = nu[nu.length - 1] || [...st.sessies].reverse().flatMap(s => [...(s.gehaald || [])].reverse())[0];
+  let c = vorige ? vorige.c : Math.max(1, Math.min(10, (st.klimniveau || 2) + (p.soort === 'vol' ? 1 : 0))); const van = Math.max(1, Math.min(6, c - 2));
+  const knop = n => h('button', { type: 'button', 'aria-label': `Cijfer ${n}`, 'aria-pressed': n === c ? 'true' : 'false', onclick: e => { c = n; [...e.currentTarget.parentNode.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', x === e.currentTarget ? 'true' : 'false')); } }, String(n));
+  return [h('div', { class: 'cijferrij' }, h('span', { text: 'Cijfer' }), Array.from({ length: 5 }, (_, i) => knop(van + i))),
+    h('ul', { class: 'typekeus' }, R.TYPES.map(t => h('li', {}, h('button', { type: 'button', onclick: e => kies(t, c, e) }, typePrent(t), h('b', { text: TYPE[t].naam }))))),
+    h('p', { class: 'sub', text: 'Twijfel je? Kies wat hem moeilijk maakte.' })];
+}
+function noteerVel(dag, p) {
+  const wat = Training.noteerbaar(p), noot = () => (st.bezig && st.bezig.datum === dag && st.bezig.noot) || {}; if (!wat) return;
+  const gelukt = (e, dicht, id, veld, waarde, zin) => {
+    Feest.uit(e.currentTarget, 30, { breed: 150, kracht: 640 }); Tril.speel(); Training.noteer(dag, p, veld, waarde); dicht(); doof();
+    const net = Training.net = { id, zin, kop: id === 'techniek' && p.week !== 13 ? 'gelukt!' : 'gehaald!' }; teken(); scrollTo(0, 0);
+    setTimeout(() => { if (Training.net !== net) return; Training.net = null; const kop = document.querySelector('.held.gelukt'); if (kop && scherm.naam === 'vandaag') { const weer = vVandaag().querySelector('.held'); weer.classList.add('weer'); kop.replaceWith(weer); kleurBoven(); } }, 3400);
+  };
+  // op een testdag: de eerste keer je hoogste cijfer, daarna hoeveel pogingen je nodig had
+  if (wat.test && eersteTest()) return vel('Wat is nu je hoogste cijfer?', dicht => h('div', { class: 'tien' }, Array.from({ length: 10 }, (_, i) => i + 1).map(n => h('button', { type: 'button', 'aria-label': `Een ${n}`, 'aria-pressed': noot().cijfer === n ? 'true' : 'false', onclick: e => gelukt(e, dicht, 'klimtest', 'cijfer', n, `Genoteerd: een ${n}.`) }, String(n)))));
+  if (wat.test) {
+    const w = Object.assign({}, noot().wanden);
+    return vel('Hoeveel pogingen had je nodig?', dicht => pogingKeuze(w, [1, 2, 3], (y, n, e) => {
+      if (w[y] === n) { delete w[y]; Training.noteer(dag, p, 'wanden', Object.keys(w).length ? w : null); dicht(); teken(); return; } // nog een keer tikken: toch niet
+      w[y] = n; gelukt(e, dicht, 'klimtest', 'wanden', w, `${TYPE[y].naam} in ${n > 2 ? '3 of meer' : n}.`);
+    }));
+  }
+  const alle = () => noot().routes || [], keer = () => noot().techniek || 0, eind = p.week === 13;
+  // wat je vandaag al noteerde. Verkeerd getikt? Dan tik je hem hier weer weg
+  const lijst = h('div', {}), weg = (tekst, doe) => h('button', { type: 'button', class: 'chip weghaal', 'aria-label': `Haal weg: ${tekst}`, onclick: () => { doe(); vul(); teken(); } }, tekst, icoon('sluit'));
+  const vul = () => {
+    const l = alle().map((x, i) => weg(`${TYPE[x.t].naam} ${x.c}`, () => Training.noteer(dag, p, 'routes', alle().filter((_, j) => j !== i)))); if (keer()) l.unshift(weg(`${thema(p.week).titel}${keer() > 1 ? `, ${keer()} keer` : ''}`, () => Training.noteer(dag, p, 'techniek', keer() - 1)));
+    lijst.replaceChildren(...(l.length ? [h('h3', { text: 'Vandaag genoteerd' }), h('div', { class: 'chips' }, l)] : []));
+  };
+  vul();
+  vel('Wat lukte er?',
+    dicht => (wat.techniek ? h('div', { class: 'regels' }, regel(thema(p.week).titel, eind ? 'Je haalde hem helemaal.' : `Goed als ${thema(p.week).goed}`, e => gelukt(e, dicht, 'techniek', 'techniek', keer() + 1, eind ? 'Je eindproject zit erin.' : 'Genoteerd. En door!'), { voor: techprent(p.week), kaal: true })) : null),
+    wat.techniek && wat.routes ? h('h3', { text: eind ? 'Een andere route' : 'Iets moeilijks' }) : null,
+    dicht => (wat.routes ? typeKeuze(p, (t, c, e) => {
+      const eerder = R.behaald(st).concat(alle()).filter(x => x.t === t).map(x => x.c), record = eerder.length && c > Math.max(...eerder);
+      gelukt(e, dicht, p.soort === 'vol' ? 'hard' : 'vrij', 'routes', alle().concat({ t, c }), `${TYPE[t].naam}, een ${c}${record ? ': record!' : '.'}`);
+    }) : null), lijst);
+}
+
 // ---------- Vandaag ----------
 const weekTekst = p => (p.week >= 1 && p.week <= 13 ? `Week ${p.week} van 13` : p.week > 13 ? 'Dertien weken gedaan' : st.basis ? `Week 1 begint ${wanneer(st.basis)}` : 'Je begint met een testdag');
 
@@ -307,13 +353,15 @@ function gewichtVak(dag) {
 // p: het plan van die dag, of de training die al openstaat. oud: hij is van een eerdere dag
 function vTraining(dag, p, o = {}) {
   const b = st.bezig && st.bezig.datum === dag ? st.bezig : null, eerste = eersteTest(), thuis = ['thuis', 'krachtthuis'].includes(p.soort), kop = { kop: hoofd(datumLang(dag)), onder: eerste ? null : weekTekst(p) };
-  const kaarten = plankaarten(p, dag, x => ({ antw: b ? b.antw[x.id] : undefined, doe: () => Training.opnieuw(dag, p, x.id) }));
+  const net = Training.net, invullen = b && Object.keys(b.antw).length > 0; // begon je met invullen, dan telt wat je noteerde ook als ingevuld
+  const kaarten = plankaarten(p, dag, x => ({ antw: invullen ? Training.antwoord(x.id, b) : undefined, noot: Training.briefje(x.id, b), nieuw: net && net.id === x.id, doe: () => (b.antw[x.id] === undefined ? noteerVel(dag, p) : Training.opnieuw(dag, p, x.id)) }));
   if (o.oud) return h('main', { class: 'dag' }, held(Object.assign(kop, { titel: ['Hoe ging het', `${dagNaam(dag)}?`], klas: 'smal', beeld: Tekening.film('welkom', '') })), h('div', { class: 'blad' }, kaarten), voet(grijp('Vul in', null, () => Training.rond(dag, p)), h('div', { class: 'midden' }, link('Toch niet getraind', () => Training.weg(dag)))));
   const waarom = p.soort === 'test' ? (eerste ? 'Kijk wat je kunt. Je kunt het niet fout doen.' : null) : { 'dinsdag-gemist': 'Vandaag in plaats van dinsdag.', terug: 'Je bent net terug, dus kort en rustig.', 'gitaarles-onbekend': 'Alleen als je vandaag kunt.', 'test-later': 'Je testdag schuift op. Eerst een rustige training.' }[p.reden] || (p.half === 'rustweek' ? 'Rustweek: je doet minder.' : p.half === 'pauze' ? 'Na je pauze begin je rustig.' : null);
-  return h('main', { class: 'dag' }, held(Object.assign(kop, { titel: SOORTEN[p.soort].kop, sub: waarom || `Telefoon weg en ${thuis ? 'beginnen' : 'klimmen'}.`, klas: thuis ? 'mat' : 'klimt', beeld: thuis ? Tekening.film('thuis', '') : Plaat.klim(Math.max(1, p.week)) })), h('div', { class: 'blad' },
+  const titel = SOORTEN[p.soort].kop, klaar = grijp('Klaar', 'vul in hoe het ging', () => Training.rond(dag, p));
+  return h('main', { class: 'dag' }, held(Object.assign(kop, net ? { titel: titel.length > 1 ? ['Lekker,', net.kop] : hoofd(net.kop), sub: net.zin, klas: 'klimt gelukt', beeld: Tekening.film('danst', '') } : { titel, sub: waarom || `Telefoon weg en ${thuis ? 'beginnen' : 'klimmen'}.`, klas: thuis ? 'mat' : 'klimt', beeld: thuis ? Tekening.film('thuis', '') : Plaat.klim(Math.max(1, p.week)) })), h('div', { class: 'blad' },
     vergetenVak(dag), klachtVak(dag), kaarten,
     h('div', { class: 'onderaan' }, b ? klein('Toch niet getraind', () => Training.weg(dag)) : p.reden === 'zelf' ? klein('Toch niet', () => kiesDag(dag)) : klein('Lukt het niet helemaal?', () => lukNiet(dag, p)), thuis ? null : klein('Vraag iemand mee', () => meevragen(dag, p.soort))), h('div', { class: 'regels', style: 'margin-top:12px' }, pijnRegel())),
-    voet(grijp('Klaar', 'vul in hoe het ging', () => Training.rond(dag, p))));
+    Training.noteerbaar(p) ? h('div', { class: 'voet twee' }, grijp('Route gelukt', 'noteer hem', () => noteerVel(dag, p), 'goed'), klaar) : voet(klaar));
 }
 // iets gevoelig: je plan is al aangepast, en hier zeg je dat het weer goed is
 const klachtVak = dag => (st.klacht ? h('div', { class: 'melding let-op' }, icoon('info'), h('div', {}, h('p', { text: `Je ${opsom(st.klacht.waar.map(x => PLEKKEN[x].toLowerCase())) || 'lijf'} ${st.klacht.waar.length === 1 && st.klacht.waar[0] === 'benen' ? 'zijn' : 'waren'} gevoelig, dus je klimt rustig.${R.oranjeTeLang(st, dag) ? ' Dat duurt nu al twee weken. Ga er een keer mee naar een fysiotherapeut.' : ''}` }), klein('Het is weer goed', () => { R.meldKlacht(st, { kleur: 'groen' }, dag); bewaar(); teken(true); meld('Fijn. Je traint weer gewoon.'); }))) : null);

@@ -70,6 +70,9 @@ const Plaat = (() => {
     return `<svg viewBox="0 0 338 ${H + 21}" role="img" aria-label="Je wand: ${weken.reduce((a, l) => a + l.length, 0)} grepen, voor elke klimtraining één">${s}</g>${cijfers}</svg>`;
   }
 
+  // ---- een los groen greepje: iets wat gelukt is
+  const greepje = () => `<svg viewBox="-17 -13 34 30" aria-hidden="true">${C.greep(0, 0, { k: 'groen', n: 1 })}</svg>`;
+
   // ---- de weg door dertien weken: een route die steeds steiler wordt
   const BIJZONDER = { 4: 'test', 8: 'test', 9: 'rust', 13: 'test' };
   // punten op gelijke afstand langs een boog, van bijna vlak naar bijna recht omhoog. Uitkomst in procenten van het vak
@@ -90,5 +93,5 @@ const Plaat = (() => {
     randje: () => ding('0 0 106 70', C.zijwand(84, 78, 34, { dik: 30, lang: 160, onder: 60 }).svg + [18, 42, 66].map(t => { const w = C.zijwand(84, 78, 34).op(t); return C.bobbel(w, 34, 6, 3); }).join('')),
     stangen: () => ding('0 0 220 150', C.vloer(138) + C.paal(70, 52, 138) + C.paal(150, 52, 138) + '<path class="staal" d="M44 50H96M124 50H176"/><path class="staal2" d="M44 48.4H96M124 48.4H176"/>', 'stangen'),
   };
-  return { wandsoort, klim, slaap, hallo, mini, vraag, muur, WEG, BIJZONDER, lijntje, ding: n => DING[n]() };
+  return { wandsoort, klim, slaap, hallo, mini, vraag, muur, greepje, WEG, BIJZONDER, lijntje, ding: n => DING[n]() };
 })();

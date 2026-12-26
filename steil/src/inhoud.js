@@ -142,5 +142,12 @@ const SOORTEN = {
   krachtthuis: { naam: 'Kracht thuis', kop: ['Kracht', 'thuis'], kort: 'kracht thuis' },
 };
 
+// ---- de types boulders. tech: de technieken die er het meest helpen
+const TYPE = {
+  recht: { naam: 'Rechte wand', op: 'op een rechte wand', zin: 'De wand staat recht omhoog.', tech: [4, 3, 12] },
+  steil: { naam: 'Overhang', op: 'op een overhang', zin: 'De wand hangt naar je toe.', tech: [5, 6, 10] },
+  slab: { naam: 'Slab', op: 'op een slab', zin: 'De wand helt van je af.', tech: [1, 2, 8] },
+  dyn: { naam: 'Dynamisch', op: 'met een sprong', zin: 'Je moet springen of vaart maken.', tech: [11, 7] },
+};
 const GEHAALD = 'Gehaald is: twee handen op de bovenste greep.';
 const NIVEAU_UITLEG = ['Elke route heeft een cijfer. 1 is het makkelijkst, 10 het moeilijkst.', 'Zie je alleen kleuren? Op een bord in de hal staat welke kleur bij welk cijfer hoort.'];

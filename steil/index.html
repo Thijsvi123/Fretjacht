@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-versie="3e117bac">
+<html lang="nl" data-versie="42017949">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -110,7 +110,7 @@ button.regel:active, .stop:active, .themakaart:active, .zes button:active, .acht
 .staal { fill: none; stroke: var(--staal); stroke-width: 7; stroke-linecap: round; } .staal2 { fill: none; stroke: var(--staal2); stroke-width: 2; stroke-linecap: round; } .zit { fill: var(--zit); } .poot { fill: none; stroke: var(--poot); stroke-width: 5; stroke-linecap: round; } .schijf { fill: #2B3A63; } .fles { fill: #6D96FF; } .dop { fill: #2B3A63; } .etiket { fill: #fff; }
 .g-vlak, .lamp { fill: var(--g1); } .g-rand, .g-bout { fill: var(--g2); } .g-glans { fill: none; stroke: #fff; stroke-opacity: .45; stroke-width: 3; stroke-linecap: round; }
 .g-roze { --g1: #FF5F92; --g2: #D93C70; } .g-geel { --g1: #FFC933; --g2: #E09E00; } .g-paars { --g1: #9A6BFF; --g2: #7446DB; } .g-groen { --g1: #34CF7E; --g2: #1FA25D; } .g-blauw { --g1: #4B86FF; --g2: #2A5FD6; }
-.pijl, .pijl-fout { fill: none; stroke: var(--aanwijs); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } .pijl-fout { stroke: #FF4B4B; } .ring { fill: none; stroke: var(--aanwijs); stroke-width: 4; }
+.vaart { fill: none; stroke: #fff; stroke-width: 6; stroke-linecap: round; } .pijl, .pijl-fout { fill: none; stroke: var(--aanwijs); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; } .pijl-fout { stroke: #FF4B4B; } .ring { fill: none; stroke: var(--aanwijs); stroke-width: 4; }
 .lijnroute { fill: none; stroke: var(--aanwijs); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 10; } .nrvlak { fill: var(--aanwijs); } .nr { font: 800 13px Gabarito, sans-serif; text-anchor: middle; fill: #fff; }
 .goed-t circle { fill: #22B561; } .fout-t circle { fill: #FF4B4B; } .teken path { fill: none; stroke: #fff; stroke-width: 3.2; stroke-linecap: round; stroke-linejoin: round; }
 .touw { fill: none; stroke: #FF5F92; stroke-width: 4.5; stroke-linecap: round; } .bord rect { fill: var(--aanwijs); } .bord text { fill: #fff; font: 800 25px Gabarito, sans-serif; text-anchor: middle; }
@@ -130,6 +130,7 @@ button.regel:active, .stop:active, .themakaart:active, .zes button:active, .acht
 .held h1 { margin-top: 10px; font-size: 42px; line-height: .98; letter-spacing: -.02em; } .held-sub { margin-top: 8px; line-height: 1.3; text-wrap: pretty; }
 .tafereel { position: absolute !important; right: 0; bottom: 0; } .tafereel .film { height: 100%; overflow: visible; }
 .klimt { min-height: calc(var(--boven) + 176px); padding-bottom: 10px; } .klimt h1 { margin-top: 6px; font-size: 40px; } .klimt .held-sub { margin-top: 6px; } .klimt .tafereel { top: var(--boven); width: 206px; } .klimt h1, .klimt .held-sub { max-width: 58%; } .klimt .held-kop p { max-width: 62%; }
+.gelukt { --h: #0E8743; --h2: #17994F; }
 .smal { min-height: calc(var(--boven) + 206px); } .smal .tafereel { right: 6px; width: 41%; height: min(200px, 92%); } .smal h1, .smal .held-sub { max-width: 60%; text-wrap: balance; } .smal h1 { font-size: 36px; }
 .mat .tafereel { width: 52%; height: 150px; } .mat h1 { max-width: 62%; font-size: 39px; } .mat .held-sub { max-width: 54%; } .mat { min-height: calc(var(--boven) + 206px); }
 .nacht { --h: var(--nacht); --h2: var(--nacht2); min-height: calc(var(--boven) + min(330px, 41dvh)); } .nacht .tafereel { left: 0; width: 100%; height: min(256px, 32dvh); } .nacht h1 { font-size: 46px; }
@@ -140,6 +141,16 @@ button.regel:active, .stop:active, .themakaart:active, .zes button:active, .acht
 .dag { display: flex; flex-direction: column; min-height: 100dvh; padding-bottom: var(--balk); }
 .voet { position: sticky; z-index: 3; bottom: var(--balk); padding: 10px var(--rand) 7px; background: linear-gradient(to top, var(--blad) 84%, transparent); }
 .dag:not(.klaar) > .voet::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 4px; background: var(--blad); }
+/* tijdens een training: links een gelukte route noteren, rechts klaar */
+.voet.twee { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; } .twee .grijp { padding: 5px 4px 6px; } .twee .grijp b { font-size: 20px; } .twee .grijp i { font-size: 14.5px; white-space: nowrap; } .grijp.goed { --knop: var(--groen); --knop2: var(--groen2); }
+.blok-kop .nootje { display: inline-flex; align-items: center; align-self: center; gap: 4px; color: var(--groen-tekst); } .nootje svg { display: block; width: 23px; height: 20px; }
+.cijferrij { display: grid; grid-template-columns: auto repeat(5, 1fr); align-items: center; gap: 7px; margin-top: 10px; } .cijferrij span { padding-right: 5px; font-weight: 700; color: var(--tekst2); } .cijferrij button { min-height: 46px; border: 2px solid var(--lijn2); border-radius: 14px; background: var(--blad); font-size: 19px; font-weight: 800; text-align: center; transition: transform .07s; } .cijferrij button:active { transform: scale(.94); } .cijferrij [aria-pressed=true] { border-color: var(--blauw); background: var(--blauw); color: #fff; }
+.typekeus { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; margin-top: 9px; } .typekeus button { display: flex; align-items: center; gap: 10px; width: 100%; height: 100%; min-height: 70px; padding: 6px 8px 6px 6px; border: 2px solid var(--lijn); border-bottom-width: 4px; border-radius: 19px; background: var(--blad); text-align: left; transition: transform .07s; } .typekeus button:active { transform: translateY(2px); border-bottom-width: 2px; margin-bottom: 2px; } .typekeus b { font-size: 16.5px; line-height: 1.08; } .typekeus + .sub { margin-top: 11px; font-size: 15.5px; }
+.typeprent { width: 56px; height: 56px; flex: none; border-radius: 13px; background: var(--lucht); overflow: hidden; } .typeprent.bord-achter { background: var(--hout); } .typeprent svg { width: 100%; height: 100%; }
+.types { padding: 3px 13px 5px; } .types > button { display: grid; grid-template-columns: 56px minmax(0, 1fr); align-items: center; gap: 13px; width: 100%; padding: 10px 0; text-align: left; } .types > button + button { border-top: 2px solid var(--lijn); } .types > button:active { opacity: .6; } .types small { display: block; margin-top: 5px; font-size: 15px; line-height: 1.2; color: var(--tekst2); } .types > .sub { margin: 0; padding: 11px 2px 9px; border-top: 2px solid var(--lijn); font-size: 15.5px; line-height: 1.3; }
+.typekop { display: flex; justify-content: space-between; align-items: baseline; } .typekop b { font-size: 18px; line-height: 1.15; } .typekop em { font-size: 18px; font-weight: 800; color: var(--k3, var(--blauw-tekst)); }
+.treden { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; margin-top: 6px; } .treden i { height: 11px; border-radius: 4px; background: var(--lijn); } .treden .aan { background: var(--k1, var(--blauw3)); } .types .sterk { --k1: var(--groen-fel); --k3: var(--groen-tekst); } .types .zwak { --k1: #F5A32B; --k3: var(--oranje-tekst); } .types .sterk small, .types .zwak small { color: var(--k3); font-weight: 700; }
+.vraag .stukken:last-child { margin-right: 11px; } .matte.welke { padding: 0 var(--rand) calc(var(--onder) * .7 + 8px); } .welke .link { display: block; min-height: 50px; margin: 2px auto 0; } .klaar .muurzin + .gehaald { margin-top: 9px; } .chip.weghaal { display: inline-flex; align-items: center; gap: 9px; padding-right: 12px; } .weghaal .ic { width: 14px; height: 14px; stroke-width: 4; opacity: .55; }
 .voet .kleintjes { justify-content: center; margin-top: 12px; } .klaar .voet, .check .voet { bottom: 0; padding-bottom: calc(var(--onder) + 12px); } .check .voet { margin-bottom: -14px; }
 /* je training: een kaart per blok, zo kort dat alles in één keer in beeld past */
 .plan { display: grid; gap: 7px; }
@@ -229,7 +240,7 @@ button.regel:active, .stop:active, .themakaart:active, .zes button:active, .acht
 .vraagje { padding: 13px 15px 14px; } .vraagje p { line-height: 1.34; }
 
 /* ---------- Voortgang ---------- */
-.kopje { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 24px 4px 9px; } .blad > .kopje:first-child { margin-top: 4px; }
+.kopje { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin: 24px 4px 9px; } .kopje h2 { flex: none; } .kopje .sub { text-align: right; line-height: 1.2; } .blad > .kopje:first-child { margin-top: 4px; }
 .muurkaart { padding: 11px 11px 10px; } .muur svg { width: 100%; } .nukolom { fill: #fff; opacity: .38; } .ster { fill: #fff; } .weeknr { font: 700 13px Gabarito, sans-serif; text-anchor: middle; fill: var(--tekst2); } .weeknr.nu { font-weight: 850; fill: var(--blauw-tekst); } .muurkaart .gat { opacity: .7; }
 .muurzin { margin: 8px 4px 1px; font-weight: 700; line-height: 1.25; } .legenda { display: flex; flex-wrap: wrap; gap: 3px 13px; margin: 7px 4px 0; font-size: 15px; line-height: 1.25; color: var(--tekst2); } .legenda li { display: flex; align-items: center; gap: 6px; } .legenda i { width: 13px; height: 13px; border-radius: 50%; background: var(--g1); }
 .techprent { width: 58px; height: 50px; flex: none; border-radius: 13px; background: var(--hout); overflow: hidden; } .techprent svg { width: 100%; height: 100%; }
@@ -279,6 +290,7 @@ button.regel:active, .stop:active, .themakaart:active, .zes button:active, .acht
   .binnen .pop, .binnen .blokje, .binnen .melding, .binnen .regels > *, .binnen .week, .binnen .stop, .binnen .acht > *, .binnen .zes > li, .binnen .perstuk > .kaart, .binnen > .blad > .kaart, .binnen .delen > li { animation: spring .5s calc(var(--i, 0) * 38ms) var(--veer) backwards; }
   .binnen .held h1, .binnen .held-sub { animation: schuif .45s var(--zacht-uit) backwards; }
   .vraag.binnen .ses-kop h1, .vraag.binnen .vraagkop { animation: schuif .35s var(--zacht-uit) backwards; } .vraag.binnen .podium > .film { animation: groei .4s var(--zacht-uit); } .vraag.binnen .vak { animation: spring .42s calc(var(--i, 0) * 45ms + 60ms) var(--veer) backwards; } .vraag.binnen .cijfers > * { animation: spring .4s calc(var(--i, 0) * 22ms) var(--veer) backwards; }
+  .held.gelukt h1 { animation: plof .5s var(--veer); transform-origin: 0 100%; } .held.gelukt, .held.gelukt::before { animation: vanblauw .3s; } .held.weer, .held.weer::before { animation: vangroen .6s; } .held.weer h1, .held.weer .held-sub, .held.weer .tafereel { animation: in .5s; } .nootje.nieuw svg { animation: draaivast .8s .3s var(--veer) backwards; }
   .nieuwgreep { animation: draaivast .9s .55s var(--veer) backwards; transform-box: fill-box; transform-origin: center; }
   .tab[aria-current] .ic { animation: hup .45s var(--veer); }
   .aai .dyno { animation: boing .6s var(--veer); transform-box: fill-box; transform-origin: 50% 100%; }
@@ -286,7 +298,7 @@ button.regel:active, .stop:active, .themakaart:active, .zes button:active, .acht
   .sterren circle { animation: flonker 3s ease-in-out infinite; } .sterren circle:nth-child(3n) { animation-delay: -1s; } .sterren circle:nth-child(3n + 1) { animation-delay: -2s; }
 }
 @keyframes op { from { transform: translateY(60%); } } @keyframes in { from { opacity: 0; } } @keyframes spring { from { transform: translateY(22px) scale(.96); opacity: 0; } } @keyframes schuif { from { transform: translateX(-18px); opacity: 0; } }
-@keyframes groei { from { transform: scale(.95); opacity: .3; } } @keyframes hup { 40% { transform: translateY(-5px) scale(1.1); } } @keyframes boing { 25% { transform: scale(1.12, .86); } 60% { transform: translateY(-9px) scale(.95, 1.07); } } @keyframes draaivast { from { transform: scale(2.6) rotate(-220deg); opacity: 0; } }
+@keyframes plof { from { transform: scale(.72); } } @keyframes vanblauw { from { background: var(--blauw); } } @keyframes vangroen { from { background: #0E8743; } } @keyframes groei { from { transform: scale(.95); opacity: .3; } } @keyframes hup { 40% { transform: translateY(-5px) scale(1.1); } } @keyframes boing { 25% { transform: scale(1.12, .86); } 60% { transform: translateY(-9px) scale(.95, 1.07); } } @keyframes draaivast { from { transform: scale(2.6) rotate(-220deg); opacity: 0; } }
 @keyframes adem { 50% { transform: scale(1.12); } } @keyframes flonker { 50% { opacity: .25; } } @keyframes weg { to { transform: translateY(100%); } } @keyframes vervaag { to { opacity: 0; } }
 
 /* lage schermen: Safari met zijn balken, of een kleine telefoon */
@@ -298,6 +310,7 @@ button.regel:active, .stop:active, .themakaart:active, .zes button:active, .acht
 @media (max-width: 374px) {
   :root { --rand: 12px; } .held { padding-left: 16px; padding-right: 16px; } .held h1 { font-size: 34px; } .smal h1 { font-size: 29px; } .klimt .tafereel { width: 178px; } .ses-kop { padding-left: 16px; padding-right: 16px; } .ses-kop h1 { font-size: 23px; } .vlakknop b, .n3 .vlakknop b { font-size: 18px; }
   .blok-in { grid-template-columns: 36px minmax(0, 1fr) auto; gap: 9px; padding-left: 7px; } .blokje .rondje { width: 36px; height: 36px; } .blok-tekst { font-size: 15px; } .blok-kop b { font-size: 18px; } .acht b { font-size: 16.5px; } .acht small { font-size: 14px; } .onderaan .klein { flex: 1 1 0; padding: 0 9px; font-size: 14.5px; white-space: normal; }
+  .typekeus button { gap: 8px; } .typekeus .typeprent { width: 44px; height: 52px; } .typekeus b { font-size: 15.5px; } .twee .grijp b { font-size: 18.5px; } .twee .grijp i { font-size: 13.5px; } .cijferrij { gap: 5px; }
   .meting { grid-template-columns: minmax(0, 1fr) 46px 38px 68px; } .koprij { grid-template-columns: 1fr 46px 68px; font-size: 14px; } .lijntje { width: 42px; } .meting.routes { grid-template-columns: minmax(0, 1fr) 54px 70px; } .stop { grid-template-columns: 84px 1fr auto; } .weekrij h1 { font-size: 30px; } .latten i { width: 24px; height: 24px; font-size: 13.5px; } .keus button { padding: 0 2px; font-size: 14.5px; } .perstuk .metwand { grid-template-columns: 58px minmax(0, 1fr); gap: 9px; }
 }
 
@@ -566,6 +579,22 @@ const Regels = (() => {
     return n.find(x => tellingen[x].ja >= 2) || n.find(x => tellingen[x].ja >= 1) || 1;
   }
 
+  // ---- per type boulder: hoe ver kom je?
+  const TYPES = ['recht', 'steil', 'slab', 'dyn'];
+  // alles wat je haalde waarvan het type bekend is: wat je noteerde, en de routes van je testdagen
+  const behaald = st => klaar(st).flatMap(s => [...(s.gehaald || []).map(x => ({ t: x.t, c: x.c, dag: s.datum })), ...(s.test && s.test.wanden ? TESTWANDEN.filter(w => s.test.wanden[w]).map(w => ({ t: w, c: s.test.cijfer, dag: s.datum })) : [])]);
+  // Het sterkste type eerst: het hoogste cijfer dat je haalde, en bij hetzelfde cijfer wat je vaker haalde.
+  // Pogingen zeggen hier weinig, want je kiest zelf routes die net niet lukken
+  function types(st) {
+    const l = behaald(st), rij = TYPES.map(t => { const x = l.filter(y => y.t === t), top = Math.max(0, ...x.map(y => y.c)); return { t, aantal: x.length, top, keer: x.filter(y => y.c === top).length }; });
+    return rij.sort((a, b) => b.top - a.top || b.keer - a.keer || TYPES.indexOf(a.t) - TYPES.indexOf(b.t));
+  }
+  // pas vergelijken als het iets zegt: van elk type minstens drie routes, en een verschil in cijfer
+  function vergelijk(rij) {
+    const g = rij.filter(x => x.aantal >= 3), a = g[0], z = g[g.length - 1];
+    return g.length > 1 && a.top > z.top ? { sterk: a.t, zwak: z.t } : null;
+  }
+
   // ---- iets gevoelig of pijn. c: { kleur, waar }
   function meldKlacht(st, c, dag) {
     if (c.kleur === 'rood') { st.blok = { sinds: dag, waar: c.waar }; st.klacht = null; }
@@ -627,7 +656,7 @@ const Regels = (() => {
     return gem(nu) - gem(toen) < 0.3;
   }
 
-  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, rondAf, vulAan, oranjeTeLang, gewichtTip };
+  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, TYPES, behaald, types, vergelijk, rondAf, vulAan, oranjeTeLang, gewichtTip };
 })();
 if (typeof module !== 'undefined') module.exports = Regels;
 
@@ -775,6 +804,13 @@ const SOORTEN = {
   krachtthuis: { naam: 'Kracht thuis', kop: ['Kracht', 'thuis'], kort: 'kracht thuis' },
 };
 
+// ---- de types boulders. tech: de technieken die er het meest helpen
+const TYPE = {
+  recht: { naam: 'Rechte wand', op: 'op een rechte wand', zin: 'De wand staat recht omhoog.', tech: [4, 3, 12] },
+  steil: { naam: 'Overhang', op: 'op een overhang', zin: 'De wand hangt naar je toe.', tech: [5, 6, 10] },
+  slab: { naam: 'Slab', op: 'op een slab', zin: 'De wand helt van je af.', tech: [1, 2, 8] },
+  dyn: { naam: 'Dynamisch', op: 'met een sprong', zin: 'Je moet springen of vaart maken.', tech: [11, 7] },
+};
 const GEHAALD = 'Gehaald is: twee handen op de bovenste greep.';
 const NIVEAU_UITLEG = ['Elke route heeft een cijfer. 1 is het makkelijkst, 10 het moeilijkst.', 'Zie je alleen kleuren? Op een bord in de hal staat welke kleur bij welk cijfer hoort.'];
 
@@ -1197,6 +1233,13 @@ const Tekening = (() => {
     maak('t13', { vb: '-18 -78 236 268', achter: C.wand + C.mat(172) + handen(h.slice(0, 4)) + C.greep(104, -50, { k: 'geel', n: 0, s: 1.7 }) + treden([...v, [88, 78], [120, 85]]), een: true, eind: 9,
       film: [[staat, 700, 'zacht'], [s1, 600, 'zacht'], [s2, 400, 'sinus'], [s2, 330, 'val'], [val, 460, 'vlot'], [val, 420, 'zacht'], [staat, 500, 'zacht'], [s1, 480, 'zacht'], [s2, 600, 'zacht'], [s3, 560, 'zacht'], [s4, 1700, 'sinus'], [s4, 900, 'val']], voor: (j, i, f, e, t) => (i === 10 ? C.ring([104, -50], t, 27) : '') });
   }
+  // Het type dynamisch: springen naar een grote greep, met handen en voeten los
+  {
+    const h = [[58, 80], [88, 76]], v = [[60, 168], [94, 166]], doel = [138, 2];
+    const a = { n: [74, 112], hp: [76, 150], hL: h[0], hR: h[1], vL: v[0], vR: v[1] }, laag = van(a, { n: [70, 118], hp: [71, 157] }), lucht = { n: [108, 66], hp: [96, 107], hL: [108, 20], hR: [139, 24], vL: [68, 138], vR: [104, 152] }, vast = { n: [138, 50], hp: [139, 94], hL: [126, 3], hR: [150, 3], vL: [122, 137], vR: [154, 137] }, zwaai = van(vast, { hp: [148, 92], vL: [142, 134], vR: [172, 126] });
+    maak('sprong', { vb: '16 -30 176 212', achter: C.wand + handen(h) + C.greep(doel[0], doel[1], { k: 'geel', n: 0, s: 1.7 }) + treden(v), een: true, eind: 2, voor: (j, i, f) => (i === 2 || (i === 1 && f > 0.55) ? '<path class="vaart" d="M42 112L34 132M52 148L46 164M80 158L74 176"/>' : ''),
+      film: [[a, 800, 'sinus'], [laag, 340, 'vlot'], [lucht, 330, 'sinus'], [vast, 240, 'val'], [zwaai, 420, 'sinus'], [vast, 480, 'sinus'], [vast, 1300, 'zacht']] });
+  }
 })();
 
 // ---------- Films bij het opwarmen, het klimmen en het vallen ----------
@@ -1324,6 +1367,9 @@ const Plaat = (() => {
     return `<svg viewBox="0 0 338 ${H + 21}" role="img" aria-label="Je wand: ${weken.reduce((a, l) => a + l.length, 0)} grepen, voor elke klimtraining één">${s}</g>${cijfers}</svg>`;
   }
 
+  // ---- een los groen greepje: iets wat gelukt is
+  const greepje = () => `<svg viewBox="-17 -13 34 30" aria-hidden="true">${C.greep(0, 0, { k: 'groen', n: 1 })}</svg>`;
+
   // ---- de weg door dertien weken: een route die steeds steiler wordt
   const BIJZONDER = { 4: 'test', 8: 'test', 9: 'rust', 13: 'test' };
   // punten op gelijke afstand langs een boog, van bijna vlak naar bijna recht omhoog. Uitkomst in procenten van het vak
@@ -1344,7 +1390,7 @@ const Plaat = (() => {
     randje: () => ding('0 0 106 70', C.zijwand(84, 78, 34, { dik: 30, lang: 160, onder: 60 }).svg + [18, 42, 66].map(t => { const w = C.zijwand(84, 78, 34).op(t); return C.bobbel(w, 34, 6, 3); }).join('')),
     stangen: () => ding('0 0 220 150', C.vloer(138) + C.paal(70, 52, 138) + C.paal(150, 52, 138) + '<path class="staal" d="M44 50H96M124 50H176"/><path class="staal2" d="M44 48.4H96M124 48.4H176"/>', 'stangen'),
   };
-  return { wandsoort, klim, slaap, hallo, mini, vraag, muur, WEG, BIJZONDER, lijntje, ding: n => DING[n]() };
+  return { wandsoort, klim, slaap, hallo, mini, vraag, muur, greepje, WEG, BIJZONDER, lijntje, ding: n => DING[n]() };
 })();
 
 // ---------- Feest ----------
@@ -1503,7 +1549,7 @@ function vel(titel, ...inhoud) {
 
 // ---------- Knoppen ----------
 // de grote knop: hooguit één per scherm
-const grijp = (tekst, na, onclick) => h('button', { class: 'grijp', type: 'button', onclick }, h('b', { text: tekst }), na ? h('i', { text: na }) : null);
+const grijp = (tekst, na, onclick, klas = '') => h('button', { class: `grijp ${klas}`, type: 'button', onclick }, h('b', { text: tekst }), na ? h('i', { text: na }) : null);
 const voet = (...k) => h('div', { class: 'voet' }, k); // blijft onderaan staan
 const klein = (tekst, onclick, klas = '') => h('button', { class: `klein ${klas}`, type: 'button', onclick, text: tekst });
 const kleintjes = (...k) => (k.flat().some(Boolean) ? h('div', { class: 'kleintjes' }, k) : null);
@@ -1573,12 +1619,12 @@ const krachtRijen = (b, p) => b.delen.map(deel => {
 const BLOKKLEUR = { warm: 'warm', techniek: 'klim', vrij: 'klim', klimtest: 'klim', hard: 'hard', kracht: 'kracht', krachttest: 'kracht', pulltest: 'kracht' };
 const BLOKBEELD = { kracht: 'pull', pulltest: 'pull', krachttest: 'dip' };
 // Eén kaart per blok: wat je doet in één zin, en waar je op let. Tik erop voor de uitleg.
-// o.antw: hoe het ging, als je dat al invulde. Dan tik je erop om het te veranderen (o.doe). o.kort: alleen de titel
+// o.antw: hoe het ging, als je dat al invulde. Dan tik je erop om het te veranderen (o.doe). o.noot: wat je al noteerde. o.kort: alleen de titel
 function blokKaart(b, p, dag, o = {}) {
   const i = blokInfo(b, p, dag), af = o.antw !== undefined;
   return h('li', { class: `blokje b-${BLOKKLEUR[b.id]} ${af ? (o.antw === false ? 'af niet' : 'af') : ''}` },
     h('button', { class: 'blok-in', type: 'button', onclick: af && o.doe ? o.doe : () => blokVel(b, p, dag) }, h('span', { class: 'rondje', 'aria-hidden': 'true', html: Plaat.mini(BLOKBEELD[b.id] || b.id) }),
-      h('span', { class: 'blok-tekst' }, h('span', { class: 'blok-kop' }, h('b', { text: i.titel }), af ? null : h('em', { text: i.duur })),
+      h('span', { class: 'blok-tekst' }, h('span', { class: 'blok-kop' }, h('b', { text: i.titel }), af ? null : o.noot ? h('em', { class: `nootje${o.nieuw ? ' nieuw' : ''}` }, b.id === 'klimtest' ? null : h('i', { 'aria-hidden': 'true', html: Plaat.greepje() }), o.noot) : h('em', { text: i.duur })),
         af ? h('span', { class: 'hoe', text: Training.zeg(b.id, o.antw, p.week) }) : o.kort ? null : [i.zin ? h('span', { text: i.zin }) : null, i.let ? h('span', { class: 'let', text: i.let }) : null,
           b.id === 'kracht' ? h('span', { class: 'sets' }, krachtRijen(b, p).map(r => h('span', {}, h('span', {}, r.naam, r.klein ? h('small', { text: ` ${r.klein}` }) : null), h('strong', { text: r.tekst })))) : null]), af ? vakje(o.antw === false ? 'streep' : 'vink', o.antw === false ? 'grijs' : 'groen') : pijltje()));
 }
@@ -1646,6 +1692,52 @@ function pijnVel(...onder) {
 // op Vandaag past Steil je volgende trainingen aan, in de uitleg lees je alleen wat je kunt doen
 const pijnRegel = uitleg => regel('Doet er iets pijn?', uitleg ? 'Doorgaan, rustig aan of stoppen' : 'Dan past Steil je training aan', () => (uitleg ? pijnVel() : ga('check', {})), { voor: vakje('pleister', 'rood') });
 
+// ---------- Een gelukte route noteren ----------
+// Eén knop op je trainingsblad: tik aan wat er lukte, Dyno juicht even, en je telefoon kan weer weg
+const techprent = w => h('span', { class: 'techprent', 'aria-hidden': 'true', html: Tekening.stil(w === 6 ? 'met' : `t${w}`) });
+const typeBeeld = t => (t === 'dyn' ? 'sprong' : Plaat.wandsoort(t)), typePrent = t => h('span', { class: `typeprent${t === 'dyn' ? ' bord-achter' : ''}`, 'aria-hidden': 'true', html: Tekening.stil(typeBeeld(t)) });
+// Het cijfer staat al goed voor: dat van je vorige route, en de eerste keer iets boven je niveau. Een tik op het type is genoeg
+function typeKeuze(p, kies) {
+  const nu = ((st.bezig || {}).noot || {}).routes || [], vorige = nu[nu.length - 1] || [...st.sessies].reverse().flatMap(s => [...(s.gehaald || [])].reverse())[0];
+  let c = vorige ? vorige.c : Math.max(1, Math.min(10, (st.klimniveau || 2) + (p.soort === 'vol' ? 1 : 0))); const van = Math.max(1, Math.min(6, c - 2));
+  const knop = n => h('button', { type: 'button', 'aria-label': `Cijfer ${n}`, 'aria-pressed': n === c ? 'true' : 'false', onclick: e => { c = n; [...e.currentTarget.parentNode.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', x === e.currentTarget ? 'true' : 'false')); } }, String(n));
+  return [h('div', { class: 'cijferrij' }, h('span', { text: 'Cijfer' }), Array.from({ length: 5 }, (_, i) => knop(van + i))),
+    h('ul', { class: 'typekeus' }, R.TYPES.map(t => h('li', {}, h('button', { type: 'button', onclick: e => kies(t, c, e) }, typePrent(t), h('b', { text: TYPE[t].naam }))))),
+    h('p', { class: 'sub', text: 'Twijfel je? Kies wat hem moeilijk maakte.' })];
+}
+function noteerVel(dag, p) {
+  const wat = Training.noteerbaar(p), noot = () => (st.bezig && st.bezig.datum === dag && st.bezig.noot) || {}; if (!wat) return;
+  const gelukt = (e, dicht, id, veld, waarde, zin) => {
+    Feest.uit(e.currentTarget, 30, { breed: 150, kracht: 640 }); Tril.speel(); Training.noteer(dag, p, veld, waarde); dicht(); doof();
+    const net = Training.net = { id, zin, kop: id === 'techniek' && p.week !== 13 ? 'gelukt!' : 'gehaald!' }; teken(); scrollTo(0, 0);
+    setTimeout(() => { if (Training.net !== net) return; Training.net = null; const kop = document.querySelector('.held.gelukt'); if (kop && scherm.naam === 'vandaag') { const weer = vVandaag().querySelector('.held'); weer.classList.add('weer'); kop.replaceWith(weer); kleurBoven(); } }, 3400);
+  };
+  // op een testdag: de eerste keer je hoogste cijfer, daarna hoeveel pogingen je nodig had
+  if (wat.test && eersteTest()) return vel('Wat is nu je hoogste cijfer?', dicht => h('div', { class: 'tien' }, Array.from({ length: 10 }, (_, i) => i + 1).map(n => h('button', { type: 'button', 'aria-label': `Een ${n}`, 'aria-pressed': noot().cijfer === n ? 'true' : 'false', onclick: e => gelukt(e, dicht, 'klimtest', 'cijfer', n, `Genoteerd: een ${n}.`) }, String(n)))));
+  if (wat.test) {
+    const w = Object.assign({}, noot().wanden);
+    return vel('Hoeveel pogingen had je nodig?', dicht => pogingKeuze(w, [1, 2, 3], (y, n, e) => {
+      if (w[y] === n) { delete w[y]; Training.noteer(dag, p, 'wanden', Object.keys(w).length ? w : null); dicht(); teken(); return; } // nog een keer tikken: toch niet
+      w[y] = n; gelukt(e, dicht, 'klimtest', 'wanden', w, `${TYPE[y].naam} in ${n > 2 ? '3 of meer' : n}.`);
+    }));
+  }
+  const alle = () => noot().routes || [], keer = () => noot().techniek || 0, eind = p.week === 13;
+  // wat je vandaag al noteerde. Verkeerd getikt? Dan tik je hem hier weer weg
+  const lijst = h('div', {}), weg = (tekst, doe) => h('button', { type: 'button', class: 'chip weghaal', 'aria-label': `Haal weg: ${tekst}`, onclick: () => { doe(); vul(); teken(); } }, tekst, icoon('sluit'));
+  const vul = () => {
+    const l = alle().map((x, i) => weg(`${TYPE[x.t].naam} ${x.c}`, () => Training.noteer(dag, p, 'routes', alle().filter((_, j) => j !== i)))); if (keer()) l.unshift(weg(`${thema(p.week).titel}${keer() > 1 ? `, ${keer()} keer` : ''}`, () => Training.noteer(dag, p, 'techniek', keer() - 1)));
+    lijst.replaceChildren(...(l.length ? [h('h3', { text: 'Vandaag genoteerd' }), h('div', { class: 'chips' }, l)] : []));
+  };
+  vul();
+  vel('Wat lukte er?',
+    dicht => (wat.techniek ? h('div', { class: 'regels' }, regel(thema(p.week).titel, eind ? 'Je haalde hem helemaal.' : `Goed als ${thema(p.week).goed}`, e => gelukt(e, dicht, 'techniek', 'techniek', keer() + 1, eind ? 'Je eindproject zit erin.' : 'Genoteerd. En door!'), { voor: techprent(p.week), kaal: true })) : null),
+    wat.techniek && wat.routes ? h('h3', { text: eind ? 'Een andere route' : 'Iets moeilijks' }) : null,
+    dicht => (wat.routes ? typeKeuze(p, (t, c, e) => {
+      const eerder = R.behaald(st).concat(alle()).filter(x => x.t === t).map(x => x.c), record = eerder.length && c > Math.max(...eerder);
+      gelukt(e, dicht, p.soort === 'vol' ? 'hard' : 'vrij', 'routes', alle().concat({ t, c }), `${TYPE[t].naam}, een ${c}${record ? ': record!' : '.'}`);
+    }) : null), lijst);
+}
+
 // ---------- Vandaag ----------
 const weekTekst = p => (p.week >= 1 && p.week <= 13 ? `Week ${p.week} van 13` : p.week > 13 ? 'Dertien weken gedaan' : st.basis ? `Week 1 begint ${wanneer(st.basis)}` : 'Je begint met een testdag');
 
@@ -1694,13 +1786,15 @@ function gewichtVak(dag) {
 // p: het plan van die dag, of de training die al openstaat. oud: hij is van een eerdere dag
 function vTraining(dag, p, o = {}) {
   const b = st.bezig && st.bezig.datum === dag ? st.bezig : null, eerste = eersteTest(), thuis = ['thuis', 'krachtthuis'].includes(p.soort), kop = { kop: hoofd(datumLang(dag)), onder: eerste ? null : weekTekst(p) };
-  const kaarten = plankaarten(p, dag, x => ({ antw: b ? b.antw[x.id] : undefined, doe: () => Training.opnieuw(dag, p, x.id) }));
+  const net = Training.net, invullen = b && Object.keys(b.antw).length > 0; // begon je met invullen, dan telt wat je noteerde ook als ingevuld
+  const kaarten = plankaarten(p, dag, x => ({ antw: invullen ? Training.antwoord(x.id, b) : undefined, noot: Training.briefje(x.id, b), nieuw: net && net.id === x.id, doe: () => (b.antw[x.id] === undefined ? noteerVel(dag, p) : Training.opnieuw(dag, p, x.id)) }));
   if (o.oud) return h('main', { class: 'dag' }, held(Object.assign(kop, { titel: ['Hoe ging het', `${dagNaam(dag)}?`], klas: 'smal', beeld: Tekening.film('welkom', '') })), h('div', { class: 'blad' }, kaarten), voet(grijp('Vul in', null, () => Training.rond(dag, p)), h('div', { class: 'midden' }, link('Toch niet getraind', () => Training.weg(dag)))));
   const waarom = p.soort === 'test' ? (eerste ? 'Kijk wat je kunt. Je kunt het niet fout doen.' : null) : { 'dinsdag-gemist': 'Vandaag in plaats van dinsdag.', terug: 'Je bent net terug, dus kort en rustig.', 'gitaarles-onbekend': 'Alleen als je vandaag kunt.', 'test-later': 'Je testdag schuift op. Eerst een rustige training.' }[p.reden] || (p.half === 'rustweek' ? 'Rustweek: je doet minder.' : p.half === 'pauze' ? 'Na je pauze begin je rustig.' : null);
-  return h('main', { class: 'dag' }, held(Object.assign(kop, { titel: SOORTEN[p.soort].kop, sub: waarom || `Telefoon weg en ${thuis ? 'beginnen' : 'klimmen'}.`, klas: thuis ? 'mat' : 'klimt', beeld: thuis ? Tekening.film('thuis', '') : Plaat.klim(Math.max(1, p.week)) })), h('div', { class: 'blad' },
+  const titel = SOORTEN[p.soort].kop, klaar = grijp('Klaar', 'vul in hoe het ging', () => Training.rond(dag, p));
+  return h('main', { class: 'dag' }, held(Object.assign(kop, net ? { titel: titel.length > 1 ? ['Lekker,', net.kop] : hoofd(net.kop), sub: net.zin, klas: 'klimt gelukt', beeld: Tekening.film('danst', '') } : { titel, sub: waarom || `Telefoon weg en ${thuis ? 'beginnen' : 'klimmen'}.`, klas: thuis ? 'mat' : 'klimt', beeld: thuis ? Tekening.film('thuis', '') : Plaat.klim(Math.max(1, p.week)) })), h('div', { class: 'blad' },
     vergetenVak(dag), klachtVak(dag), kaarten,
     h('div', { class: 'onderaan' }, b ? klein('Toch niet getraind', () => Training.weg(dag)) : p.reden === 'zelf' ? klein('Toch niet', () => kiesDag(dag)) : klein('Lukt het niet helemaal?', () => lukNiet(dag, p)), thuis ? null : klein('Vraag iemand mee', () => meevragen(dag, p.soort))), h('div', { class: 'regels', style: 'margin-top:12px' }, pijnRegel())),
-    voet(grijp('Klaar', 'vul in hoe het ging', () => Training.rond(dag, p))));
+    Training.noteerbaar(p) ? h('div', { class: 'voet twee' }, grijp('Route gelukt', 'noteer hem', () => noteerVel(dag, p), 'goed'), klaar) : voet(klaar));
 }
 // iets gevoelig: je plan is al aangepast, en hier zeg je dat het weer goed is
 const klachtVak = dag => (st.klacht ? h('div', { class: 'melding let-op' }, icoon('info'), h('div', {}, h('p', { text: `Je ${opsom(st.klacht.waar.map(x => PLEKKEN[x].toLowerCase())) || 'lijf'} ${st.klacht.waar.length === 1 && st.klacht.waar[0] === 'benen' ? 'zijn' : 'waren'} gevoelig, dus je klimt rustig.${R.oranjeTeLang(st, dag) ? ' Dat duurt nu al twee weken. Ga er een keer mee naar een fysiotherapeut.' : ''}` }), klein('Het is weer goed', () => { R.meldKlacht(st, { kleur: 'groen' }, dag); bewaar(); teken(true); meld('Fijn. Je traint weer gewoon.'); }))) : null);
@@ -1757,12 +1851,44 @@ function nieuwsLijst(n, was, week) {
 
 // ---------- Een training invullen ----------
 // Je telefoon hoeft niet mee te doen. Op Vandaag staat je training in een paar blokken, meer is er niet.
-// Na afloop vul je in hoe het ging: één vraag per blok, en hoe je vingers voelen.
+// Lukt er een route, dan kun je die meteen noteren. Na afloop vul je de rest in: één vraag per blok, en hoe je vingers voelen.
 const VRAAGT = ['techniek', 'hard', 'kracht', 'pulltest', 'klimtest', 'krachttest'];
 const Training = {
   nu: null, // de training die je invult. Zodra er iets is ingevuld, staat hij ook in st.bezig
   van(dag, p) { return (this.nu = st.bezig && st.bezig.datum === dag ? st.bezig : { id: Date.now().toString(36), datum: dag, soort: p.soort, week: p.week, half: p.half || false, open: p.open || [], antw: {} }); },
   zet(id, antwoord) { this.nu.antw[id] = antwoord; st.bezig = this.nu; bewaar(); },
+  // ---- tijdens het klimmen: een route die lukte, meteen genoteerd. Wat je noteert, vraagt Steil na afloop niet meer.
+  // noot: { techniek: 2, routes: [{ t: 'steil', c: 6 }] }, dus hoe vaak je techniek lukte, en van elke route het type en het cijfer.
+  // Op een testdag { wanden: { recht: 2 } } met je pogingen, de eerste keer { cijfer: 4 }
+  net: null, // wat je zojuist noteerde: dan juicht Dyno even
+  noteerbaar(p) {
+    const l = blokkenVan(p).map(x => x.id); if (l.includes('klimtest')) return { test: true };
+    const uit = { techniek: l.includes('techniek') && p.half !== 'rustweek', routes: l.includes('hard') || ((l.includes('vrij') || p.week === 13) && !p.half && !st.klacht) };
+    return uit.techniek || uit.routes ? uit : null;
+  },
+  noteer(dag, p, veld, waarde) { // geen waarde: haal hem weg
+    const b = this.van(dag, p), n = Object.assign({}, b.noot); if (waarde && waarde.length !== 0) n[veld] = waarde; else delete n[veld];
+    if (Object.keys(n).length) b.noot = n; else delete b.noot;
+    delete b.antw[{ techniek: 'techniek', cijfer: 'klimtest', wanden: 'klimtest' }[veld] || 'hard'];
+    this.nu = st.bezig = b.noot || Object.keys(b.antw).length ? b : null; bewaar();
+  },
+  // het antwoord op de vraag van een blok: wat je invulde, of anders wat je noteerde
+  antwoord(id, b = this.nu) {
+    if (b.antw[id] !== undefined) return b.antw[id];
+    const n = b.noot || {};
+    if (id === 'techniek' && n.techniek) return 2;
+    if (id === 'hard' && n.routes) return 2;
+    if (id === 'klimtest' && n.cijfer) return { cijfer: n.cijfer };
+    if (id === 'klimtest' && n.wanden && R.TESTWANDEN.every(w => n.wanden[w])) return { cijfer: st.klimniveau, wanden: n.wanden };
+  },
+  // het groene briefje op de kaart van een blok
+  briefje(id, b) {
+    const n = (b && b.noot) || {};
+    if (id === 'techniek' && n.techniek) return b.week === 13 ? 'gehaald' : this.zeg('techniek', 2, b.week, n.techniek);
+    if ((id === 'hard' || id === 'vrij') && n.routes) return `${n.routes.length} gehaald`;
+    if (id === 'klimtest' && (n.cijfer || n.wanden)) return n.cijfer ? `een ${n.cijfer}` : `${Object.keys(n.wanden).length} van 3`;
+    return '';
+  },
   // een antwoord veranderen
   opnieuw(dag, p, id) { this.van(dag, p); this.stap = null; ga('vraag', { id }); },
   // alles wat nog niet is ingevuld, achter elkaar
@@ -1774,24 +1900,25 @@ const Training = {
     this.klaar();
   },
   blokken() { return blokkenVan(this.nu); },
-  open() { return this.blokken().filter(x => VRAAGT.includes(x.id) && this.nu.antw[x.id] === undefined); },
-  gedaan() { return this.blokken().some(x => x.id !== 'warm' && this.nu.antw[x.id] !== false); },
+  open() { return this.blokken().filter(x => VRAAGT.includes(x.id) && this.antwoord(x.id) === undefined); },
+  gedaan() { return this.blokken().some(x => x.id !== 'warm' && this.antwoord(x.id) !== false); },
   vorige: null, // de staat van vlak voor het afronden, voor als er iets niet klopt
   klaar() {
-    const b = this.nu, a = b.antw; Object.assign(b, { klaarOp: Date.now() });
+    const b = this.nu, n = b.noot || {}; Object.assign(b, { klaarOp: Date.now() });
     if (!this.gedaan()) { st.bezig = this.nu = null; bewaar(); ga('vandaag'); meld('Niets bewaard, want je deed niets.'); return; }
     this.vorige = JSON.stringify(Object.assign({}, st, { bezig: b }));
     const s = { id: b.id, datum: b.datum, soort: b.soort, week: b.week, half: b.half, check: R.check(st), over: [], kracht: {}, routes: [] };
     if (b.soort === 'test') s.test = {};
     for (const x of this.blokken()) {
-      const v = a[x.id]; if (v === false) { s.over.push(...x.delen); continue; }
-      if (x.id === 'techniek') s.techniek = { week: themaNr(b.week), hoe: v };
+      const v = this.antwoord(x.id); if (v === false) { s.over.push(...x.delen); continue; }
+      if (x.id === 'techniek') { s.techniek = { week: themaNr(b.week), hoe: v }; if (n.techniek > 1) s.techniek.keer = n.techniek; if (n.techniek && b.week === 13) s.project = true; }
       else if (x.id === 'hard') s.moeilijk = v;
       else if (x.id === 'kracht') for (const r of krachtRijen(x, b)) { if (v[r.deel] === 'niet') s.over.push(r.deel); else s.kracht[r.deel] = Object.assign({ uitkomst: v[r.deel], aantal: r.n, doel: r.k }, r.deel === 'pushextra' ? { extra: true } : {}); }
       else if (x.id === 'pulltest') s.test.pull = v;
       else if (x.id === 'klimtest' || x.id === 'krachttest') Object.assign(s.test, v);
     }
-    if (a.na) s.na = a.na;
+    if (n.routes) s.gehaald = n.routes;
+    if (b.antw.na) s.na = b.antw.na;
     const uit = R.rondAf(st, s);
     Opslag.st = st = uit.st; this.nu = null;
     st.sessies.find(y => y.id === s.id).nieuws = uit.nieuws;
@@ -1802,9 +1929,9 @@ const Training = {
   weg(dag) { vel('Toch niet getraind?', h('p', { text: 'Wat je hebt ingevuld, gaat weg.' }), dicht => kleintjes(klein('Gooi weg', () => { dicht(); st.bezig = this.nu = null; if (dag < vandaag()) st.dagen[dag] = { keuze: 'niet' }; bewaar(); ga('vandaag'); }, 'gevaar'), klein('Toch bewaren', dicht))); },
 
   // hoe het ging, in een paar woorden
-  zeg(id, v, week) {
+  zeg(id, v, week, keer) {
     if (v === false) return 'niet gedaan';
-    if (id === 'techniek') return ['nog niet', (thema(week).midden || 'Soms').toLowerCase(), 'gelukt'][v];
+    if (id === 'techniek') return ['nog niet', (thema(week).midden || 'Soms').toLowerCase(), keer > 1 ? `${keer} keer gelukt` : 'gelukt'][v];
     if (id === 'hard') return ['nog niet gehaald', 'bijna gehaald', 'gehaald'][v];
     if (id === 'kracht') { const per = w => Object.entries(v).filter(([d, u]) => u === w && d !== 'pushextra').map(([d]) => kortNaam(d).toLowerCase()), m = per('minder'), n = per('niet'), z = per('makkelijk'); return m.length || n.length ? [m.length ? `${opsom(m)} niet alles` : '', n.length ? `${opsom(n)} niet gedaan` : ''].filter(Boolean).join(', ') : z.length ? 'gehaald, ging makkelijk' : 'alles gehaald'; }
     if (id === 'pulltest') return `${v} achter elkaar`;
@@ -1827,8 +1954,9 @@ const Training = {
     return b;
   },
 };
-const WANDNAAM = { recht: 'Rechte wand', steil: 'Overhang', slab: 'Slab' };
-const pogingenZin = w => R.TESTWANDEN.map(x => `${WANDNAAM[x].toLowerCase()} ${w[x] ? `in ${w[x] > 2 ? '3 of meer' : w[x]}` : 'nog niet'}`).join(', ');
+// bijvoorbeeld: overhang een 6, slab een 4
+const routesZin = l => l.map(x => `${TYPE[x.t].naam.toLowerCase()} een ${x.c}`).join(', ');
+const pogingenZin = w => R.TESTWANDEN.map(x => `${TYPE[x].naam.toLowerCase()} ${w[x] ? `in ${w[x] > 2 ? '3 of meer' : w[x]}` : 'nog niet'}`).join(', ');
 
 // ---------- De knop onderaan ----------
 // Na elke wissel is het scherm even doof, zodat een dubbele tik niet op de volgende knop terechtkomt.
@@ -1859,7 +1987,10 @@ const cijfers = kies => h('footer', { class: 'matte' }, h('div', { class: 'cijfe
 
 // ---------- Eén vraag per scherm ----------
 // bovenaan een stukje per vraag. De laatste gaat over je vingers
-function stukken(id) { const l = Training.blokken().filter(y => VRAAGT.includes(y.id)).map(y => y.id).concat('na'), nr = l.indexOf(id); return h('div', { class: 'stukken', 'aria-hidden': 'true' }, l.map((y, n) => h('i', { class: n < nr ? 'af' : n === nr ? 'nu' : '' }))); }
+function stukken(id) { return h('div', { class: 'stukken', 'aria-hidden': 'true' }, Training.blokken().filter(y => VRAAGT.includes(y.id)).map(y => y.id).concat('na').map(y => h('i', { class: y === id ? 'nu' : Training.antwoord(y) !== undefined ? 'af' : '' }))); }
+// per wand in hoeveel pogingen het lukte. 0 is niet gehaald, 3 is drie of meer
+const pogingKeuze = (w, keuzes, kies) => h('div', { class: 'perstuk' }, R.TESTWANDEN.map(y => h('div', { class: 'kaart metwand' }, h('span', { class: 'wandje', 'aria-hidden': 'true', html: Tekening.stil(Plaat.wandsoort(y)) }), h('div', {}, h('p', {}, h('b', { text: TYPE[y].naam })),
+  h('div', { class: `keus ${keuzes.length > 3 ? 'vier' : ''}` }, keuzes.map(n => h('button', { type: 'button', 'aria-label': `${TYPE[y].naam}: ${n === 0 ? 'niet gehaald' : n === 3 ? '3 of meer' : n}`, 'aria-pressed': w[y] === n ? 'true' : 'false', onclick: e => { [...e.currentTarget.parentNode.children].forEach(z => z.setAttribute('aria-pressed', z === e.currentTarget ? 'true' : 'false')); kies(y, n, e); }, text: n === 0 ? 'Niet' : n === 3 ? '3+' : String(n) })))))));
 function vVraag(arg) {
   const b = Training.nu, x = b && VRAAGT.includes(arg.id) && Training.blokken().find(y => y.id === arg.id); if (!x) return vVandaag();
   const { id } = arg, i = blokInfo(x, b, b.datum), stap = Training.stap || {}; doof();
@@ -1868,12 +1999,13 @@ function vVraag(arg) {
   const terug = () => { if (Training.stap) { Training.stap = null; teken(true); } else ga('vandaag'); };
   // boven hoeveel vragen er nog zijn, dan het blok en de vraag, in het midden Dyno en onderaan de antwoorden
   const toon = (vraag, midden, onder, klas = '') => h('main', { class: `ses vraag v-${id}` }, h('header', { class: 'ses-kop' },
-    h('div', { class: 'ses-balk' }, knopje('terug', 'Terug', terug), stukken(id), klein('Niet gedaan', () => zet(false), 'kaal')),
+    h('div', { class: 'ses-balk' }, knopje('terug', 'Terug', terug), stukken(id), stap.welke ? null : klein('Niet gedaan', () => zet(false), 'kaal')),
     h('p', { class: 'vraagkop', text: i.titel }), h('h1', { text: vraag })), h('section', { class: `podium ${klas}` }, midden), onder);
-  const drie = (v, waarden) => mat(...v.kies.map((k, n) => [k, e => zet(waarden[n], e), ['leeg', '', 'goed'][n]]));
+  const drie = (v, waarden) => mat(...v.kies.map((k, n) => [k, e => { if (n === 2 && v.ja) { Feest.uit(e, 24, { breed: 150, kracht: 620 }); v.ja(); } else zet(waarden[n], e); }, ['leeg', '', 'goed'][n]]));
 
   if (id === 'techniek') { const v = VRAAG.techniek(b.week); return toon(v.vraag, themaFilm(b.week), drie(v, [0, 1, 2])); }
-  if (id === 'hard') { const v = VRAAG.hard(); return toon(v.vraag, Tekening.film(Plaat.vraag('hard'), ''), drie(v, [0, 1, 2])); }
+  if (id === 'hard' && stap.welke) return toon('Wat voor route was het?', Tekening.film(Plaat.vraag('hard'), ''), h('footer', { class: 'matte welke' }, typeKeuze(b, (t, c) => { Training.noteer(b.datum, b, 'routes', [{ t, c }]); Training.verder(); }), link('Weet ik niet meer', () => zet(2))));
+  if (id === 'hard') { const v = VRAAG.hard(); v.ja = () => naar({ welke: true }); return toon(v.vraag, Tekening.film(Plaat.vraag('hard'), ''), drie(v, [0, 1, 2])); }
   if (id === 'kracht') {
     const v = VRAAG.kracht(), rijen = krachtRijen(x, b), alle = u => Object.fromEntries(rijen.map(r => [r.deel, u]));
     if (!stap.per) return toon(v.vraag, [Tekening.film(Plaat.vraag('kracht'), ''), h('ul', { class: 'setlijst' }, rijen.map(r => h('li', {}, h('span', { text: r.naam }), h('b', { text: r.tekst }))))], mat([v.kies[0], () => (rijen.length > 1 ? naar({ per: alle('ja') }) : zet(alle('minder'))), 'leeg'], [v.kies[1], e => zet(alle('ja'), e)], [v.kies[2], e => zet(alle('makkelijk'), e), 'goed']), 'metlijst');
@@ -1885,9 +2017,8 @@ function vVraag(arg) {
   if (id === 'klimtest') {
     const tien = kies => h('footer', { class: 'matte' }, h('div', { class: 'cijfers' }, Array.from({ length: 10 }, (_, n) => cijfer(n + 1, null, () => kies(n + 1)))));
     if (eersteTest()) return toon('Wat was het hoogste cijfer dat je haalde?', Tekening.film(Plaat.vraag('hard'), ''), tien(n => zet({ cijfer: n })));
-    const w = stap.w || {}, vol = () => R.TESTWANDEN.every(y => w[y] !== undefined), door = vakknop('vak', e => vol() && zet({ cijfer: st.klimniveau, wanden: w }, e), h('span', { class: 'vlakknop' }, h('b', { text: 'Verder' }))); door.disabled = !vol();
-    return toon('Hoeveel pogingen had je nodig?', h('div', { class: 'perstuk' }, R.TESTWANDEN.map(y => h('div', { class: 'kaart metwand' }, h('span', { class: 'wandje', 'aria-hidden': 'true', html: Tekening.stil(Plaat.wandsoort(y)) }), h('div', {}, h('p', {}, h('b', { text: WANDNAAM[y] })),
-      h('div', { class: 'keus vier' }, [1, 2, 3, 0].map(n => h('button', { type: 'button', 'aria-label': `${WANDNAAM[y]}: ${n === 0 ? 'niet gehaald' : n === 3 ? '3 of meer' : n}`, 'aria-pressed': w[y] === n ? 'true' : 'false', onclick: e => { w[y] = n; Training.stap = { w }; [...e.currentTarget.parentNode.children].forEach(z => z.setAttribute('aria-pressed', z === e.currentTarget ? 'true' : 'false')); door.disabled = !vol(); }, text: n === 0 ? 'Niet' : n === 3 ? '3+' : String(n) }))))))),
+    const w = Object.assign({}, (b.noot || {}).wanden, stap.w), vol = () => R.TESTWANDEN.every(y => w[y] !== undefined), door = vakknop('vak', e => vol() && zet({ cijfer: st.klimniveau, wanden: w }, e), h('span', { class: 'vlakknop' }, h('b', { text: 'Verder' }))); door.disabled = !vol();
+    return toon('Hoeveel pogingen had je nodig?', pogingKeuze(w, [1, 2, 3, 0], (y, n) => { w[y] = n; Training.stap = { w }; door.disabled = !vol(); }),
       h('footer', { class: 'matte' }, h('div', { class: 'vakken' }, door)), 'rolt');
   }
   // dips of push-ups, en welke split squat
@@ -1936,12 +2067,14 @@ function vKlaar(id) {
   const titel = eerste ? ['Je schema', 'is klaar'] : test ? ['Testdag', 'zit erop'] : [`Training ${nr}`, 'zit erop'], oefs = ['pull', DUWOEF(), 'split'];
   const lijst = pijn ? [letopVak(`${STOPLICHT.rood.kop}. ${STOPLICHT.rood.nu}`)] : [];
   if (st.klacht && s.na && s.na.kleur === 'oranje') lijst.push(letopVak(`Je ${opsom(st.klacht.waar.map(x => PLEKKEN[x].toLowerCase()))} zijn gevoelig, dus je volgende training is rustig.`));
-  if (R.klimt(s)) lijst.push(muurKaart(s.id, h('p', { class: 'muurzin', text: test ? 'De greep met de ster is je testdag.' : s.techniek ? `${thema(s.techniek.week).titel}: ${Training.zeg('techniek', s.techniek.hoe, s.techniek.week)}.` : 'Er hangt een greep bij.' })));
+  if (R.klimt(s)) lijst.push(muurKaart(s.id, h('p', { class: 'muurzin', text: test ? 'De greep met de ster is je testdag.' : s.techniek ? s.project ? 'Je haalde je eindproject!' : `${thema(s.techniek.week).titel}: ${Training.zeg('techniek', s.techniek.hoe, s.techniek.week, s.techniek.keer)}.` : 'Er hangt een greep bij.' })));
   if (test) {
     const l = logRegels(s).filter(([a]) => a !== 'Overgeslagen'); if (l.length && !eerste) lijst.push(h('ul', { class: 'delen' }, l.map(logRij)));
     if (st.kracht.pull) lijst.push(h('h2', { text: volg ? `${hoofd(wanneer(volg.dag))} begin je met` : 'Hiermee ga je verder' }), h('ul', { class: 'delen' }, oefs.map(o => [setsRij(o, k[o], R.aantalSets(o, k[o], week), setsBij(o, k[o])), o === 'dip' && R.pushErbij(k.dip) ? setsRij('push', k.push, R.pushErbij(k.dip), 'na de dips, tot je meer dips haalt') : null])));
   } else {
-    if (s.moeilijk != null) lijst.push(h('p', { class: 'groot muurzin', text: ['Iets moeilijks lukte nog niet. Dat hoort erbij.', 'Iets moeilijks lukte bijna.', 'Je haalde iets wat eerst niet lukte.'][s.moeilijk] }));
+    const g = s.gehaald, zwaar = s.moeilijk != null ? 'moeilijke ' : '';
+    if (g) lijst.push(h('p', { class: 'groot muurzin', text: g.length > 1 ? `Je haalde ${g.length} ${zwaar}routes.` : `Je haalde een ${g[0].c} ${TYPE[g[0].t].op}.` }), g.length > 1 ? h('ul', { class: 'delen kaart gehaald' }, g.map(x => h('li', {}, h('span', { text: TYPE[x.t].naam }), h('b', { text: `een ${x.c}` })))) : null);
+    else if (s.moeilijk != null) lijst.push(h('p', { class: 'groot muurzin', text: ['Iets moeilijks lukte nog niet. Dat hoort erbij.', 'Iets moeilijks lukte bijna.', 'Je haalde iets wat eerst niet lukte.'][s.moeilijk] }));
     const n = s.nieuws || []; if (n.length && !pijn) lijst.push(h('h2', { text: 'Volgende keer' }), nieuwsLijst(n, s.week, week));
   }
   return h('main', { class: 'dag klaar' }, held({ kop: hoofd(datumLang(s.datum)), titel, sub: volg ? `${hoofd(wanneer(volg.dag))} weer.` : null, tand: false, klas: 'smal', beeld: Tekening.film(pijn ? 'treurig' : 'danst', '') }), h('div', { class: 'blad' }, lijst),
@@ -2006,13 +2139,30 @@ function techniekRijen(alles) {
   const per = {}; for (const s of st.sessies) if (s.techniek) (per[themaNr(s.techniek.week)] = per[themaNr(s.techniek.week)] || []).push(s);
   const w0 = st.basis ? R.weekNr(st, vandaag()) : 1, nu = Math.max(1, w0); if (nu <= 13 && !per[nu]) per[nu] = [];
   const l = Object.keys(per).map(Number).sort((a, b) => b - a);
-  return { meer: l.length > 3, rijen: (alles ? l : l.slice(0, 3)).map(w => regel(thema(w).titel, per[w].length ? hoofd(per[w].map(s => `${dagNaam(s.datum)} ${Training.zeg('techniek', s.techniek.hoe, w)}`).join(', ')) : w0 < 1 || !st.basis ? 'Hier begin je mee' : 'Deze week aan de beurt', () => themaVel(w), { voor: h('span', { class: 'techprent', 'aria-hidden': 'true', html: Tekening.stil(w === 6 ? 'met' : `t${w}`) }) })) };
+  return { meer: l.length > 3, rijen: (alles ? l : l.slice(0, 3)).map(w => regel(thema(w).titel, per[w].length ? hoofd(per[w].map(s => `${dagNaam(s.datum)} ${Training.zeg('techniek', s.techniek.hoe, w, s.techniek.keer)}`).join(', ')) : w0 < 1 || !st.basis ? 'Hier begin je mee' : 'Deze week aan de beurt', () => themaVel(w), { voor: techprent(w) })) };
+}
+// per type boulder hoe ver je komt, het sterkste bovenaan. Elk blokje is een cijfer
+function typeKaart() {
+  const rij = R.types(st), v = R.vergelijk(rij), n = rij.reduce((a, x) => a + x.aantal, 0);
+  return h('div', { class: 'types kaart pop' }, rij.map(x => {
+    const k = v && v.sterk === x.t ? 'sterk' : v && v.zwak === x.t ? 'zwak' : '', aantal = `${x.aantal} ${x.aantal === 1 ? 'route' : 'routes'}`;
+    return h('button', { type: 'button', class: k, onclick: () => typeVel(x.t) }, typePrent(x.t), h('span', {}, h('span', { class: 'typekop' }, h('b', { text: TYPE[x.t].naam }), h('em', { text: x.top ? `een ${x.top}` : '' })),
+      h('span', { class: 'treden', 'aria-hidden': 'true' }, Array.from({ length: 10 }, (_, i) => h('i', { class: i < x.top ? 'aan' : '' }))),
+      h('small', { text: !x.aantal ? 'Nog niets genoteerd' : k === 'sterk' ? `Je sterkste, ${aantal}` : k === 'zwak' ? 'Hier valt het meest te winnen' : v && x.aantal < 3 ? `Nog maar ${aantal}` : `${aantal} gehaald` })));
+  }), v ? null : h('p', { class: 'sub', text: n ? 'Na een paar trainingen zie je hier wat je sterkste en je zwakste type is.' : 'Tik tijdens je training op Route gelukt. Dan zie je hier per type hoe ver je komt.' }));
+}
+function typeVel(t) {
+  const T = TYPE[t], l = R.behaald(st).filter(x => x.t === t), per = {}, punten = []; let hoog = 0;
+  for (const x of l) { per[x.c] = (per[x.c] || 0) + 1; hoog = Math.max(hoog, x.c); const p = punten[punten.length - 1]; if (p && p.x === x.dag) p.y = hoog; else punten.push({ x: x.dag, y: hoog }); }
+  vel(T.naam, hout(typeBeeld(t), T.naam), h('p', { class: 'groot', text: T.zin }),
+    l.length ? [h('h3', { text: 'Wat je haalde' }), punten.length > 1 ? lijn(punten, { naam: 'Hoogste cijfer', trap: true, minBereik: 3 }) : null, h('ul', { class: 'delen kaart', style: 'margin-top:8px' }, Object.keys(per).map(Number).sort((a, b) => b - a).map(c => h('li', {}, h('span', { text: `Een ${c}` }), h('b', { text: `${per[c]} keer` }))))] : null,
+    h('h3', { text: 'Deze technieken helpen hier' }), h('div', { class: 'regels', style: 'margin-top:9px' }, T.tech.map(w => regel(thema(w).titel, thema(w).let, () => themaVel(w), { voor: techprent(w) }))));
 }
 function vVoortgang() {
   const dag = vandaag(), n = st.sessies.length, tests = st.sessies.filter(s => s.soort === 'test'), w = R.weekNr(st, dag), k = st.kracht, week = Math.max(1, Math.min(13, w));
   const boven = held({ klas: 'smal', beeld: Tekening.film(n ? 'trots' : 'welkom', ''), kop: w >= 1 && w <= 13 ? `Week ${w} van 13` : hoofd(datumLang(dag)), sub: n ? `${n} ${n === 1 ? 'training' : 'trainingen'} gedaan` : 'Hier zie je straks wat er verandert.', titel: 'Voortgang' });
   if (!n) return h('main', { class: 'vol' }, boven, h('div', { class: 'blad' }, h('p', { text: 'Na je testdag staat hier hoe het gaat:' }), h('ul', { class: 'lijstje' }, ['Hoe netjes je klimt, elke week met een andere techniek', 'Hoeveel pull-ups en dips je achter elkaar doet', 'Je gewicht, als je dat invult'].map(x => h('li', { text: x })))));
-  const meer = tests.length > 1, metSplit = [...st.sessies].reverse().find(s => s.kracht && R.deed(s.kracht.split)), spl = metSplit && metSplit.kracht.split, gelukt = st.sessies.filter(s => s.moeilijk === 2).length;
+  const meer = tests.length > 1, metSplit = [...st.sessies].reverse().find(s => s.kracht && R.deed(s.kracht.split)), spl = metSplit && metSplit.kracht.split;
   const reeks = veld => tests.filter(s => s.test && s.test[veld] != null).map(s => ({ x: s.datum, y: s.test[veld] }));
   const naam2 = (naam, sub, klas) => h('span', { class: klas || '' }, h('b', { text: naam }), sub ? h('small', { text: sub }) : null);
   const meting = (naam, sub, punten, o = {}) => {
@@ -2031,8 +2181,8 @@ function vVoortgang() {
   const alles = (vul, naam) => h('div', { style: 'margin-top:14px' }, kleintjes(klein(naam, e => { vul(true); e.currentTarget.parentNode.parentNode.remove(); })));
   return h('main', { class: 'vol' }, boven, h('div', { class: 'blad' },
     h('div', { class: 'kopje' }, h('h2', { text: 'Je wand' }), h('p', { class: 'sub', text: 'elke klimtraining een greep' })), muurKaart(null, h('ul', { class: 'legenda' }, [['groen', 'gelukt'], ['geel', 'soms'], ['paars', 'nog niet'], ['blauw', 'geklommen']].map(([kl, x]) => h('li', { class: `g-${kl}` }, h('i'), x)))),
+    h('div', { class: 'kopje' }, h('h2', { text: 'Waar je goed in bent' })), typeKaart(),
     h('div', { class: 'kopje' }, h('h2', { text: 'Je techniek' })), tech, techniekRijen().meer ? alles(vulTech, 'Alle technieken') : null,
-    gelukt ? h('div', { class: 'regels', style: 'margin-top:9px' }, regel(`${gelukt} keer iets nieuws gehaald`, 'Routes die eerst niet lukten', null, { voor: plaatje('hard') })) : null,
     h('div', { class: 'kopje' }, h('h2', { text: 'Je testdagen' })),
     h('div', { class: 'metingen kaart pop' }, h('p', { class: 'koprij' }, h('span', { style: 'text-align:left', text: 'Achter elkaar' }), h('span', { text: meer ? datumKort(tests[0].datum) : '' }), h('span', { text: meer ? datumKort(tests[tests.length - 1].datum) : tests[0] ? datumKort(tests[0].datum) : '' })),
       meting('Pull-ups', null, reeks('pull'), { leeg: uitlegTest, uitleg: uitlegTest, vanaf0: true, minBereik: 5 }), meting(kortNaam(duw), null, reeks(duw), { leeg: uitlegTest, uitleg: uitlegTest, vanaf0: true, minBereik: 5 }),
@@ -2052,8 +2202,9 @@ function niveauVel() {
 function logRegels(s) {
   const l = [], over = d => ({ warm: 'opwarmen', warmthuis: 'opwarmen', vallen: 'vallen', techniek: thema(s.week).titel.toLowerCase(), hard: 'iets moeilijks', vrij: 'klimmen', pullmax: 'pull-ups', klimtest: 'klimmen', dipmax: kortNaam(DUWOEF()).toLowerCase(), splittest: 'split squats' }[d] || (d === 'pushextra' ? 'push-ups' : kortNaam(d).toLowerCase()));
   if (s.check && s.check.kleur !== 'groen') l.push(['Gevoelig', opsom((s.check.waar || []).map(x => PLEKKEN[x].toLowerCase()))]);
-  if (s.techniek) l.push([thema(s.techniek.week).titel, Training.zeg('techniek', s.techniek.hoe, s.techniek.week)]);
-  if (s.moeilijk != null) l.push(['Iets moeilijks', Training.zeg('hard', s.moeilijk)]);
+  if (s.techniek) l.push([thema(s.techniek.week).titel, s.project ? 'gehaald' : Training.zeg('techniek', s.techniek.hoe, s.techniek.week, s.techniek.keer)]);
+  if (s.gehaald) l.push([s.moeilijk != null ? 'Iets moeilijks' : 'Routes', `${s.gehaald.length} gehaald`, routesZin(s.gehaald)]);
+  else if (s.moeilijk != null) l.push(['Iets moeilijks', Training.zeg('hard', s.moeilijk)]);
   if (s.test) { const t = s.test; if (t.pull != null) l.push(['Pull-ups', `${t.pull} achter elkaar`]); if (t.wanden) l.push([`Drie routes van een ${t.cijfer}`, pogingenZin(t.wanden)]); else if (t.cijfer) l.push(['Hoogste cijfer', String(t.cijfer)]); if (t.dip != null) l.push(['Dips', `${t.dip} achter elkaar`]); if (t.push != null) l.push(['Push-ups', `${t.push} achter elkaar`]); if (t.split) l.push(['Split squats', OEFENINGEN.split.stappen[t.split].kort]); }
   for (const [oef, u] of Object.entries(s.kracht || {})) if (R.deed(u)) { const o = oef === 'pushextra' ? 'push' : oef, bij = u.doel ? setsBij(o, u.doel) : ''; l.push(u.sets ? [kortNaam(o), u.sets.join(', '), bij] : [kortNaam(o), UITKOMST[u.uitkomst], `${setsKort(u.doel, u.aantal)}${bij ? `, ${bij}` : ''}`]); }
   const r = s.routes || []; // van voor de versie zonder klokken: toen telde je per route
@@ -2115,7 +2266,8 @@ const Kopie = {
     for (const o of ['pull', 'dip', 'push', 'split']) if (k[o]) { const bij = setsBij(o, k[o]); r.push(`${OEFENINGEN[o].naam}: ${setsKort(k[o], R.aantalSets(o, k[o], Math.max(1, w)))}${bij ? `, ${bij}` : ''}${o === 'split' ? `, ${OEFENINGEN.split.stappen[k[o].modus].kort}` : ''}.`); }
     if (st.blok) r.push(`Klimt niet sinds ${datumMetMaand(st.blok.sinds)} door ${opsom(st.blok.waar || [])}.`); else if (st.klacht) r.push(`Gevoelig sinds ${datumMetMaand(st.klacht.sinds)}: ${opsom(st.klacht.waar)}.`);
     if (st.gewicht.length) r.push(`Gewicht: ${st.gewicht.slice(-10).map(g => `${datumKort(g.datum)} ${getal(g.kg)}`).join('; ')}.`);
-    if (st.sessies.length) r.push('', 'Laatste trainingen:', ...st.sessies.slice(-10).map(s => `- ${datumLang(s.datum)}, ${SOORTEN[s.soort].kort}${logRegels(s).length ? `: ${logRegels(s).map(([a, b, c]) => `${a.toLowerCase()} ${c ? `${c} ` : ''}${b}`).join('; ')}` : ''}`));
+    const types = R.types(st).filter(x => x.aantal); if (types.length) r.push(`Per type boulder: ${types.map(x => `${TYPE[x.t].naam.toLowerCase()} tot een ${x.top} (${x.aantal} keer gehaald)`).join(', ')}.`);
+    if (st.sessies.length) r.push('', 'Laatste trainingen:', ...st.sessies.slice(-10).map(s => `- ${datumLang(s.datum)}, ${SOORTEN[s.soort].kort}${logRegels(s).length ? `: ${logRegels(s).map(([a, b, c]) => `${a.toLowerCase()} ${b}${c ? ` (${c})` : ''}`).join('; ')}` : ''}`));
     return r.join('\n');
   },
   tekstKopie() {

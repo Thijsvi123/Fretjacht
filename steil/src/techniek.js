@@ -87,4 +87,11 @@
     maak('t13', { vb: '-18 -78 236 268', achter: C.wand + C.mat(172) + handen(h.slice(0, 4)) + C.greep(104, -50, { k: 'geel', n: 0, s: 1.7 }) + treden([...v, [88, 78], [120, 85]]), een: true, eind: 9,
       film: [[staat, 700, 'zacht'], [s1, 600, 'zacht'], [s2, 400, 'sinus'], [s2, 330, 'val'], [val, 460, 'vlot'], [val, 420, 'zacht'], [staat, 500, 'zacht'], [s1, 480, 'zacht'], [s2, 600, 'zacht'], [s3, 560, 'zacht'], [s4, 1700, 'sinus'], [s4, 900, 'val']], voor: (j, i, f, e, t) => (i === 10 ? C.ring([104, -50], t, 27) : '') });
   }
+  // Het type dynamisch: springen naar een grote greep, met handen en voeten los
+  {
+    const h = [[58, 80], [88, 76]], v = [[60, 168], [94, 166]], doel = [138, 2];
+    const a = { n: [74, 112], hp: [76, 150], hL: h[0], hR: h[1], vL: v[0], vR: v[1] }, laag = van(a, { n: [70, 118], hp: [71, 157] }), lucht = { n: [108, 66], hp: [96, 107], hL: [108, 20], hR: [139, 24], vL: [68, 138], vR: [104, 152] }, vast = { n: [138, 50], hp: [139, 94], hL: [126, 3], hR: [150, 3], vL: [122, 137], vR: [154, 137] }, zwaai = van(vast, { hp: [148, 92], vL: [142, 134], vR: [172, 126] });
+    maak('sprong', { vb: '16 -30 176 212', achter: C.wand + handen(h) + C.greep(doel[0], doel[1], { k: 'geel', n: 0, s: 1.7 }) + treden(v), een: true, eind: 2, voor: (j, i, f) => (i === 2 || (i === 1 && f > 0.55) ? '<path class="vaart" d="M42 112L34 132M52 148L46 164M80 158L74 176"/>' : ''),
+      film: [[a, 800, 'sinus'], [laag, 340, 'vlot'], [lucht, 330, 'sinus'], [vast, 240, 'val'], [zwaai, 420, 'sinus'], [vast, 480, 'sinus'], [vast, 1300, 'zacht']] });
+  }
 })();

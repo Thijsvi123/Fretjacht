@@ -11,10 +11,11 @@ Alles wat je invult blijft op je telefoon. In deze map staat alleen de code.
 ## Wat hij doet
 
 - **Vandaag** zegt wat je doet, of dat je rust hebt. Een training is één blad met vier blokken: opwarmen, een techniek, iets moeilijks en kracht. Alles past in één keer in beeld. Je leest het, legt je telefoon weg en gaat klimmen: geen klok, geen stappen, geen geluid. Tik op een blok voor de uitleg.
+- **Route gelukt?** Dan noteer je hem in twee tikken: het cijfer staat al goed voor, en je kiest het type (rechte wand, overhang, slab of dynamisch). Dyno juicht even en je klimt weer verder. Wat je noteert, vraagt hij na afloop niet meer.
 - **Na afloop** tik je op Klaar en beantwoord je een paar vragen: hoe ging de techniek, lukte er iets nieuws, haalde je je sets en hoe voelen je vingers. Vergeten? Dan vraagt hij er de dagen erna één keer naar.
 - **De testdag**: zoveel pull-ups en dips als je kunt, en drie routes met steeds hetzelfde cijfer. Je telt hoeveel pogingen je nodig hebt.
 - **Schema** toont de dertien weken als een route die steeds steiler wordt, en van elke week alle zeven dagen. Kan een dag niet, dan schuift de rest mee.
-- **Voortgang** begint met je wand: voor elke klimtraining een greep, en de kleur zegt hoe netjes je klom. Daaronder je technieken, je testdagen en je trainingen. Je niveau staat onderaan, als houvast bij het kiezen van een route.
+- **Voortgang** begint met je wand: voor elke klimtraining een greep, en de kleur zegt hoe netjes je klom. Daaronder waar je goed in bent: per type route het hoogste cijfer dat je haalde, je sterkste type en het type waar het meest te winnen valt, met de technieken die daar helpen. Dan je technieken, je testdagen en je trainingen. Je niveau staat onderaan, als houvast bij het kiezen van een route.
 - **Uitleg** staat bij elkaar onder Schema. Daar staat ook wat je doet als er iets pijn doet.
 - **Instellingen**: een vaste vrije donderdag om de week, dipstation, trillen, een back-up en een kopie als tekst. Na elke testdag vraagt hij zelf of je een back-up wilt bewaren.
 
@@ -29,6 +30,7 @@ Alle regels staan in `src/regels.js`, los van het scherm.
 - Dinsdag en zondag klimmen en kracht, vanaf week 6 ook donderdag voor de lol. Testdagen aan het begin en op zondag in week 4, 8 en 13. Week 9 is een rustweek: niets moeilijks en de helft van de sets.
 - Eerst klimmen, dan kracht. Een half uur techniek, 20 minuten iets moeilijks.
 - Kracht: haalde je alles, dan komt er de volgende keer 1 herhaling bij, en 2 als het makkelijk ging. Bovengrens gehaald: een zwaardere stap met minder herhalingen. Twee keer op rij niet alles gehaald: een stap terug.
+- Je sterkste en zwakste type: het hoogste cijfer telt, en bij hetzelfde cijfer wat je vaker haalde. Pas bij minstens drie routes van twee types volgt er een oordeel. De drie routes van een testdag tellen mee.
 - Iets moeilijks: in week 1 tot en met 4 één overhang en één rechte wand of slab, om nauwkeurig te leren staan. Daarna drie van de vier op een overhang. In week 13 is je eindproject het moeilijke werk.
 - Het cijfer op een testdag gaat pas omhoog als je alle drie de routes in één keer haalt. Je kunt het zelf aanpassen.
 - Dinsdag gemist: donderdag klimmen, of thuis als je dan niet kunt. Een gemiste training wordt nooit een dubbele.
@@ -40,7 +42,7 @@ Het zijn vuistregels. De app kan niet zien of er iets mis is.
 
 De bron staat in `src/`. `python3 steil/build.py` maakt er `index.html` en `sw.js` van. De versie is een som van de inhoud: verandert er iets, dan haalt de telefoon bij de volgende keer openen de nieuwe versie op en vraagt hij om te vernieuwen.
 
-- `src/app.js` heeft Vandaag, `src/training.js` de vragen na afloop en `src/rest.js` Schema, Voortgang en de instellingen.
+- `src/app.js` heeft Vandaag, `src/training.js` het noteren en de vragen na afloop en `src/rest.js` Schema, Voortgang en de instellingen.
 - `node steil/tests/regels.test.js`: de regels, met vier nagebootste klimmers die de dertien weken doorlopen (`--toon` laat hun trainingen zien)
 - `python3 steil/tests/e2e.py`: de hele app op telefoonformaat, ook zonder internet en met een nieuwe versie. Heeft Playwright en Chrome nodig. `SCHEME=dark` voor de donkere modus, `SHOTS=<map>` voor schermafbeeldingen.
 - `python3 steil/src/icoon.py`: tekent de iconen opnieuw
