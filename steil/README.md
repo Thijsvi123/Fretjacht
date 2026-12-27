@@ -15,7 +15,7 @@ Alles wat je invult blijft op je telefoon. In deze map staat alleen de code.
 - **Na afloop** tik je op Klaar en beantwoord je een paar vragen: hoe ging de techniek, lukte er iets nieuws, haalde je je sets en hoe voelen je vingers. Vergeten? Dan vraagt hij er de dagen erna één keer naar.
 - **De testdag**: zoveel pull-ups en dips als je kunt, en drie routes met steeds hetzelfde cijfer. Je telt hoeveel pogingen je nodig hebt.
 - **Schema** toont de dertien weken als een route die steeds steiler wordt, en van elke week alle zeven dagen. Kan een dag niet, dan schuift de rest mee.
-- **Voortgang** begint met je wand: voor elke klimtraining een greep, en de kleur zegt hoe netjes je klom. Daaronder waar je goed in bent: per type route het hoogste cijfer dat je haalde, je sterkste type en het type waar het meest te winnen valt, met de technieken die daar helpen. Dan je technieken, je testdagen en je trainingen. Je niveau staat onderaan, als houvast bij het kiezen van een route.
+- **Voortgang** begint met je wand: voor elke klimtraining een greep, en de kleur zegt hoe netjes je klom. Daaronder waar je goed in bent: per type route het hoogste cijfer dat je haalde, je sterkste type en het type waar het meest te winnen valt, met de technieken die daar helpen. Dan je technieken, met hoe vaak je ze oefende en hoe het de laatste keer ging, je testdagen en je trainingen. Je niveau staat onderaan, als houvast bij het kiezen van een route.
 - **Op weg naar een muscle-up**: in Voortgang zie je hoe ver je pull-ups en dips zijn. Na week 13 leer je de beweging in vier stappen.
 - **Uitleg** staat bij elkaar onder Schema. Daar staat ook wat je doet als er iets pijn doet.
 - **Instellingen**: een vaste vrije donderdag om de week, dipstation, trillen, een back-up en een kopie als tekst. Na elke testdag vraagt hij zelf of je een back-up wilt bewaren.
@@ -24,12 +24,16 @@ Alles wat je invult blijft op je telefoon. In deze map staat alleen de code.
 
 Klimtrainers laten beginners vooral leren bewegen: makkelijke routes een paar keer klimmen en steeds iets netter, op alle soorten wanden. Moeilijke routes horen erbij, want daar worden je vingers sterk van, maar kort en met veel rust. Vooruitgang is ook dat je minder pogingen nodig hebt. Daarom kies je routes op gevoel en niet op het cijfer.
 
+Aan elke techniek werk je twee weken, want een beweging blijft pas zitten als je hem vaak herhaalt. De eerste week klim je makkelijke routes, de tweede iets moeilijkere, en dan denk je er ook bij je moeilijke routes aan. Wat je al geoefend hebt, komt terug in de vier routes van je opwarming. De laatste training van een techniek film je één poging. Elke route lees je eerst vanaf de grond, vanaf de eerste training.
+
 ## De regels
 
 Alle regels staan in `src/regels.js`, los van het scherm.
 
 - Dinsdag en zondag klimmen en kracht, vanaf week 6 ook donderdag voor de lol. Testdagen aan het begin en op zondag in week 4, 8 en 13. Week 9 is een rustweek: niets moeilijks en de helft van de sets.
 - Eerst klimmen, dan kracht. Een half uur techniek, 20 minuten iets moeilijks.
+- Techniek: voetenwerk (week 1 en 2), hangen en draaien (3 en 4), vast op een overhang (5 en 6), hoge voeten (7 en 8), rust (9), vaart gebruiken (10 en 11), wat tot dan toe het minst ging (12) en je eindproject (13). De tweede week worden de routes iets moeilijker, als het de vorige keer minstens soms lukte. Na een pauze of met iets gevoeligs blijft het makkelijk.
+- Vanaf week 3 herhaal je in je opwarming elke training een techniek die je eerder oefende. Hiel als haak en rustpunten zijn extraatjes voor de donderdag.
 - Kracht: haalde je alles, dan komt er de volgende keer 1 herhaling bij, en 2 als het makkelijk ging. Bovengrens gehaald: een zwaardere stap met minder herhalingen. Twee keer op rij niet alles gehaald: een stap terug.
 - Je sterkste en zwakste type: het hoogste cijfer telt, en bij hetzelfde cijfer wat je vaker haalde. Pas bij minstens drie routes van twee types volgt er een oordeel. De drie routes van een testdag tellen mee.
 - Iets moeilijks: in week 1 tot en met 4 één overhang en één rechte wand of slab, om nauwkeurig te leren staan. Daarna drie van de vier op een overhang. Weet Steil wat je zwakste type is, dan begin je daar elke training mee en is de tweede route een overhang. Haal je de andere types in, dan verandert het vanzelf mee. In week 13 is je eindproject het moeilijke werk.

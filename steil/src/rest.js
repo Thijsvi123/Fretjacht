@@ -26,7 +26,7 @@ function vSchema() {
   };
   const lijst = dagen.map(rij);
   if (testdag && w === 1 && testdag[0] < ma) { const [d, p] = testdag; lijst.unshift(regel('Testdag', 'vooraf', () => dagVel(d, p, dagKnoppen(d, p)), { klas: `dagrij ${d === dag ? 'nu' : ''}`, voor: wd(d), na: duurVan('test') })); }
-  const th = thema(w), vraagVrij = st.gitaar == null && st.basis && R.weekNr(st, dag) <= 13 && (R.weekNr(st, dag) >= 5 || ([R.WO, R.DO].includes(R.weekdag(dag)) && R.gemistDinsdag(st, dag)));
+  const les = lesOp(w, R.plus(ma, 1)).id, th = LES[les], vraagVrij = st.gitaar == null && st.basis && R.weekNr(st, dag) <= 13 && (R.weekNr(st, dag) >= 5 || ([R.WO, R.DO].includes(R.weekdag(dag)) && R.gemistDinsdag(st, dag)));
   const naarWeek = st.basis ? Math.max(1, R.weekNr(st, dag)) : 0, periode = ma.slice(5, 7) === dagen[6].slice(5, 7) ? `${+ma.slice(8)} tot ${datumKort(dagen[6])}` : `${datumKort(ma)} tot ${datumKort(dagen[6])}`;
   // de weg: elke week een greep, en het pad wordt steeds steiler
   const pad = h('div', { class: 'latten' }, h('span', { class: 'spoorlijn', 'aria-hidden': 'true', html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M${Plaat.WEG.map(q => q.map(x => x.toFixed(1)).join(' ')).join('L')}"/><path class="gehad" d="M${Plaat.WEG.slice(0, Math.max(1, Math.min(13, naarWeek))).map(q => q.map(x => x.toFixed(1)).join(' ')).join('L')}"/></svg>` }),
@@ -35,7 +35,7 @@ function vSchema() {
     h('div', { class: 'weekrij' }, knopje('terug', 'Vorige week', () => naar(w - 1), { disabled: w <= 1 }), h('div', {}, h('h1', { text: `Week ${w}` }), h('p', { text: periode })), knopje('verder', 'Volgende week', () => naar(w + 1), { disabled: w >= 13 })), pad,
     h('p', { class: 'held-sub', text: w >= 6 && w !== 9 && !vraagVrij ? 'Vanaf week 6 mag je ook op donderdag.' : st.basis ? `${FASEZIN[R.fase(Math.max(1, R.weekNr(st, dag)))]}.` : `${FASEZIN.start}.` })),
   h('div', { class: 'blad' }, h('div', { class: 'regels dagen' }, lijst), vraagVrij ? vrijVraag() : null,
-    h('button', { class: 'themakaart pop', type: 'button', onclick: () => themaVel(w) }, h('span', {}, h('small', { text: `Techniek van week ${w}` }), h('b', { text: th.titel }), h('p', { text: th.doe })), hout(w === 6 ? 'met' : `t${w}`, '')),
+    h('button', { class: 'themakaart pop', type: 'button', onclick: () => lesVel({ id: les }) }, h('span', {}, h('small', { text: `Techniek van ${wekenZin(lesweken(R.LESSEN[w - 1]))}` }), h('b', { text: th.titel }), h('p', { text: th.kort || th.doe })), hout(th.tech ? beeldNaam(th.tech[0]) : th.beeld, '')),
     h('div', { class: 'regels' }, regel('Alle uitleg', 'Oefeningen, techniek, eten en slapen', () => ga('uitleg'), { voor: vakje('boek', 'blauw') }))));
 }
 
@@ -51,12 +51,12 @@ function lijn(punten, o = {}) {
   e.addEventListener('click', ev => { const c = ev.target.closest('.raak'); if (!c) return; const p = punten[+c.dataset.i]; uit.textContent = `${datumKort(p.x)}: ${fmt(p.y)}`; });
   return [e, uit];
 }
-// de technieken die je geoefend hebt, met per training hoe het ging. De nieuwste bovenaan
+// waar je aan werkte en hoe het de laatste keer ging. Het nieuwste bovenaan
 function techniekRijen(alles) {
-  const per = {}; for (const s of st.sessies) if (s.techniek) (per[themaNr(s.techniek.week)] = per[themaNr(s.techniek.week)] || []).push(s);
-  const w0 = st.basis ? R.weekNr(st, vandaag()) : 1, nu = Math.max(1, w0); if (nu <= 13 && !per[nu]) per[nu] = [];
-  const l = Object.keys(per).map(Number).sort((a, b) => b - a);
-  return { meer: l.length > 3, rijen: (alles ? l : l.slice(0, 3)).map(w => regel(thema(w).titel, per[w].length ? hoofd(per[w].map(s => `${dagNaam(s.datum)} ${Training.zeg('techniek', s.techniek.hoe, w, s.techniek.keer)}`).join(', ')) : w0 < 1 || !st.basis ? 'Hier begin je mee' : 'Deze week aan de beurt', () => themaVel(w), { voor: techprent(w) })) };
+  const per = {}; for (const s of st.sessies) if (s.techniek && R.lesVan(s.techniek) !== 'rust') { const id = R.lesVan(s.techniek); per[id] = (per[id] || []).concat(s); } // de rustweek is geen techniek
+  const w0 = st.basis ? R.weekNr(st, vandaag()) : 1, nu = w0 <= R.WEKEN ? lesOp(Math.max(1, w0), vandaag()).id : null, laatst = id => (id === nu ? '9' : per[id][per[id].length - 1].datum); if (nu && nu !== 'rust' && !per[nu]) per[nu] = [];
+  const l = Object.keys(per).sort((a, b) => (laatst(a) < laatst(b) ? 1 : -1)), zin = (id, x = per[id][per[id].length - 1]) => { const hoe = x.project ? 'gehaald' : Training.zeg('techniek', x.techniek.hoe, id, x.techniek.keer); return per[id].length > 1 ? `${per[id].length} keer geoefend, laatst: ${hoe}` : `${hoofd(dagNaam(x.datum))} ${hoe}`; };
+  return { meer: l.length > 3, rijen: (alles ? l : l.slice(0, 3)).map(id => regel(LES[id].titel, per[id].length ? zin(id) : w0 < 1 || !st.basis ? 'Hier begin je mee' : 'Deze week aan de beurt', () => lesVel({ id }), { voor: lesPrent(id) })) };
 }
 // per type boulder hoe ver je komt, het sterkste bovenaan. Elk blokje is een cijfer
 function typeKaart() {
@@ -73,7 +73,7 @@ function typeVel(t) {
   for (const x of l) { per[x.c] = (per[x.c] || 0) + 1; hoog = Math.max(hoog, x.c); const p = punten[punten.length - 1]; if (p && p.x === x.dag) p.y = hoog; else punten.push({ x: x.dag, y: hoog }); }
   vel(T.naam, hout(typeBeeld(t), T.naam), h('p', { class: 'groot', text: T.zin }), R.zwakste(st) === t ? h('p', { text: `Hier valt nu het meest te winnen. Daarom begin je bij Iets moeilijks met ${T.een}.` }) : null,
     l.length ? [h('h3', { text: 'Wat je haalde' }), punten.length > 1 ? lijn(punten, { naam: 'Hoogste cijfer', trap: true, minBereik: 3 }) : null, h('ul', { class: 'delen kaart', style: 'margin-top:8px' }, Object.keys(per).map(Number).sort((a, b) => b - a).map(c => h('li', {}, h('span', { text: `Een ${c}` }), h('b', { text: `${per[c]} keer` }))))] : null,
-    h('h3', { text: 'Deze technieken helpen hier' }), h('div', { class: 'regels', style: 'margin-top:9px' }, T.tech.map(w => regel(thema(w).titel, thema(w).let, () => themaVel(w), { voor: techprent(w) }))));
+    h('h3', { text: 'Deze technieken helpen hier' }), h('div', { class: 'regels', style: 'margin-top:9px' }, T.tech.map(x => techRegel(x))));
 }
 // ---------- Op weg naar een muscle-up ----------
 // Eerst kracht: tien pull-ups en acht dips. De beweging zelf komt na week 13. st.muscle: de stap waar je bent, 1 tot en met 5
@@ -112,7 +112,7 @@ function dipVel() {
 function vVoortgang() {
   const dag = vandaag(), n = st.sessies.length, tests = st.sessies.filter(s => s.soort === 'test'), w = R.weekNr(st, dag), k = st.kracht, week = Math.max(1, Math.min(13, w));
   const boven = held({ klas: 'smal', beeld: Tekening.film(n ? 'trots' : 'welkom', ''), kop: w >= 1 && w <= 13 ? `Week ${w} van 13` : hoofd(datumLang(dag)), sub: n ? `${n} ${n === 1 ? 'training' : 'trainingen'} gedaan` : 'Hier zie je straks wat er verandert.', titel: 'Voortgang' });
-  if (!n) return h('main', { class: 'vol' }, boven, h('div', { class: 'blad' }, h('p', { text: 'Na je testdag staat hier hoe het gaat:' }), h('ul', { class: 'lijstje' }, ['Hoe netjes je klimt, elke week met een andere techniek', 'Hoeveel pull-ups en dips je achter elkaar doet', 'Je gewicht, als je dat invult'].map(x => h('li', { text: x })))));
+  if (!n) return h('main', { class: 'vol' }, boven, h('div', { class: 'blad' }, h('p', { text: 'Na je testdag staat hier hoe het gaat:' }), h('ul', { class: 'lijstje' }, ['Hoe netjes je klimt, elke twee weken met iets nieuws', 'Hoeveel pull-ups en dips je achter elkaar doet', 'Je gewicht, als je dat invult'].map(x => h('li', { text: x })))));
   const meer = tests.length > 1, metSplit = [...st.sessies].reverse().find(s => s.kracht && R.deed(s.kracht.split)), spl = metSplit && metSplit.kracht.split;
   const reeks = veld => tests.filter(s => s.test && s.test[veld] != null).map(s => ({ x: s.datum, y: s.test[veld] }));
   const naam2 = (naam, sub, klas) => h('span', { class: klas || '' }, h('b', { text: naam }), sub ? h('small', { text: sub }) : null);
@@ -152,9 +152,9 @@ function niveauVel() {
 }
 // wat er bij een training staat: [naam, hoe het ging, wat je deed]
 function logRegels(s) {
-  const l = [], over = d => ({ warm: 'opwarmen', warmthuis: 'opwarmen', vallen: 'vallen', techniek: thema(s.week).titel.toLowerCase(), hard: 'iets moeilijks', vrij: 'klimmen', pullmax: 'pull-ups', klimtest: 'klimmen', dipmax: kortNaam(TESTDUW()).toLowerCase(), splittest: 'split squats' }[d] || (d === 'pushextra' ? 'push-ups' : kortNaam(d).toLowerCase()));
+  const l = [], over = d => ({ warm: 'opwarmen', warmthuis: 'opwarmen', vallen: 'vallen', techniek: 'techniek', hard: 'iets moeilijks', vrij: 'klimmen', pullmax: 'pull-ups', klimtest: 'klimmen', dipmax: kortNaam(TESTDUW()).toLowerCase(), splittest: 'split squats' }[d] || (d === 'pushextra' ? 'push-ups' : kortNaam(d).toLowerCase()));
   if (s.check && s.check.kleur !== 'groen') l.push(['Gevoelig', opsom((s.check.waar || []).map(x => PLEKKEN[x].toLowerCase()))]);
-  if (s.techniek) l.push([thema(s.techniek.week).titel, s.project ? 'gehaald' : Training.zeg('techniek', s.techniek.hoe, s.techniek.week, s.techniek.keer)]);
+  if (s.techniek) l.push([LES[R.lesVan(s.techniek)].titel, s.project ? 'gehaald' : Training.zeg('techniek', s.techniek.hoe, R.lesVan(s.techniek), s.techniek.keer)]);
   if (s.gehaald) l.push([s.moeilijk != null ? 'Iets moeilijks' : 'Routes', `${s.gehaald.length} gehaald`, routesZin(s.gehaald)]);
   else if (s.moeilijk != null) l.push(['Iets moeilijks', Training.zeg('hard', s.moeilijk)]);
   if (s.test) { const t = s.test; if (t.pull != null) l.push(['Pull-ups', `${t.pull} achter elkaar`]); if (t.wanden) l.push([`Drie routes van een ${t.cijfer}`, pogingenZin(t.wanden)]); else if (t.cijfer) l.push(['Hoogste cijfer', String(t.cijfer)]); if (t.dip != null) l.push(['Dips', `${t.dip} achter elkaar`]); if (t.push != null) l.push(['Push-ups', `${t.push} achter elkaar`]); if (t.split) l.push(['Split squats', OEFENINGEN.split.stappen[t.split].kort]); }
@@ -176,10 +176,10 @@ function etenVel() {
     h('h3', { text: 'Voorbeeld: een dag met ongeveer 150 gram eiwit' }), g && (b < 150 || a > 150) ? h('p', { class: 'sub', text: b < 150 ? 'Jij hebt minder nodig, dus kleinere porties zijn genoeg.' : 'Jij hebt meer nodig, dus neem grotere porties.' }) : null, h('ul', { class: 'delen hoog kaart', style: 'margin-top:8px' }, ETEN_DAG.map(([x, y]) => h('li', {}, h('b', { text: x }), y))));
 }
 function vUitleg() {
-  const w = Math.max(1, Math.min(13, R.weekNr(st, vandaag()) || 1)), vak = (html, t, f, klas = '') => h('li', {}, h('button', { class: 'zes-in', type: 'button', onclick: f }, h('span', { class: `prentje ${klas}`, 'aria-hidden': 'true', html }), h('b', {}, t)));
+  const nu = R.LESTECH[lesOp(Math.max(1, Math.min(13, R.weekNr(st, vandaag()) || 1)), vandaag()).id] || [], vak = (html, t, f, klas = '') => h('li', {}, h('button', { class: 'zes-in', type: 'button', onclick: f }, h('span', { class: `prentje ${klas}`, 'aria-hidden': 'true', html }), h('b', {}, t)));
   return h('main', { class: 'vol' }, terugKop('Uitleg', 'schema'), h('div', { class: 'blad' }, h('div', { class: 'regels' }, pijnRegel(true)),
     h('div', { class: 'kopje' }, h('h2', { text: 'Oefeningen' })), h('ul', { class: 'zes' }, vak(Tekening.stil('touw'), 'Opwarmen', () => vel('Opwarmen', acht(OPWARMEN))), vak(Tekening.stil('val'), 'Vallen', valVel), vak(Tekening.stil('pull', 1), 'Pull-ups', () => uitlegVel('pull', st.kracht.pull)), vak(Tekening.stil('dip', 0), 'Dips', () => uitlegVel('dip', st.kracht.dip)), vak(Tekening.stil('push', 0), 'Push-ups', () => uitlegVel('push')), vak(Tekening.stil('split1', 1), 'Split squats', () => uitlegVel('split'))),
-    h('div', { class: 'kopje' }, h('h2', { text: 'Klimtechniek' })), h('ul', { class: 'zes' }, THEMAS.map((t, i) => (i === 8 ? null : vak(Tekening.stil(i === 5 ? 'met' : `t${i + 1}`), [t.titel, i + 1 === w ? h('small', { text: 'deze week' }) : null], () => themaVel(i + 1), 'bord-achter')))),
+    h('div', { class: 'kopje' }, h('h2', { text: 'Klimtechniek' })), h('ul', { class: 'zes' }, [7, 1, 2, 3, 4, 5, 6, 8, 11, ...EXTRA].map(x => vak(Tekening.stil(beeldNaam(x)), [TECHNIEK[x].titel, nu.includes(x) ? h('small', { text: 'nu' }) : x === 7 ? h('small', { text: 'elke route' }) : EXTRA.includes(x) ? h('small', { text: 'extra' }) : null], () => techVel(x), 'bord-achter'))),
     h('div', { class: 'regels', style: 'margin-top:26px' }, regel('Eten en slapen', 'Voor wie spier wil opbouwen', etenVel, { voor: vakje('eten', 'groen') }), regel('Cijfers', 'Wat het cijfer bij een route betekent', () => vel('Cijfers', hout('makkelijk', 'Een route met een cijfer erbij'), NIVEAU_UITLEG.map(x => h('p', { text: x })), h('p', { class: 'sub', text: 'Klim je ergens met andere cijfers? Zo reken je om:' }), h('ul', { class: 'delen kaart', style: 'margin-top:8px' }, Object.entries(R.NIVEAUS).map(([n, g]) => h('li', {}, h('span', { text: n }), h('b', { text: g }))))), { voor: vakje('cijfer', 'paars') }))));
 }
 

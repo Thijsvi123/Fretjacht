@@ -346,6 +346,33 @@ const Regels = (() => {
     return st;
   }
 
+  // ---- techniek: elk onderwerp krijgt twee weken. De eerste week op makkelijke routes, de tweede op iets moeilijkere.
+  // Wat je al geoefend hebt, komt terug in je opwarmroutes. In week 12, en na week 13, is het onderwerp aan de beurt dat het minst ging
+  const LESSEN = ['voeten', 'voeten', 'hangen', 'hangen', 'overhang', 'overhang', 'hoog', 'hoog', 'rust', 'vaart', 'vaart', 'minst', 'project'];
+  const LESTECH = { voeten: [1, 2], hangen: [3, 4], overhang: [5, 6], hoog: [8], vaart: [11] };
+  const TERUG = { 3: [1, 2], 4: [1, 2], 5: [3, 4], 6: [1, 2], 7: [5, 6], 8: [3, 4], 9: [8, 1], 10: [8, 5], 11: [6, 3], 12: [11, 4], 13: [11, 8] }; // [dinsdag, zondag]
+  // eerst was er elke week een andere techniek. Zulke trainingen hebben alleen een weeknummer
+  const VROEGER = ['voeten', 'voeten', 'hangen', 'hangen', 'overhang', 'overhang', 'lezen', 'hoog', 'rust', 'hiel', 'vaart', 'rustpunt', 'project'];
+  const inPlan = w => Math.max(1, Math.min(WEKEN, w || 1)), lesVan = x => x.les || VROEGER[inPlan(x.week) - 1];
+  const geoefend = (st, dag) => klaar(st).filter(s => s.techniek && s.techniek.hoe != null && s.datum < dag).sort((a, b) => (a.datum < b.datum ? -1 : 1));
+  // nooit gedaan gaat voor, dan wat de laatste drie keer het minst goed ging, dan wat het langst geleden is. Geeft ook waarom hij het werd
+  function minst(st, dag) {
+    const l = geoefend(st, dag);
+    const [a, b] = Object.keys(LESTECH).map(id => { const h = l.filter(s => lesVan(s.techniek) === id).slice(-3); return { id, hoe: h.length ? h.reduce((n, s) => n + s.techniek.hoe, 0) / h.length : -1, op: h.length ? h[h.length - 1].datum : '' }; })
+      .sort((a, b) => a.hoe - b.hoe || (a.op < b.op ? -1 : a.op > b.op ? 1 : 0));
+    return { id: a.id, om: a.hoe < 0 ? 'nieuw' : a.hoe < b.hoe ? 'minst' : 'lang' };
+  }
+  function les(st, week, dag) {
+    const na = week > WEKEN, w = na ? 12 : inPlan(week), vast = LESSEN[w - 1], kies = vast === 'minst' ? minst(st, maandag(dag)) : { id: vast }, { id } = kies, leer = LESTECH[id] || [], l = geoefend(st, dag);
+    const eerder = l.filter(s => lesVan(s.techniek) === id), tweede = leer.length > 0 && (vast === 'minst' || LESSEN[w - 2] === vast);
+    const kan = [...new Set(l.flatMap(s => LESTECH[lesVan(s.techniek)] || []))].filter(t => !leer.includes(t)).sort((a, b) => a - b), wil = na ? kan[klaar(st).length % kan.length] : (TERUG[w] || [])[weekdag(dag) === ZO ? 1 : 0];
+    return {
+      id, om: kies.om, stap: tweede && eerder.length && eerder[eerder.length - 1].techniek.hoe > 0 ? 2 : 1, // ging het nog niet, dan blijf je op makkelijke routes
+      film: tweede && !na && (weekdag(dag) === ZO || TESTWEKEN.includes(w)), // de laatste training van een onderwerp: laat je filmen
+      terug: !TERUG[w] || !kan.length ? null : kan.includes(wil) ? wil : kan[0],
+    };
+  }
+
   // ---- klachten en gewicht
   const oranjeTeLang = (st, dag) => !!st.klacht && verschil(st.klacht.sinds, dag) >= 14;
   function gewichtTip(st, dag) { // drie weken lang niet zwaarder geworden
@@ -356,6 +383,6 @@ const Regels = (() => {
     return gem(nu) - gem(toen) < 0.3;
   }
 
-  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, TYPES, behaald, types, vergelijk, zwakste, cijferrij, testDuw, zetDipPijn, MUSCLE, muscle, rondAf, vulAan, oranjeTeLang, gewichtTip };
+  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, TYPES, behaald, types, vergelijk, zwakste, cijferrij, testDuw, zetDipPijn, MUSCLE, muscle, LESSEN, LESTECH, lesVan, les, rondAf, vulAan, oranjeTeLang, gewichtTip };
 })();
 if (typeof module !== 'undefined') module.exports = Regels;

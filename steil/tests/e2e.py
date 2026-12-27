@@ -116,7 +116,9 @@ def testdag(br, dag='2026-12-27', **kw):
     a = App(br, dag, **kw); a.invullen(); return a
 
 # ---------- de controles ----------
-THEMAS = ['Stille voeten', 'Precies op je tenen', 'Gestrekte armen', 'Heup naar de wand', 'Voeten vast op een overhang', 'Been als tegengewicht', 'Route lezen', 'Hoge voeten', 'Hiel als haak', 'Vaart gebruiken', 'Rustpunten', 'Eindproject']
+TECHNIEKEN = ['Route lezen', 'Stille voeten', 'Precies op je tenen', 'Gestrekte armen', 'Heup naar de wand', 'Voeten vast op een overhang', 'Been als tegengewicht', 'Hoge voeten', 'Vaart gebruiken', 'Hiel als haak', 'Rustpunten']
+LESIDS = ['voeten'] * 2 + ['hangen'] * 2 + ['overhang'] * 2 + ['hoog'] * 2 + ['rust'] + ['vaart'] * 2
+LESSEN = ['Voetenwerk'] * 2 + ['Hangen en draaien'] * 2 + ['Vast op een overhang'] * 2 + ['Hoge voeten'] * 2 + ['Rustig klimmen'] + ['Vaart gebruiken'] * 2 + [None, 'Eindproject']  # per week. Week 12 is wat het minst ging
 def begin(br):
     a = App(br, '2026-12-25')
     eq('voor de start', a.h1(), 'Zondag begin je'); a.foto('01-voor-de-start', True)
@@ -129,9 +131,9 @@ def begin(br):
     a.regel('Alle uitleg'); eq('uitleg', a.h1(), 'Uitleg'); a.foto('05-uitleg', True)
     for t, x in (('Pull-ups', 'kin boven de stang'), ('Dips', 'Pijn voor in je schouder'), ('Push-ups', 'recht als een plank'), ('Split squats', 'Makkelijk: achterste voet op de grond'), ('Vallen', 'gebogen knieën')):
         a.tik(t); waar(f'uitleg {t}', x in a.vel(), a.vel()); a.foto(f'06-uitleg-{t.lower().replace(" ", "-")}'); a.tik('Sluiten')
-    for i, t in enumerate(THEMAS, 1):
+    for i, t in enumerate(TECHNIEKEN, 1):
         a.tik(t, exact=False); waar(f'tekening bij {t}', a.p.locator('dialog .film svg').count() >= 1); a.p.clock.run_for(300)
-        if i in (4, 6, 9): a.foto(f'07-techniek-{i:02d}')
+        if i in (1, 5, 7): a.foto(f'07-techniek-{i:02d}')
         a.tik('Sluiten')
     a.regel('Eten en slapen'); waar('zonder gewicht geen getal', 'Vul op maandag je gewicht in' in a.vel()); a.foto('08-eten'); a.tik('Sluiten'); a.regel('Cijfers'); a.foto('08-cijfers'); a.tik('Sluiten')
     a.regel('Doet er iets pijn?'); a.foto('09-pijn'); a.tik('Sluiten'); eq('vel weer dicht', a.p.locator('dialog').count(), 0)
@@ -145,7 +147,7 @@ def begin(br):
 def rustig(br):
     """Wie minder beweging wil, krijgt stilstaande tekeningen."""
     a = App(br, '2026-12-25', reduced_motion='reduce'); voor = a.p.locator('.tafereel .dyno').inner_html(); a.p.clock.run_for(600); waar('Dyno staat stil', len(voor) > 2000 and a.p.locator('.tafereel .dyno').inner_html() == voor); a.tik('Schema'); a.regel('Alle uitleg'); a.tik('Pull-ups'); eq('begin en eind naast elkaar', a.p.locator('dialog .film.stil svg').count(), 2); a.tik('Sluiten')
-    for t, n in (('Heup naar de wand', 2), ('Route lezen', 1), ('Been als tegengewicht', 2)): a.tik(t); eq(f'{t} stil', a.p.locator('dialog .film svg').count(), n); a.tik('Sluiten')
+    for t, n in (('Heup naar de wand', 2), ('Route lezen', 1), ('Been als tegengewicht', 2)): a.tik(t, exact=False); eq(f'{t} stil', a.p.locator('dialog .film svg').count(), n); a.tik('Sluiten')
     a.dicht()
 
 def installeren(br):
@@ -181,25 +183,26 @@ def eerste_testdag(br):
 
 def gewone_training(br):
     """Lezen, telefoon weg, klimmen, en na afloop vijf keer tikken."""
-    a = eerste_testdag(br); a.dag('2026-12-29'); eq('dinsdag', a.h1(), 'Klimmen en kracht'); eq('vier blokken', a.blokken(), ['Opwarmen', 'Stille voeten', 'Iets moeilijks', 'Kracht']); a.foto('33-training', True)
+    a = eerste_testdag(br); a.dag('2026-12-29'); eq('dinsdag', a.h1(), 'Klimmen en kracht'); eq('vier blokken', a.blokken(), ['Opwarmen', 'Voetenwerk', 'Iets moeilijks', 'Kracht']); waar('de route lezen hoort bij elke training', 'Kijk eerst, klim dan.' in a.tekst(), a.tekst()); a.foto('33-training', True)
     laatste = a.p.locator('.plan li').last.bounding_box(); waar('alles in één keer in beeld', laatste['y'] + laatste['height'] <= a.p.locator('.voet .grijp').first.bounding_box()['y'] + 2, laatste)
     t = a.tekst(); waar('geen klok en geen cijfer', not re.search(r'\d:\d\d|\bnog \d+ min|tot \d|niveau|\bvan een \d', t), t); waar('geen startknop', not a.p.locator('.grijp b', has_text='Start').count())
-    a.regel('Stille voeten'); waar('techniek uitgelegd', all(x in a.vel() for x in ['Hoor je hem landen?', 'Goed als', 'meestal een 4']), a.vel()); a.foto('34-uitleg-techniek'); a.tik('Sluiten')
+    a.regel('Voetenwerk'); waar('techniek uitgelegd', all(x in a.vel() for x in ['Bij de eerste route let je op stille voeten, bij de tweede op je tenen', 'Goed als', 'Route lezen Doe dit voor elke route', 'meestal een 4']) and 'Film' not in a.vel(), a.vel()); a.foto('34-uitleg-techniek')
+    a.tik('Stille voeten'); waar('door naar één techniek', 'Hoor je hem landen?' in a.vel() and 'Aan de beurt in week 1 en 2' in a.vel(), a.vel()); a.foto('34c-stille-voeten'); a.tik('Sluiten'); a.regel('Route lezen'); waar('en naar de route lezen', 'Wijs vanaf de grond aan' in a.vel(), a.vel()); a.tik('Sluiten'); a.tik('Sluiten')
     a.regel('Iets moeilijks'); waar('moeilijk uitgelegd', all(x in a.vel() for x in ['een rechte wand en een overhang', 'Rust een paar minuten', 'twee handen op de bovenste greep', 'meestal een 6']), a.vel()); a.foto('34b-uitleg-moeilijk'); a.tik('Sluiten')
     a.regel('Kracht'); waar('kracht uitgelegd', 'Pull-ups 3 sets van 2' in a.vel(), a.vel()); a.regel('Dips'); waar('sets uitgelegd', 'Doe er 4, rust even, en dat drie keer' in a.vel(), a.vel()); a.tik('Sluiten'); a.tik('Sluiten'); eq('nog niets bewaard', a.st()['bezig'], None)
     # halverwege weg: wat je invulde blijft staan
-    a.greep('Klaar'); eq('eerste vraag', a.h1(), 'Klom je een route zonder je voeten te horen?'); a.foto('41-vraag-techniek'); a.tik('Terug'); eq('zonder antwoord is er niets gebeurd', a.st()['bezig'], None)
-    a.greep('Klaar'); a.greep('Soms'); eq('tweede vraag', a.h1(), 'Haalde je iets wat eerst niet lukte?'); a.foto('42-vraag-moeilijk'); a.tik('Terug'); waar('staat op de kaart', 'Stille voeten soms' in a.tekst(), a.tekst()); a.p.reload(); a.p.wait_for_selector('.plan'); waar('ook na herladen', 'Stille voeten soms' in a.tekst()); a.foto('43-half-ingevuld', True)
-    a.regel('Stille voeten'); a.greep('Ja'); eq('antwoord veranderd en verder waar je was', [a.st()['bezig']['antw'], a.h1()], [{'techniek': 2}, 'Haalde je iets wat eerst niet lukte?']); a.greep('Bijna')
+    a.greep('Klaar'); eq('eerste vraag', a.h1(), 'Zette je je voeten stil en precies neer?'); a.foto('41-vraag-techniek'); a.tik('Terug'); eq('zonder antwoord is er niets gebeurd', a.st()['bezig'], None)
+    a.greep('Klaar'); a.greep('Soms'); eq('tweede vraag', a.h1(), 'Haalde je iets wat eerst niet lukte?'); a.foto('42-vraag-moeilijk'); a.tik('Terug'); waar('staat op de kaart', 'Voetenwerk soms' in a.tekst(), a.tekst()); a.p.reload(); a.p.wait_for_selector('.plan'); waar('ook na herladen', 'Voetenwerk soms' in a.tekst()); a.foto('43-half-ingevuld', True)
+    a.regel('Voetenwerk'); a.greep('Ja'); eq('antwoord veranderd en verder waar je was', [a.st()['bezig']['antw'], a.h1()], [{'techniek': 2}, 'Haalde je iets wat eerst niet lukte?']); a.greep('Bijna')
     eq('derde vraag', a.h1(), 'Haalde je al je sets?'); waar('met wat je zou doen', 'Pull-ups 3 sets van 2' in a.tekst()); a.foto('44-vraag-kracht'); a.greep('Niet alles'); eq('wat niet', a.h1(), 'Wat lukte niet?'); a.foto('45-wat-niet')
     rij = lambda n, k: (a.wakker(), a.p.locator('.perstuk .kaart', has_text=n).get_by_role('button', name=k, exact=True).tap()); rij('Dips', 'Niet alles'); rij('Split squats', 'Niet gedaan'); a.greep('Verder'); a.goed()
-    eq('klaar', a.h1(), 'Training 2 zit erop'); a.foto('51-training-klaar', True); waar('greep op je wand', a.p.locator('.nieuwgreep').count() == 1 and 'Stille voeten: gelukt.' in a.tekst(), a.tekst())
+    eq('klaar', a.h1(), 'Training 2 zit erop'); a.foto('51-training-klaar', True); waar('greep op je wand', a.p.locator('.nieuwgreep').count() == 1 and 'Voetenwerk: gelukt.' in a.tekst(), a.tekst())
     s = a.st(); eq('pull-ups 1 erbij, dips gelijk, split squats gelijk', [s['kracht'][o]['herh'] for o in ('pull', 'dip', 'split')], [3, 4, 8]); t = s['sessies'][-1]
-    eq('bewaard', [t['techniek'], t['moeilijk'], {k: v['uitkomst'] for k, v in t['kracht'].items()}, t['over'], t['na']], [{'week': 1, 'hoe': 2}, 1, {'pull': 'ja', 'dip': 'minder', 'pushextra': 'ja'}, ['split'], {'kleur': 'groen'}]); waar('minder sets uitgelegd', 'Een set minder, maar per set één meer' in a.tekst() and 'Nog een keer hetzelfde' in a.tekst(), a.tekst())
+    eq('bewaard', [t['techniek'], t['moeilijk'], {k: v['uitkomst'] for k, v in t['kracht'].items()}, t['over'], t['na']], [{'week': 1, 'les': 'voeten', 'hoe': 2}, 1, {'pull': 'ja', 'dip': 'minder', 'pushextra': 'ja'}, ['split'], {'kleur': 'groen'}]); waar('minder sets uitgelegd', 'Een set minder, maar per set één meer' in a.tekst() and 'Nog een keer hetzelfde' in a.tekst(), a.tekst())
     a.tik('Er klopt iets niet'); eq('weer open', [len(a.st()['sessies']), a.h1()], [1, 'Klimmen en kracht']); a.regel('Kracht'); a.greep('Makkelijk'); eq('je vingers komen opnieuw', a.vraag(), 'na'); a.goed(); eq('opnieuw klaar', [len(a.st()['sessies']), a.st()['kracht']['dip']['herh']], [2, 6])
-    a.greep('Klaar'); a.tik('Voortgang'); a.foto('52-voortgang', True); waar('voortgang begint met techniek', a.tekst().index('Stille voeten') < a.tekst().index('Pull-ups') < a.tekst().index('Je niveau'), a.tekst()); waar('per training hoe het ging', 'Dinsdag gelukt' in a.tekst(), a.tekst())
+    a.greep('Klaar'); a.tik('Voortgang'); a.foto('52-voortgang', True); waar('voortgang begint met techniek', a.tekst().index('Voetenwerk') < a.tekst().index('Pull-ups') < a.tekst().index('Je niveau'), a.tekst()); waar('per training hoe het ging', 'Dinsdag gelukt' in a.tekst(), a.tekst())
     a.regel('Je niveau'); a.foto('52b-niveau'); a.tik('Een 6'); eq('cijfer zelf aangepast', a.st()['klimniveau'], 6)
-    a.wakker(); a.p.locator('.logwand button').first.tap(); a.foto('53-logboek'); waar('logboek', all(x in a.vel() for x in ['Stille voeten gelukt', 'Iets moeilijks bijna gehaald', '3 sets van 4 makkelijk']), a.vel()); a.tik('Sluiten')
+    a.wakker(); a.p.locator('.logwand button').first.tap(); a.foto('53-logboek'); waar('logboek', all(x in a.vel() for x in ['Voetenwerk gelukt', 'Iets moeilijks bijna gehaald', '3 sets van 4 makkelijk']), a.vel()); a.tik('Sluiten')
     a.dag('2026-12-31'); eq('donderdag rust', a.h1(), 'Rustdag'); waar('volgende is zondag', 'Klimmen en kracht Zondag' in a.tekst(), a.tekst()); a.dag('2027-01-03'); waar('zondag een slab', 'een slab en een overhang' in a.tekst()); eq('vijf tikken', a.invullen(), ['techniek', 'hard', 'kracht', 'na']); a.dicht()
 
 def vragen(br):
@@ -220,16 +223,16 @@ def vragen(br):
 def noteren(br):
     """Tijdens het klimmen: een route die lukte meteen noteren, met het type en het cijfer erbij."""
     a = testdag(br); s0 = a.st(); a.dicht(); nieuw = lambda dag='2026-12-29', s=s0: App(br, dag, s); noot = lambda: (a.st()['bezig'] or {}).get('noot')
-    a = nieuw(); a.greep('Route gelukt'); eq('het vel', a.vel(), 'Wat lukte er? Stille voeten Goed als je een hele route klimt zonder je voeten te horen. Iets moeilijks Cijfer 4 5 6 7 8 Rechte wand een 6 Overhang een 6 Slab een 6 Dynamisch een 6 Twijfel je? Kies wat hem moeilijk maakte.'); a.foto('90-noteer')
+    a = nieuw(); a.greep('Route gelukt'); eq('het vel', a.vel(), 'Wat lukte er? Voetenwerk Goed als je een hele route klimt zonder je voeten te horen. Iets moeilijks Cijfer 4 5 6 7 8 Rechte wand een 6 Overhang een 6 Slab een 6 Dynamisch een 6 Twijfel je? Kies wat hem moeilijk maakte.'); a.foto('90-noteer')
     a.tik('Cijfer 7'); eq('een ander cijfer geldt voor alle vier', [a.klaargezet(), a.p.locator('.cijferrij [aria-pressed=true]').inner_text()], ['7777', '7']); a.tik('Cijfer 7'); eq('nog een keer tikken zet het terug', [a.klaargezet(), a.p.locator('.cijferrij [aria-pressed=true]').count()], ['6666', 0])
     b = a.p.locator('.typekeus button', has_text='Overhang').bounding_box(); x, y = b['x'] + 40, b['y'] + 30; a.wakker(); a.p.touchscreen.tap(x, y); a.p.touchscreen.tap(x, y); a.p.touchscreen.tap(x, y)
     eq('drie keer snel tikken is één route', [noot(), a.p.locator('dialog').count()], [{'routes': [{'t': 'steil', 'c': 6}]}, 0]); eq('Dyno juicht', a.h1(), 'Lekker, gehaald!'); waar('je ziet wat er staat', 'Overhang, een 6.' in a.tekst() and 'Iets moeilijks 1 gehaald' in a.tekst(), a.tekst()); a.foto('91-gehaald', True)
     a.p.clock.run_for(4000); eq('daarna weer je training', a.h1(), 'Klimmen en kracht'); a.dag('2026-12-29'); waar('ook na opnieuw openen', 'Iets moeilijks 1 gehaald' in a.tekst(), a.tekst())
     a.greep('Route gelukt'); a.soort('Overhang', 7); waar('hoger dan je ooit noteerde', 'Overhang, een 7: record!' in a.tekst(), a.tekst()); a.greep('Route gelukt'); eq('je vorige cijfer van dat type staat klaar', a.klaargezet(), '6766'); a.soort('Slab', 5); waar('lager is geen record', 'Slab, een 5.' in a.tekst(), a.tekst())
-    a.greep('Route gelukt'); a.regel('Stille voeten'); eq('techniek gelukt', a.h1(), 'Lekker, gelukt!'); waar('op je kaart', 'Stille voeten gelukt' in a.tekst() and 'Iets moeilijks 3 gehaald' in a.tekst(), a.tekst())
+    a.greep('Route gelukt'); a.regel('Voetenwerk'); eq('techniek gelukt', a.h1(), 'Lekker, gelukt!'); waar('op je kaart', 'Voetenwerk gelukt' in a.tekst() and 'Iets moeilijks 3 gehaald' in a.tekst(), a.tekst())
     a.greep('Route gelukt'); a.foto('92-genoteerd'); a.tik('Haal weg: Overhang 7'); eq('verkeerd getikt haal je weg', noot(), {'routes': [{'t': 'steil', 'c': 6}, {'t': 'slab', 'c': 5}], 'techniek': 1}); waar('de kaart erachter ook', 'Iets moeilijks 2 gehaald' in a.tekst()); a.tik('Sluiten')
-    eq('na afloop alleen wat je niet noteerde', a.invullen(), ['kracht', 'na']); s = a.st()['sessies'][-1]; eq('in je training', [s['techniek'], s['moeilijk'], s['gehaald']], [{'week': 1, 'hoe': 2}, 2, [{'t': 'steil', 'c': 6}, {'t': 'slab', 'c': 5}]]); waar('op het eindscherm', 'Stille voeten: gelukt. Je haalde 2 moeilijke routes. Overhang een 6 Slab een 5' in a.tekst(), a.tekst()); a.foto('93-klaar', True)
-    a.tik('Er klopt iets niet'); waar('wat je noteerde telt als ingevuld', 'Stille voeten gelukt Iets moeilijks gehaald' in a.tekst(), a.tekst()); a.regel('Iets moeilijks'); a.tik('Haal weg: Overhang 6'); a.tik('Haal weg: Slab 5'); a.tik('Sluiten'); eq('weggehaald, dan vraagt hij het weer', a.invullen(hard='Bijna'), ['hard', 'na']); a.greep('Klaar'); a.dicht()
+    eq('na afloop alleen wat je niet noteerde', a.invullen(), ['kracht', 'na']); s = a.st()['sessies'][-1]; eq('in je training', [s['techniek'], s['moeilijk'], s['gehaald']], [{'week': 1, 'les': 'voeten', 'hoe': 2}, 2, [{'t': 'steil', 'c': 6}, {'t': 'slab', 'c': 5}]]); waar('op het eindscherm', 'Voetenwerk: gelukt. Je haalde 2 moeilijke routes. Overhang een 6 Slab een 5' in a.tekst(), a.tekst()); a.foto('93-klaar', True)
+    a.tik('Er klopt iets niet'); waar('wat je noteerde telt als ingevuld', 'Voetenwerk gelukt Iets moeilijks gehaald' in a.tekst(), a.tekst()); a.regel('Iets moeilijks'); a.tik('Haal weg: Overhang 6'); a.tik('Haal weg: Slab 5'); a.tik('Sluiten'); eq('weggehaald, dan vraagt hij het weer', a.invullen(hard='Bijna'), ['hard', 'na']); a.greep('Klaar'); a.dicht()
     # per ongeluk getikt, en verder niets gedaan
     a = nieuw(); a.greep('Route gelukt'); a.soort('Slab'); a.greep('Route gelukt'); a.tik('Haal weg: Slab 6'); a.tik('Sluiten'); eq('niets over', a.st()['bezig'], None); waar('je kunt weer kiezen', 'Lukt het niet helemaal?' in a.tekst())
     # wel genoteerd, niet afgemaakt
@@ -238,7 +241,7 @@ def noteren(br):
     a = nieuw(); a.greep('Klaar'); a.greep('Soms'); a.greep('Ja'); eq('welke dan', a.h1(), 'Wat voor route was het?'); a.foto('94-welke'); a.tik('Terug'); eq('terug naar de vraag', a.h1(), 'Haalde je iets wat eerst niet lukte?'); a.greep('Ja'); a.soort('Dynamisch', 5); eq('door naar kracht', a.vraag(), 'kracht'); a.greep('Ja'); a.goed(); eq('bewaard', [a.st()['sessies'][-1]['gehaald'], a.st()['sessies'][-1]['moeilijk']], [[{'t': 'dyn', 'c': 5}], 2]); waar('in een zin', 'Je haalde een 5 met een sprong.' in a.tekst(), a.tekst()); a.dicht()
     a = nieuw(); a.greep('Klaar'); a.greep('Soms'); a.greep('Ja'); a.tik('Weet ik niet meer'); a.greep('Ja'); a.goed(); eq('zonder type telt hij ook', [a.st()['sessies'][-1].get('gehaald'), a.st()['sessies'][-1]['moeilijk']], [None, 2]); a.dicht()
     # een extra training op de dag na je testdag, als week 1 nog niet begonnen is
-    s = json.loads(json.dumps(s0)); s['sessies'][0]['datum'] = s['start'] = '2026-12-26'; a = nieuw('2026-12-27', s); a.regel('Toch trainen'); a.p.locator('dialog .regel', has_text='Klimmen en kracht').tap(); a.greep('Route gelukt'); a.foto('95a-voor-week-1'); a.regel('Stille voeten'); a.greep('Route gelukt'); a.soort('Overhang'); waar('noteren voor week 1', 'Stille voeten gelukt' in a.tekst() and 'Iets moeilijks 1 gehaald' in a.tekst(), a.tekst()); eq('en afronden', a.invullen(), ['kracht', 'na']); eq('bewaard', a.st()['sessies'][-1]['gehaald'], [{'t': 'steil', 'c': 6}]); a.dicht()
+    s = json.loads(json.dumps(s0)); s['sessies'][0]['datum'] = s['start'] = '2026-12-26'; a = nieuw('2026-12-27', s); a.regel('Toch trainen'); a.p.locator('dialog .regel', has_text='Klimmen en kracht').tap(); a.greep('Route gelukt'); a.foto('95a-voor-week-1'); a.regel('Voetenwerk'); a.greep('Route gelukt'); a.soort('Overhang'); waar('noteren voor week 1', 'Voetenwerk gelukt' in a.tekst() and 'Iets moeilijks 1 gehaald' in a.tekst(), a.tekst()); eq('en afronden', a.invullen(), ['kracht', 'na']); eq('bewaard', a.st()['sessies'][-1]['gehaald'], [{'t': 'steil', 'c': 6}]); a.dicht()
     # testdag: de eerste keer je hoogste cijfer, daarna je pogingen
     a = App(br, '2026-12-27'); a.greep('Route gelukt'); a.tik('Een 4'); waar('een 4', 'Steeds iets moeilijker een 4' in a.tekst(), a.tekst()); a.greep('Route gelukt'); a.foto('95-cijfer'); a.tik('Een 5'); eq('niet nog eens gevraagd', a.invullen(), ['pulltest', 'krachttest', 'na']); eq('hoogste cijfer', a.st()['klimniveau'], 5); a.dicht()
     a = App(br, '2027-01-24', TESTDAG2); a.greep('Route gelukt'); a.foto('96-pogingen'); a.tik('Overhang: 2'); eq('gehaald', a.h1(), 'Gehaald!'); waar('in 2', 'Overhang in 2.' in a.tekst() and 'Drie routes van een 5 1 van 3' in a.tekst(), a.tekst()); a.foto('97-testdag', True)
@@ -247,9 +250,9 @@ def noteren(br):
     for w in ('Rechte wand', 'Overhang', 'Slab'): a.greep('Route gelukt'); a.tik(f'{w}: 1')
     eq('alle drie genoteerd', a.invullen(), ['pulltest', 'krachttest', 'na']); eq('alles in één keer: een cijfer hoger', a.st()['klimniveau'], 6); a.greep('Klaar'); a.tik('Voortgang'); waar('de testdag telt per type mee', 'Rechte wand een 5 1 route gehaald' in a.tekst(), a.tekst()); a.dicht()
     # andere trainingen
-    a = nieuw(); a.tik('Lukt het niet helemaal?'); a.regel('Kort klimmen'); a.greep('Route gelukt'); waar('zonder techniek van de week', 'Stille voeten' not in a.vel() and a.klaargezet() == '5555', a.vel()); a.soort('Slab'); eq('korte training', a.invullen(), ['kracht', 'na']); waar('gewone route', 'Je haalde een 5 op een slab.' in a.tekst() and 'moeilijk' not in a.st()['sessies'][-1], a.tekst()); a.dicht()
+    a = nieuw(); a.tik('Lukt het niet helemaal?'); a.regel('Kort klimmen'); a.greep('Route gelukt'); waar('zonder techniek van de week', 'Voetenwerk' not in a.vel() and a.klaargezet() == '5555', a.vel()); a.soort('Slab'); eq('korte training', a.invullen(), ['kracht', 'na']); waar('gewone route', 'Je haalde een 5 op een slab.' in a.tekst() and 'moeilijk' not in a.st()['sessies'][-1], a.tekst()); a.dicht()
     a = nieuw(); a.tik('Lukt het niet helemaal?'); a.regel('Kracht thuis'); eq('thuis valt er niets te noteren', a.p.locator('.grijp').count(), 1); a.dicht()
-    a = nieuw(); a.regel('Doet er iets pijn?'); a.p.locator('.stop.oranje').tap(); a.tik('Vingers'); a.greep('Rustig aan'); a.greep('Route gelukt'); eq('gevoelig: alleen je techniek', a.vel(), 'Wat lukte er? Stille voeten Goed als je een hele route klimt zonder je voeten te horen.'); a.dicht()
+    a = nieuw(); a.regel('Doet er iets pijn?'); a.p.locator('.stop.oranje').tap(); a.tik('Vingers'); a.greep('Rustig aan'); a.greep('Route gelukt'); eq('gevoelig: alleen je techniek', a.vel(), 'Wat lukte er? Voetenwerk Goed als je een hele route klimt zonder je voeten te horen.'); a.dicht()
     vol = lambda d, w, l: {'id': d, 'datum': d, 'soort': 'vol', 'week': w, 'over': [], 'kracht': {}, 'routes': [], 'techniek': {'week': w, 'hoe': 2}, 'moeilijk': 2, 'gehaald': [{'t': x, 'c': c} for x, c in l]}
     toets = {'id': 't8', 'datum': '2027-02-21', 'soort': 'test', 'week': 8, 'over': [], 'kracht': {}, 'routes': [], 'test': {'pull': 6, 'dip': 7, 'split': 'stap2', 'cijfer': 5, 'wanden': {'recht': 1, 'steil': 2, 'slab': 0}}}
     s = json.loads(json.dumps(s0)); s['sessies'] += [toets]; a = nieuw('2027-02-23', s); eq('rustweek: niets te noteren', a.p.locator('.grijp').count(), 1); a.dicht()
@@ -277,6 +280,32 @@ def noteren(br):
     a = straks('2027-01-19', (('2027-01-10', 2), ('2027-01-12', 3), ('2027-01-17', 3))); waar('na de testdag', 'Zondag weer.' in a.tekst() and 'Dinsdag 26 januari doe je Eerst een slab Daar valt nu het meest te winnen. Pull-ups' in a.tekst() and re.search(r'Pull-ups 3 sets van', a.tekst()), a.tekst()); a.foto('9f-na-de-testdag', True); a.dicht()
     a = straks('2027-02-09', (('2027-01-31', 5), ('2027-02-02', 6), ('2027-02-07', 6)), dict(toets, id='t4', datum='2027-01-24', week=4)); waar('eerst een donderdag voor de lol', 'Donderdag weer.' in a.tekst() and 'Zondag doe je Eerst een slab' in a.tekst(), a.tekst()); a.dicht()
     a = straks('2027-02-16', (('2027-02-07', 6), ('2027-02-09', 7), ('2027-02-14', 7)), dict(toets, id='t4', datum='2027-01-24', week=4)); waar('in de rustweek niets moeilijks, dus ook geen type', 'Dinsdag 23 februari doe je Pull-ups' in a.tekst() and 'Eerst een slab' not in a.tekst(), a.tekst()); a.dicht()
+
+def techniek(br):
+    """Twee weken per techniek: eerst makkelijk, dan iets moeilijker, en wat je al kunt komt terug."""
+    basis = json.loads(json.dumps(TESTDAG2)); basis['sessies'] = basis['sessies'][:1]
+    vol = lambda d, w, hoe, les=None: {'id': d, 'datum': d, 'soort': 'vol', 'week': w, 'over': [], 'kracht': {}, 'routes': [], 'techniek': dict({'week': w, 'hoe': hoe}, **({'les': les} if les else {})), 'moeilijk': 1}
+    def met(dag, *l, **extra): return App(br, dag, dict(basis, sessies=basis['sessies'] + list(l), **extra))
+    v1, v2 = vol('2026-12-29', 1, 1, 'voeten'), vol('2027-01-03', 1, 2, 'voeten')
+    a = met('2027-01-05', v1, v2); waar('week 2: iets moeilijker, en ook bij je moeilijke routes', all(x in a.tekst() for x in ['Twee iets moeilijkere routes, weer een paar keer.', 'Denk ook nu aan stille voeten.']) and 'Film' not in a.tekst(), a.tekst()); a.foto('110-tweede-week', True)
+    a.regel('Voetenwerk'); waar('allebei tegelijk', all(x in a.vel() for x in ['Nu allebei tegelijk.', 'Neem dan een makkelijkere route.', 'meestal een 5']), a.vel()); a.tik('Sluiten'); a.regel('Iets moeilijks'); waar('ook in de uitleg', 'Denk ook nu aan stille voeten.' in a.vel(), a.vel()); a.dicht()
+    a = met('2027-01-05', v1, vol('2027-01-03', 1, 0, 'voeten')); waar('lukte het nog niet: nog een keer makkelijk', 'Klim twee makkelijke routes een paar keer, steeds iets netter.' in a.tekst() and 'Denk ook nu' not in a.tekst(), a.tekst()); a.dicht()
+    a = met('2027-01-10', v1, v2); waar('de laatste keer film je', 'Twee iets moeilijkere routes, weer een paar keer. Film één poging.' in a.tekst(), a.tekst()); a.regel('Voetenwerk'); waar('uitleg bij het filmen', 'Film één poging en kijk hem meteen terug.' in a.vel(), a.vel()); a.maat('filmen'); a.foto('111-filmen'); a.dicht()
+    a = met('2027-01-12', v1, v2); eq('week 3: iets nieuws', a.blokken()[1], 'Hangen en draaien'); waar('en je voeten komen terug', 'En vier heel makkelijke routes. Herhaal: stille voeten.' in a.tekst(), a.tekst()); a.foto('112-week-3', True)
+    a.regel('Opwarmen'); a.regel('Herhaal: stille voeten'); waar('met uitleg', 'Hoor je hem landen?' in a.vel(), a.vel()); a.tik('Sluiten'); a.tik('Sluiten'); a.greep('Klaar'); eq('de vraag erbij', a.h1(), 'Klom je met gestrekte armen en je heup naar de wand?'); a.maat('vraag met twee films'); a.foto('113-vraag'); a.dicht()
+    a = met('2027-01-12', v1, v2); a.tik('Lukt het niet helemaal?'); a.regel('Kort klimmen'); waar('een korte training houdt je techniek erin', 'Denk aan gestrekte armen.' in a.tekst(), a.tekst()); a.dicht()
+    # rustig aan: dan blijft het makkelijk, zonder filmen
+    a = met('2027-01-10', v1, v2, klacht={'waar': ['vingers'], 'sinds': '2027-01-09'}); waar('gevoelig: geen moeilijkere routes', 'Klim rustig. Alleen grote grepen, op een rechte wand.' in a.tekst() and 'Film' not in a.tekst(), a.tekst()); a.regel('Voetenwerk'); waar('ook in de uitleg', 'Film' not in a.vel() and 'Bij de eerste route' in a.vel(), a.vel()); a.dicht()
+    # week 12 hangt af van hoe het ging
+    ging = {1: 2, 2: 2, 3: 0, 4: 1, 5: 2, 6: 2, 7: 2, 8: 2, 10: 2, 11: 2}; toets = lambda d, w: {'id': d, 'datum': d, 'soort': 'test', 'week': w, 'over': [], 'kracht': {}, 'routes': [], 'test': {'pull': 6, 'dip': 7, 'split': 'stap2', 'cijfer': 5, 'wanden': {'recht': 1, 'steil': 2, 'slab': 0}}}
+    import datetime; di = lambda w: (datetime.date(2026, 12, 29) + datetime.timedelta(days=7 * (w - 1))).isoformat(); lang = sorted([vol(di(w), w, h, LESIDS[w - 1]) for w, h in ging.items()] + [toets('2027-01-24', 4), toets('2027-02-21', 8)], key=lambda s: s['datum'])
+    a = met(di(12), *lang); eq('week 12: wat het minst ging', a.blokken()[1], 'Hangen en draaien'); a.regel('Hangen en draaien'); waar('met waarom', 'Dit ging tot nu toe het minst, dus je doet het nog een keer.' in a.vel(), a.vel()); a.maat('week 12'); a.tik('Sluiten'); a.tik('Voortgang'); a.foto('114-voortgang', True); waar('alles bij elkaar per onderwerp', 'Hangen en draaien 2 keer geoefend, laatst: soms' in a.tekst(), a.tekst()); a.dicht()
+    # het schema laat zien wat er komt
+    a = met('2026-12-29'); a.tik('Schema'); waar('twee weken', 'Techniek van week 1 en 2 Voetenwerk Stille voeten, precies op je tenen.' in a.tekst(), a.tekst()); a.wakker(); a.p.locator('.latten button').nth(11).tap(); waar('week 12 staat nog open', 'Techniek van week 12 Nog een keer' in a.tekst(), a.tekst()); a.p.locator('.themakaart').tap(); waar('Steil kiest', 'Steil kiest hem voor je' in a.vel(), a.vel()); a.maat('nog een keer'); a.dicht()
+    # donderdag: iets extra's
+    a = met('2027-02-04', v1, v2, vol('2027-02-02', 6, 1, 'overhang')); eq('donderdag', a.blokken(), ['Opwarmen', 'Klimmen']); waar('niets te herhalen', 'Herhaal' not in a.tekst(), a.tekst()); a.regel('Klimmen'); a.regel('Hiel als haak'); waar('let op je knie', 'Haal je hiel eraf' in a.vel(), a.vel()); a.dicht()
+    # een telefoon met trainingen uit de tijd van één techniek per week
+    a = met('2027-02-23', vol(di(1), 1, 1), vol(di(2), 2, 2), vol(di(7), 7, 2), toets('2027-02-21', 8)); a.tik('Voortgang'); waar('oude trainingen houden hun naam', 'Route lezen Dinsdag gelukt' in a.tekst() and 'Voetenwerk 2 keer geoefend, laatst: gelukt' in a.tekst(), a.tekst()); a.regel('Route lezen'); waar('en hun uitleg', 'Wijs vanaf de grond aan' in a.vel(), a.vel()); a.tik('Sluiten'); a.wakker(); a.p.locator('.logwand .regel').last.tap(); a.dicht()
 
 def muscle(br):
     """Op weg naar een muscle-up, en dips als opdrukken pijn doet."""
@@ -306,7 +335,7 @@ def anders(br):
     a = nieuw(); a.tik('Lukt het niet helemaal?'); a.regel('Kort klimmen'); eq('korter', [a.h1(), a.blokken()], ['Korte training', ['Opwarmen', 'Klimmen', 'Kracht']]); eq('ingevuld', a.invullen(), ['kracht', 'na']); waar('korte training houdt het doel vast', 'dit was een korte training' in a.tekst(), a.tekst()); a.foto('59-na-kort', True); a.dicht()
     # toch trainen op een rustdag, ook voordat week 1 begint
     a = nieuw('2026-12-28'); a.regel('Toch trainen'); a.foto('59b-toch-trainen'); a.p.locator('dialog .regel', has_text='Klimmen voor de lol').tap(); eq('voor de lol', [a.h1(), a.blokken()], ['Klimmen voor de lol', ['Opwarmen', 'Klimmen']]); eq('alleen je vingers', a.invullen(), ['na']); eq('bewaard', a.st()['sessies'][-1]['soort'], 'lol'); a.dicht()
-    a = nieuw('2026-12-28', dict(s0, basis='2027-01-04')); a.regel('Toch trainen'); a.p.locator('dialog .regel', has_text='Klimmen en kracht').tap(); a.invullen(); a.greep('Klaar'); a.tik('Voortgang'); waar('een extra training voor week 1 telt bij de eerste techniek', 'Stille voeten Maandag soms' in a.tekst(), a.tekst()); a.dicht()
+    a = nieuw('2026-12-28', dict(s0, basis='2027-01-04')); a.regel('Toch trainen'); a.p.locator('dialog .regel', has_text='Klimmen en kracht').tap(); a.invullen(); a.greep('Klaar'); a.tik('Voortgang'); waar('een extra training voor week 1 telt bij de eerste techniek', 'Voetenwerk Maandag soms' in a.tekst(), a.tekst()); a.dicht()
     # kracht niet gedaan: woensdag thuis
     a = nieuw(); a.greep('Klaar'); a.greep('Ja'); a.greep('Ja'); eq('je zei net dat het lukte', a.p.get_by_role('button', name='Niet gedaan').count(), 0); a.tik('Weet ik niet meer'); a.tik('Niet gedaan'); a.goed(); eq('gestopt', a.p.locator('.klaar').count(), 1); eq('kracht overgeslagen', a.st()['sessies'][-1]['over'], ['pull', 'dip', 'pushextra', 'split']); a.greep('Klaar')
     a.dag('2026-12-30'); waar('kracht staat open', 'push-ups en split squats nog open' in a.tekst(), a.tekst()); a.foto('60-kracht-open', True); a.tik('Nu doen'); eq('kracht thuis', a.h1(), 'Kracht thuis'); a.invullen(); eq('ingehaald', sorted(a.st()['sessies'][-1]['kracht']), ['push', 'split']); a.dicht()
@@ -320,7 +349,7 @@ def anders(br):
     # morgen afzeggen vanaf Vandaag
     a = nieuw('2026-12-28'); a.regel('Klimmen en kracht'); a.tik('Dan kan ik niet'); waar('zegt wat er dan gebeurt', 'Morgen staat uit. Je kunt donderdag klimmen.' in a.p.locator('.meld').inner_text(), a.p.locator('.meld').inner_text()); a.dicht()
     # iets gevoelig: het plan past zich aan tot je zegt dat het weer goed is
-    a = nieuw(); a.regel('Doet er iets pijn?'); a.foto('65-vingers', True); a.p.locator('.stop.oranje').tap(); a.foto('65b-gevoelig', True); a.greep('Rustig aan'); waar('eerst een plek kiezen', 'Kies eerst' in a.tekst()); a.tik('Vingers'); a.greep('Rustig aan'); eq('niets moeilijks', a.blokken(), ['Opwarmen', 'Stille voeten', 'Kracht']); waar('zonder pull-ups, met grote grepen', 'Pull-ups' not in a.tekst() and 'Alleen grote grepen' in a.tekst(), a.tekst()); a.foto('66-rustig', True)
+    a = nieuw(); a.regel('Doet er iets pijn?'); a.foto('65-vingers', True); a.p.locator('.stop.oranje').tap(); a.foto('65b-gevoelig', True); a.greep('Rustig aan'); waar('eerst een plek kiezen', 'Kies eerst' in a.tekst()); a.tik('Vingers'); a.greep('Rustig aan'); eq('niets moeilijks', a.blokken(), ['Opwarmen', 'Voetenwerk', 'Kracht']); waar('zonder pull-ups, met grote grepen', 'Pull-ups' not in a.tekst() and 'Alleen grote grepen' in a.tekst(), a.tekst()); a.foto('66-rustig', True)
     eq('invullen', a.invullen(na=('oranje', 'Vingers')), ['techniek', 'kracht', 'na']); waar('ook op het eindscherm', 'je volgende training is rustig' in a.tekst(), a.tekst()); a.greep('Klaar'); a.dag('2027-01-03'); waar('zondag nog steeds', 'Je vingers waren gevoelig' in a.tekst()); a.dag('2027-01-12'); waar('na twee weken een fysiotherapeut', 'Ga er een keer mee naar een fysiotherapeut' in a.tekst(), a.tekst()); a.tik('Het is weer goed'); waar('weer gewoon', 'Iets moeilijks' in a.tekst() or 'rustig' in a.tekst()); eq('klacht weg', a.st()['klacht'], None); a.dicht()
     # niet goed
     a = nieuw(); eq('na afloop pijn', a.invullen(na=('rood', 'Vingers'))[-1], 'na'); waar('geen feest, wel wat je doet', 'Stop met klimmen. Laat een fysiotherapeut of huisarts' in a.tekst() and not a.p.locator('.confetti').count(), a.tekst()); a.foto('66b-pijn-klaar', True); a.greep('Klaar'); eq('rood', a.h1(), 'Even niet klimmen'); a.foto('67-even-niet', True); a.dag('2027-01-05'); eq('blijft staan', a.h1(), 'Even niet klimmen'); a.tik('Het is weer goed'); eq('terug: kort', a.h1(), 'Korte training'); waar('uitleg bij terug', 'net terug' in a.tekst()); a.dicht()
@@ -370,6 +399,9 @@ def hele_schema(br):
             onder = a.p.locator('.plan li').last.bounding_box(); waar(f'{dag} alles in één keer in beeld', onder['y'] + onder['height'] <= a.p.locator('.voet .grijp').first.bounding_box()['y'] + 2, onder)
             if dag in ('2027-02-07', '2027-03-23', '2027-01-24'): a.foto(f'71-vandaag-{dag}', True)
             if 'Iets moeilijks' in bl: waar(f'{dag} wanden', ('een rechte wand en een overhang' in t or 'een slab en een overhang' in t) if dag <= '2027-01-24' or d.weekday() == 6 else 'niet lukken, op een overhang' in t, t)
+            week = (d - datetime.date(2026, 12, 28)).days // 7 + 1
+            if d.weekday() in (1, 6) and week > 0 and 'Klimmen en kracht' in kop: waar(f'{dag} techniek van week {week}', (LESSEN[week - 1] or bl[1]) == bl[1] and bl[1] in LESSEN, bl); waar(f'{dag} filmen', ('Film één poging.' in t) == ((d.weekday(), week) in ((6, 2), (1, 4), (6, 6), (1, 8), (6, 11), (6, 12))), t)
+            if week > 3 and kop in ('Klimmen en kracht', 'Testdag'): waar(f'{dag} iets komt terug', 'Herhaal: ' in t, t)
             if half: waar(f'{dag} rustweek: niets moeilijks', 'Iets moeilijks' not in bl, bl)
             v = a.invullen(techniek=['Nog niet', 'Soms', 'Ja'][n % 3], hard=['Nog niet', 'Bijna', 'Ja'][n % 3], kracht=['Ja', 'Makkelijk'][n % 2], maat=dag); s = a.st(); soort = s['sessies'][-1]['soort']; soorten[soort] = soorten.get(soort, 0) + 1
             waar(f'{dag} hooguit vier vragen', 1 <= len(v) <= 4, v); waar(f'{dag} afgerond', s['bezig'] is None and s['sessies'][-1]['datum'] == dag, kop)
@@ -377,7 +409,7 @@ def hele_schema(br):
         if training or kop != 'Rustdag': n += 1
         d += datetime.timedelta(days=1)
     s = a.st(); print('hele schema:', soorten, 'cijfer', s['klimniveau'], {k: v and [v['modus'], v['herh'], v['kg']] for k, v in s['kracht'].items()})
-    eq('dertien weken klaar', a.h1(), '13 weken klaar'); a.foto('73-klaar', True); a.greep('Je voortgang'); a.foto('74-voortgang-na-13-weken', True); a.tik('Laat alles zien'); waar('alle trainingen in de lijst', a.p.locator('.logwand button').count() == len(s['sessies'])); a.tik('Alle technieken'); waar('alle geoefende technieken', a.p.locator('.techprent').count() >= 11, a.p.locator('.techprent').count()); a.tik('Schema'); a.foto('75-schema-week-13', True)
+    eq('dertien weken klaar', a.h1(), '13 weken klaar'); a.foto('73-klaar', True); a.greep('Je voortgang'); a.foto('74-voortgang-na-13-weken', True); a.tik('Laat alles zien'); waar('alle trainingen in de lijst', a.p.locator('.logwand button').count() == len(s['sessies'])); a.tik('Alle technieken'); waar('alle geoefende technieken', a.p.locator('.techprent').count() >= 6, a.p.locator('.techprent').count()); a.tik('Schema'); a.foto('75-schema-week-13', True)
     waar('vier testdagen', soorten.get('test') == 4, soorten); a.dicht()
 
 def aapje(br):
@@ -410,7 +442,7 @@ def klein(br):
         a = App(br, '2026-12-25', w=w, h=h); a.maat(f'{w} voor de start'); a.dag('2026-12-27'); a.foto(f'76-{w}-testdag', True); a.invullen(maat=f'{w} testdag'); eq(f'{w} klaar', a.h1(), 'Je schema is klaar'); a.foto(f'77-{w}-klaar'); a.greep('Klaar'); a.maat(f'{w} klaar voor vandaag'); a.tik('Schema'); a.maat(f'{w} schema'); a.tik('Voortgang'); a.maat(f'{w} voortgang')
         a.dag('2026-12-29'); a.foto(f'78-{w}-training', True)
         if h > 800: waar(f'{w} alles in één keer in beeld', a.p.locator('.plan li').last.bounding_box()['y'] + a.p.locator('.plan li').last.bounding_box()['height'] < a.p.locator('.voet .grijp').first.bounding_box()['y'])
-        for b in ('Opwarmen', 'Stille voeten', 'Iets moeilijks', 'Kracht'): a.regel(b); a.maat(f'{w} uitleg {b}'); a.tik('Sluiten')
+        for b in ('Opwarmen', 'Voetenwerk', 'Iets moeilijks', 'Kracht'): a.regel(b); a.maat(f'{w} uitleg {b}'); a.tik('Sluiten')
         a.greep('Route gelukt'); a.foto(f'79-{w}-noteer'); a.soort('Dynamisch'); a.foto(f'79-{w}-gehaald', True); a.greep('Route gelukt'); a.soort('Rechte wand', 7); a.greep('Route gelukt'); a.maat(f'{w} genoteerd'); a.tik('Haal weg: Dynamisch 6'); a.tik('Haal weg: Rechte wand 7'); a.tik('Sluiten')
         a.greep('Klaar'); a.foto(f'79-{w}-vraag'); a.greep('Soms'); a.greep('Bijna'); a.foto(f'79-{w}-kracht'); a.greep('Niet alles'); a.foto(f'79-{w}-wat-niet'); a.greep('Verder'); a.goed(); a.foto(f'80-{w}-klaar', True); a.greep('Klaar'); a.dicht()
         s = json.loads(json.dumps(TESTDAG2)); s['sessies'][1]['gehaald'] = [{'t': t, 'c': c} for t, c in (('steil', 6), ('steil', 7), ('steil', 7), ('slab', 4), ('slab', 4), ('slab', 4), ('recht', 7), ('recht', 6))]; a = App(br, '2027-01-26', s | {'sessies': s['sessies'] + [{'id': 't2', 'datum': '2027-01-24', 'soort': 'test', 'week': 4, 'over': [], 'kracht': {}, 'routes': [], 'test': {'pull': 5}}]}, w=w, h=h)
@@ -424,7 +456,7 @@ TESTDAG2 = {'v': 1, 'gemaakt': '2026-12-25', 'start': '2026-12-27', 'basis': '20
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path=os.environ.get('CHROME', '/usr/bin/google-chrome'))
     kies = sys.argv[1:]
-    for f in (begin, rustig, installeren, gewone_training, vragen, noteren, muscle, anders, bewaren, offline, klein, aapje, hele_schema):
+    for f in (begin, rustig, installeren, gewone_training, techniek, vragen, noteren, muscle, anders, bewaren, offline, klein, aapje, hele_schema):
         if kies and f.__name__ not in kies: continue
         v = goed; 
         try: f(br)

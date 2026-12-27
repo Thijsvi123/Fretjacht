@@ -33,7 +33,7 @@ const Training = {
   // het groene briefje op de kaart van een blok
   briefje(id, b) {
     const n = (b && b.noot) || {};
-    if (id === 'techniek' && n.techniek) return b.week === 13 ? 'gehaald' : this.zeg('techniek', 2, b.week, n.techniek);
+    if (id === 'techniek' && n.techniek) return b.week === 13 ? 'gehaald' : this.zeg('techniek', 2, '', n.techniek);
     if ((id === 'hard' || id === 'vrij') && n.routes) return `${n.routes.length} gehaald`;
     if (id === 'klimtest' && (n.cijfer || n.wanden)) return n.cijfer ? `een ${n.cijfer}` : `${Object.keys(n.wanden).length} van 3`;
     return '';
@@ -60,7 +60,7 @@ const Training = {
     if (b.soort === 'test') s.test = {};
     for (const x of this.blokken()) {
       const v = this.antwoord(x.id); if (v === false) { s.over.push(...x.delen); continue; }
-      if (x.id === 'techniek') { s.techniek = { week: themaNr(b.week), hoe: v }; if (n.techniek > 1) s.techniek.keer = n.techniek; if (n.techniek && b.week === 13) s.project = true; }
+      if (x.id === 'techniek') { s.techniek = { week: Math.max(1, Math.min(R.WEKEN, b.week || 1)), les: R.les(st, b.week, b.datum).id, hoe: v }; if (n.techniek > 1) s.techniek.keer = n.techniek; if (n.techniek && b.week === 13) s.project = true; }
       else if (x.id === 'hard') s.moeilijk = v;
       else if (x.id === 'kracht') for (const r of krachtRijen(x, b)) { if (v[r.deel] === 'niet') s.over.push(r.deel); else s.kracht[r.deel] = Object.assign({ uitkomst: v[r.deel], aantal: r.n, doel: r.k }, r.deel === 'pushextra' ? { extra: true } : {}); }
       else if (x.id === 'pulltest') s.test.pull = v;
@@ -79,9 +79,9 @@ const Training = {
   weg(dag) { vel('Toch niet getraind?', h('p', { text: 'Wat je hebt ingevuld, gaat weg.' }), dicht => kleintjes(klein('Gooi weg', () => { dicht(); st.bezig = this.nu = null; if (dag < vandaag()) st.dagen[dag] = { keuze: 'niet' }; bewaar(); ga('vandaag'); }, 'gevaar'), klein('Toch bewaren', dicht))); },
 
   // hoe het ging, in een paar woorden
-  zeg(id, v, week, keer) {
+  zeg(id, v, les, keer) {
     if (v === false) return 'niet gedaan';
-    if (id === 'techniek') return ['nog niet', (thema(week).midden || 'Soms').toLowerCase(), keer > 1 ? `${keer} keer gelukt` : 'gelukt'][v];
+    if (id === 'techniek') return ['nog niet', ((LES[les] || {}).midden || 'Soms').toLowerCase(), keer > 1 ? `${keer} keer gelukt` : 'gelukt'][v];
     if (id === 'hard') return ['nog niet gehaald', 'bijna gehaald', 'gehaald'][v];
     if (id === 'kracht') { const per = w => Object.entries(v).filter(([d, u]) => u === w && d !== 'pushextra').map(([d]) => kortNaam(d).toLowerCase()), m = per('minder'), n = per('niet'), z = per('makkelijk'); return m.length || n.length ? [m.length ? `${opsom(m)} niet alles` : '', n.length ? `${opsom(n)} niet gedaan` : ''].filter(Boolean).join(', ') : z.length ? 'gehaald, ging makkelijk' : 'alles gehaald'; }
     if (id === 'pulltest') return `${v} achter elkaar`;
@@ -153,7 +153,7 @@ function vVraag(arg) {
     h('p', { class: 'vraagkop', text: i.titel }), h('h1', { text: vraag })), h('section', { class: `podium ${klas}` }, midden), onder);
   const drie = (v, waarden) => mat(...v.kies.map((k, n) => [k, e => { if (n === 2 && v.ja) { Feest.uit(e, 24, { breed: 150, kracht: 620 }); v.ja(); } else zet(waarden[n], e); }, ['leeg', '', 'goed'][n]]));
 
-  if (id === 'techniek') { const v = VRAAG.techniek(b.week); return toon(v.vraag, themaFilm(b.week), drie(v, [0, 1, 2])); }
+  if (id === 'techniek') { const l = R.les(st, b.week, b.datum).id, v = VRAAG.techniek(l); return toon(v.vraag, lesFilm(l), drie(v, [0, 1, 2])); }
   if (id === 'hard' && stap.welke) return toon('Wat voor route was het?', Tekening.film(Plaat.vraag('hard'), ''), h('footer', { class: 'matte welke' }, typeKeuze(b, (t, c) => { Training.noteer(b.datum, b, 'routes', [{ t, c }]); Training.verder(); }), link('Weet ik niet meer', () => zet(2))));
   if (id === 'hard') { const v = VRAAG.hard(); v.ja = () => naar({ welke: true }); return toon(v.vraag, Tekening.film(Plaat.vraag('hard'), ''), drie(v, [0, 1, 2])); }
   if (id === 'kracht') {
@@ -217,7 +217,7 @@ function vKlaar(id) {
   const titel = eerste ? ['Je schema', 'is klaar'] : test ? ['Testdag', 'zit erop'] : [`Training ${nr}`, 'zit erop'], oefs = ['pull', DUWOEF(), 'split'];
   const lijst = pijn ? [letopVak(`${STOPLICHT.rood.kop}. ${STOPLICHT.rood.nu}`)] : [];
   if (st.klacht && s.na && s.na.kleur === 'oranje') lijst.push(letopVak(`Je ${opsom(st.klacht.waar.map(x => PLEKKEN[x].toLowerCase()))} zijn gevoelig, dus je volgende training is rustig.`));
-  if (R.klimt(s)) lijst.push(muurKaart(s.id, h('p', { class: 'muurzin', text: test ? 'De greep met de ster is je testdag.' : s.techniek ? s.project ? 'Je haalde je eindproject!' : `${thema(s.techniek.week).titel}: ${Training.zeg('techniek', s.techniek.hoe, s.techniek.week, s.techniek.keer)}.` : 'Er hangt een greep bij.' })));
+  if (R.klimt(s)) lijst.push(muurKaart(s.id, h('p', { class: 'muurzin', text: test ? 'De greep met de ster is je testdag.' : s.techniek ? s.project ? 'Je haalde je eindproject!' : `${LES[R.lesVan(s.techniek)].titel}: ${Training.zeg('techniek', s.techniek.hoe, R.lesVan(s.techniek), s.techniek.keer)}.` : 'Er hangt een greep bij.' })));
   if (test) {
     const l = logRegels(s).filter(([a]) => a !== 'Overgeslagen'); if (l.length && !eerste) lijst.push(h('ul', { class: 'delen' }, l.map(logRij)));
     if (st.kracht.pull) lijst.push(h('h2', { text: volg ? `${hoofd(wanneer(volg.dag))} begin je met` : 'Hiermee ga je verder' }), h('ul', { class: 'delen' }, oefs.map(o => [setsRij(o, k[o], R.aantalSets(o, k[o], week), setsBij(o, k[o])), o === 'dip' && R.pushErbij(k.dip) ? setsRij('push', k.push, R.pushErbij(k.dip), 'na de dips, tot je meer dips haalt') : null])));

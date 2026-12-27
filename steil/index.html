@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="nl" data-versie="5dbf6038">
+<html lang="nl" data-versie="7927714d">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -92,9 +92,9 @@ button.regel:active, .stop:active, .themakaart:active, .zes button:active, .acht
 .regel > .regeltekst { flex: 1; min-width: 0; } .regel b { display: block; font-size: 18px; line-height: 1.15; } .regel small { display: block; margin-top: 2px; font-size: 15.5px; line-height: 1.22; color: var(--tekst2); text-wrap: pretty; }
 .regel > .regeltekst:first-child { padding-left: 6px; }
 .regel em { font-size: 16px; font-weight: 700; color: var(--tekst2); white-space: nowrap; }
-.let-op, .goedals { display: flex; gap: 11px; padding: 11px 14px 12px 11px; border-radius: 16px; line-height: 1.32; }
-.let-op { background: var(--oranje-licht); color: var(--inkt); } .goedals { background: var(--groen-licht); }
-.let-op > span[aria-hidden], .goedals > span[aria-hidden] { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: #F08A1C; color: #fff; } .goedals > span[aria-hidden] { background: var(--groen-fel); } .let-op .ic, .goedals .ic { width: 16px; height: 16px; stroke-width: 3.8; }
+.let-op, .goedals, .filmen { display: flex; gap: 11px; padding: 11px 14px 12px 11px; border-radius: 16px; line-height: 1.32; }
+.let-op { background: var(--oranje-licht); color: var(--inkt); } .goedals { background: var(--groen-licht); } .filmen { background: var(--blauw-licht); }
+.let-op > span[aria-hidden], .goedals > span[aria-hidden], .filmen > span[aria-hidden] { display: grid; place-items: center; width: 26px; height: 26px; flex: none; border-radius: 50%; background: #F08A1C; color: #fff; } .goedals > span[aria-hidden] { background: var(--groen-fel); } .filmen > span[aria-hidden] { background: var(--blauw); } .let-op .ic, .goedals .ic, .filmen .ic { width: 16px; height: 16px; stroke-width: 3.8; }
 .blad > .let-op { margin-bottom: 10px; }
 
 /* ---------- Tekeningen ---------- */
@@ -200,7 +200,7 @@ button.regel:active, .stop:active, .themakaart:active, .zes button:active, .acht
 .podium { position: relative; min-height: 0; margin: 14px var(--rand) 0; display: grid; } .podium > .film { height: 100%; min-height: 0; border-radius: 26px; } .podium > .film > svg { position: absolute; inset: 0; } .podium > .film { position: relative; } .podium > .film.stil > svg { position: static; }
 .podium.metlijst { grid-template-rows: minmax(0, 1fr) auto; gap: 10px; } .setlijst { display: flex; flex-wrap: wrap; gap: 7px; } .setlijst li { flex: 1 1 calc(50% - 4px); padding: 7px 12px 8px; border-radius: 14px; background: var(--roze-licht); font-size: 15px; line-height: 1.2; } .setlijst span { display: block; color: var(--tekst2); } .setlijst b { font-size: 16.5px; }
 .podium.rolt { display: block; overflow-y: auto; }
-.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .duo .film { height: 178px; border-radius: 20px; } .duo figcaption { display: flex; align-items: center; gap: 7px; margin-top: 7px; font-weight: 700; line-height: 1.1; } .duo figcaption svg { width: 22px; height: 22px; flex: none; } .podium > .duo { align-content: center; } .podium .duo .film { height: min(260px, 32dvh); }
+.duo { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .duo .film { height: 178px; border-radius: 20px; } .duo figcaption { display: flex; align-items: center; gap: 7px; margin-top: 7px; font-weight: 700; line-height: 1.1; } .duo figcaption svg { width: 22px; height: 22px; flex: none; } .duoknop { align-self: start; padding: 0; text-align: left; } .duoknop:active { opacity: .7; } .duoknop b { display: block; padding: 8px 0 4px 2px; font-weight: 700; line-height: 1.12; color: var(--blauw-tekst); } .podium > .duo { align-content: center; } .podium .duo .film { height: min(260px, 32dvh); }
 .perstuk { display: grid; gap: 9px; padding-bottom: 6px; } .perstuk .kaart { padding: 11px 13px 13px; } .perstuk p { display: flex; justify-content: space-between; gap: 10px; line-height: 1.2; color: var(--tekst2); } .perstuk p b { color: var(--inkt); font-size: 18px; } .perstuk .metwand { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 13px; align-items: center; padding: 9px 13px 11px 9px; } .wandje { display: block; height: 88px; border-radius: 15px; background: var(--lucht); overflow: hidden; } .wandje svg { width: 100%; height: 100%; }
 .keus { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 9px; } .keus.vier { grid-template-columns: repeat(4, 1fr); } .keus button { min-height: 46px; padding: 0 4px; border: 2px solid var(--lijn2); border-radius: 14px; background: var(--blad); font-size: 15.5px; line-height: 1.1; font-weight: 700; text-align: center; transition: transform .07s; } .keus button:active { transform: scale(.95); } .keus.vier button { font-size: 18px; } .keus [aria-pressed=true] { border-color: var(--blauw); background: var(--blauw); color: #fff; }
 .groot { font-size: 21px; line-height: 1.24; font-weight: 700; text-wrap: pretty; }
@@ -269,7 +269,7 @@ button.regel:active, .stop:active, .themakaart:active, .zes button:active, .acht
 .vel-kop { position: sticky; z-index: 4; top: 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin: 0 -20px; padding: 16px 14px 11px 20px; background: var(--blad); } .vel-kop h2 { padding-top: 6px; font-size: 29px; line-height: 1.05; } .vel-kop .rondknop { background: var(--vlak); color: var(--tekst2); } .vel-kop .rondknop .ic { width: 20px; height: 20px; stroke-width: 3.6; }
 .vel-in > .film { height: min(250px, 31dvh); margin: 2px 0 16px; border-radius: 24px; } .vel .duo { margin-bottom: 14px; }
 .vel .kaart:not(li) { padding-left: 14px; padding-right: 14px; }
-.vel .regels + p, .vel p + p, .vel p + ul, .vel ol + p, .vel ul + p, .vel p + ol, .vel .let-op, .vel .goedals { margin-top: 12px; } .vel .vel-kop + .let-op { margin: 2px 0 12px; } .vel h3 { margin-top: 20px; } .vel .vel-kop + h3 { margin-top: 2px; } .vel h3 + .film { margin-top: 8px; } .vel .grijp { margin-top: 20px; } .vel .kleintjes { margin-top: 18px; } .vel .regels { margin-top: 4px; }
+.vel .regels + p, .vel p + p, .vel p + ul, .vel ol + p, .vel ul + p, .vel p + ol, .vel .let-op, .vel .goedals, .vel .filmen { margin-top: 12px; } .vel .vel-kop + .let-op { margin: 2px 0 12px; } .vel h3 { margin-top: 20px; } .vel .vel-kop + h3 { margin-top: 2px; } .vel h3 + .film { margin-top: 8px; } .vel .grijp { margin-top: 20px; } .vel .kleintjes { margin-top: 18px; } .vel .regels { margin-top: 4px; }
 .duurtje { margin: -3px 0 13px; color: var(--tekst2); font-weight: 600; } .duurtje::first-letter { text-transform: uppercase; }
 .genummerd li b { font-weight: 750; } .genummerd { display: grid; gap: 10px; counter-reset: n; } .genummerd li { counter-increment: n; position: relative; min-height: 28px; padding: 3px 0 0 40px; line-height: 1.28; } .genummerd li::before { content: counter(n); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--blauw-licht); color: var(--blauw-tekst); font-weight: 800; font-size: 16px; line-height: 1; } .vel .groot + .genummerd { margin-top: 14px; }
 .setuitleg { padding-top: 11px; padding-bottom: 12px; color: var(--tekst2); line-height: 1.3; } .setuitleg b { display: block; color: var(--inkt); font-size: 20px; font-weight: 800; }
@@ -671,6 +671,33 @@ const Regels = (() => {
     return st;
   }
 
+  // ---- techniek: elk onderwerp krijgt twee weken. De eerste week op makkelijke routes, de tweede op iets moeilijkere.
+  // Wat je al geoefend hebt, komt terug in je opwarmroutes. In week 12, en na week 13, is het onderwerp aan de beurt dat het minst ging
+  const LESSEN = ['voeten', 'voeten', 'hangen', 'hangen', 'overhang', 'overhang', 'hoog', 'hoog', 'rust', 'vaart', 'vaart', 'minst', 'project'];
+  const LESTECH = { voeten: [1, 2], hangen: [3, 4], overhang: [5, 6], hoog: [8], vaart: [11] };
+  const TERUG = { 3: [1, 2], 4: [1, 2], 5: [3, 4], 6: [1, 2], 7: [5, 6], 8: [3, 4], 9: [8, 1], 10: [8, 5], 11: [6, 3], 12: [11, 4], 13: [11, 8] }; // [dinsdag, zondag]
+  // eerst was er elke week een andere techniek. Zulke trainingen hebben alleen een weeknummer
+  const VROEGER = ['voeten', 'voeten', 'hangen', 'hangen', 'overhang', 'overhang', 'lezen', 'hoog', 'rust', 'hiel', 'vaart', 'rustpunt', 'project'];
+  const inPlan = w => Math.max(1, Math.min(WEKEN, w || 1)), lesVan = x => x.les || VROEGER[inPlan(x.week) - 1];
+  const geoefend = (st, dag) => klaar(st).filter(s => s.techniek && s.techniek.hoe != null && s.datum < dag).sort((a, b) => (a.datum < b.datum ? -1 : 1));
+  // nooit gedaan gaat voor, dan wat de laatste drie keer het minst goed ging, dan wat het langst geleden is. Geeft ook waarom hij het werd
+  function minst(st, dag) {
+    const l = geoefend(st, dag);
+    const [a, b] = Object.keys(LESTECH).map(id => { const h = l.filter(s => lesVan(s.techniek) === id).slice(-3); return { id, hoe: h.length ? h.reduce((n, s) => n + s.techniek.hoe, 0) / h.length : -1, op: h.length ? h[h.length - 1].datum : '' }; })
+      .sort((a, b) => a.hoe - b.hoe || (a.op < b.op ? -1 : a.op > b.op ? 1 : 0));
+    return { id: a.id, om: a.hoe < 0 ? 'nieuw' : a.hoe < b.hoe ? 'minst' : 'lang' };
+  }
+  function les(st, week, dag) {
+    const na = week > WEKEN, w = na ? 12 : inPlan(week), vast = LESSEN[w - 1], kies = vast === 'minst' ? minst(st, maandag(dag)) : { id: vast }, { id } = kies, leer = LESTECH[id] || [], l = geoefend(st, dag);
+    const eerder = l.filter(s => lesVan(s.techniek) === id), tweede = leer.length > 0 && (vast === 'minst' || LESSEN[w - 2] === vast);
+    const kan = [...new Set(l.flatMap(s => LESTECH[lesVan(s.techniek)] || []))].filter(t => !leer.includes(t)).sort((a, b) => a - b), wil = na ? kan[klaar(st).length % kan.length] : (TERUG[w] || [])[weekdag(dag) === ZO ? 1 : 0];
+    return {
+      id, om: kies.om, stap: tweede && eerder.length && eerder[eerder.length - 1].techniek.hoe > 0 ? 2 : 1, // ging het nog niet, dan blijf je op makkelijke routes
+      film: tweede && !na && (weekdag(dag) === ZO || TESTWEKEN.includes(w)), // de laatste training van een onderwerp: laat je filmen
+      terug: !TERUG[w] || !kan.length ? null : kan.includes(wil) ? wil : kan[0],
+    };
+  }
+
   // ---- klachten en gewicht
   const oranjeTeLang = (st, dag) => !!st.klacht && verschil(st.klacht.sinds, dag) >= 14;
   function gewichtTip(st, dag) { // drie weken lang niet zwaarder geworden
@@ -681,32 +708,45 @@ const Regels = (() => {
     return gem(nu) - gem(toen) < 0.3;
   }
 
-  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, TYPES, behaald, types, vergelijk, zwakste, cijferrij, testDuw, zetDipPijn, MUSCLE, muscle, rondAf, vulAan, oranjeTeLang, gewichtTip };
+  return { iso, datum, plus, verschil, weekdag, maandag, DI, WO, DO, ZO, WEKEN, TESTWEKEN, TESTWANDEN, NIVEAUS, FASEN, TRAINT, nieuw, fase, weekNr, vanMax, grens, zwaarder, lichter, beste, naOefening, naUitkomst, deed, aantalSets, pushErbij, nieuweSet, klimt, opDag, laatsteKlim, heeftKracht, gitaarles, basisNa, vooruit, vergeten, testZondag, testNodig, afgerond, rooster, gemistDinsdag, openKracht, plan, volgende, check, blokken, wanden, cijferNaTest, niveauUitTest, meldKlacht, TYPES, behaald, types, vergelijk, zwakste, cijferrij, testDuw, zetDipPijn, MUSCLE, muscle, LESSEN, LESTECH, lesVan, les, rondAf, vulAan, oranjeTeLang, gewichtTip };
 })();
 if (typeof module !== 'undefined') module.exports = Regels;
 
 // ---------- Teksten ----------
 // Vaste woorden: set, keer, moeilijk, gehaald, nog niet, techniek, schema, pijn, overhang, poging.
-// Een techniek per week. klim: hoe je hem oefent, staat er niets dan geldt OEFEN. let: het ene ding waar je op let.
-// 'goed' sluit aan op "Goed als", 'vraag' krijg je na afloop.
+// De losse technieken. t1 tot en met t12 in techniek.js zijn de films erbij. let: het ene ding waar je op let. 'goed' sluit aan op "Goed als", 'vraag' krijg je na afloop.
+// klim: hoe je iets oefent, staat er niets dan geldt OEFEN
 const OEFEN = 'Klim twee makkelijke routes een paar keer, steeds iets netter.';
-const THEMAS = [
-  { titel: 'Stille voeten', let: 'Kijk naar je voet tot hij staat.', doe: 'Kijk naar je voet tot hij staat. Hoor je hem landen? Doe de pas over.', goed: 'je een hele route klimt zonder je voeten te horen.', vraag: 'Klom je een route zonder je voeten te horen?' },
-  { titel: 'Precies op je tenen', let: 'Sta op de punt van je schoen.', doe: 'Zet de punt van je schoen op de tree, niet je middenvoet.', goed: 'je op je tenen kunt draaien zonder je voet te verzetten.', vraag: 'Stond je op je tenen?' },
-  { titel: 'Gestrekte armen', let: 'Hang aan gestrekte armen.', doe: 'Hang aan gestrekte armen zodra je nadenkt of uitrust.', goed: 'je armen pas buigen als je beweegt.', vraag: 'Hing je aan gestrekte armen?' },
-  { titel: 'Heup naar de wand', let: 'Draai eerst je heup naar de wand.', doe: 'Pak je iets met rechts? Draai eerst je rechterheup naar de wand. En andersom.', extra: 'Zo kom je verder met minder kracht.', goed: 'de greep dichterbij lijkt dan toen je er recht voor hing.', vraag: 'Draaide je je heup naar de wand?' },
-  { titel: 'Voeten vast op een overhang', klim: 'Klim twee makkelijke routes op een overhang, allebei een paar keer.', let: 'Trek met je tenen aan de tree.', doe: 'Trek met je tenen aan de tree en span je buik en billen aan.', goed: 'je voeten blijven staan terwijl je een hand verplaatst.', vraag: 'Bleven je voeten staan?' },
-  { titel: 'Been als tegengewicht', let: 'Ver opzij? Strek je andere been.', doe: 'Moet je ver naar rechts? Strek je linkerbeen naar links. En andersom.', extra: 'Klimmers noemen dit flaggen.', goed: 'je niet meer wegdraait van de wand.', vraag: 'Bleef je hangen zonder weg te draaien?' },
-  { titel: 'Route lezen', klim: 'Klim makkelijke routes die je nog niet kent. Maak eerst een plan.', let: 'Wijs eerst elke hand en voet aan.', doe: 'Wijs vanaf de grond aan waar elke hand en voet komt. Klim daarna precies zo.', goed: 'je onderweg niet hoeft te stoppen om te zoeken.', vraag: 'Klom je zonder onderweg te zoeken?' },
-  { titel: 'Hoge voeten', let: 'Zet elke voet één tree hoger.', doe: 'Zet elke voet één tree hoger dan makkelijk voelt.', goed: 'je benen het werk doen en je armen weinig.', vraag: 'Deden je benen het meeste werk?' },
-  { titel: 'Rustweek', kaart: 'Rustig klimmen', klim: 'Klim rustig, alleen makkelijke routes.', let: 'Kies een techniek die je leuk vindt.', doe: 'Klim alleen makkelijke routes. Kies zelf een techniek die je leuk vindt.', goed: 'je fris naar huis gaat.', vraag: 'Ging je fris naar huis?', midden: 'Een beetje' },
-  { titel: 'Hiel als haak', klim: 'Klim twee makkelijke routes met grote grepen een paar keer.', let: 'Haak je hiel op een grote greep.', doe: 'Haak je hiel op een grote greep en trek rustig steeds iets harder.', letop: 'Voel je iets in je knieholte? Haal je hiel eraf.', goed: 'je een hand kunt loslaten terwijl je hiel je vasthoudt.', vraag: 'Hield je hiel je vast?' },
-  { titel: 'Vaart gebruiken', let: 'Zet af met je benen.', doe: 'Zet af met je benen en pak de greep als je op je hoogst bent.', goed: 'je hand stil op de greep landt.', vraag: 'Landde je hand stil op de greep?' },
-  { titel: 'Rustpunten', let: 'Zoek in elke route één rustplek.', doe: 'Zoek in elke route één plek waar je een arm kunt losschudden.', goed: 'je weer rustig ademt voordat je verder klimt.', vraag: 'Kwam je onderweg op adem?' },
-  { titel: 'Eindproject', klim: 'Kies een route die in week 1 onmogelijk leek. Neem veel rust.', let: 'Oefen hem stukje voor stukje.', doe: 'Kies een route die in week 1 onmogelijk leek. Oefen hem stukje voor stukje.', goed: 'je elke poging iets verder komt.', vraag: 'Kwam je steeds iets verder?', midden: 'Een beetje' },
-];
-const themaNr = week => Math.max(1, Math.min(13, week || 1));
-const thema = week => THEMAS[themaNr(week) - 1];
+const TECHNIEK = {
+  1: { titel: 'Stille voeten', let: 'Kijk naar je voet tot hij staat.', doe: 'Kijk naar je voet tot hij staat. Hoor je hem landen? Doe de pas over.', goed: 'je een hele route klimt zonder je voeten te horen.' },
+  2: { titel: 'Precies op je tenen', let: 'Sta op de punt van je schoen.', doe: 'Zet de punt van je schoen op de tree, niet je middenvoet.', goed: 'je op je tenen kunt draaien zonder je voet te verzetten.' },
+  3: { titel: 'Gestrekte armen', let: 'Hang aan gestrekte armen.', doe: 'Hang aan gestrekte armen zodra je nadenkt of uitrust.', goed: 'je armen pas buigen als je beweegt.' },
+  4: { titel: 'Heup naar de wand', let: 'Draai eerst je heup naar de wand.', doe: 'Pak je iets met rechts? Draai eerst je rechterheup naar de wand. En andersom.', extra: 'Zo kom je verder met minder kracht.', goed: 'de greep dichterbij lijkt dan toen je er recht voor hing.' },
+  5: { titel: 'Voeten vast op een overhang', kort: 'voeten die blijven staan', let: 'Trek met je tenen aan de tree.', doe: 'Trek met je tenen aan de tree en span je buik en billen aan.', goed: 'je voeten blijven staan terwijl je een hand verplaatst.' },
+  6: { titel: 'Been als tegengewicht', let: 'Ver opzij? Strek je andere been.', doe: 'Moet je ver naar rechts? Strek je linkerbeen naar links. En andersom.', extra: 'Klimmers noemen dit flaggen.', goed: 'je niet meer wegdraait van de wand.' },
+  7: { titel: 'Route lezen', let: 'Wijs eerst elke hand en voet aan.', doe: 'Wijs vanaf de grond aan waar elke hand en voet komt. Klim daarna precies zo.', goed: 'je onderweg niet hoeft te stoppen om te zoeken.' },
+  8: { titel: 'Hoge voeten', let: 'Zet elke voet één tree hoger.', doe: 'Zet elke voet één tree hoger dan makkelijk voelt.', goed: 'je benen het werk doen en je armen weinig.' },
+  10: { titel: 'Hiel als haak', let: 'Haak je hiel op een grote greep.', doe: 'Haak je hiel op een grote greep en trek rustig steeds iets harder.', letop: 'Voel je iets in je knieholte? Haal je hiel eraf.', goed: 'je een hand kunt loslaten terwijl je hiel je vasthoudt.' },
+  11: { titel: 'Vaart gebruiken', let: 'Zet af met je benen.', doe: 'Zet af met je benen en pak de greep als je op je hoogst bent.', goed: 'je hand stil op de greep landt.' },
+  12: { titel: 'Rustpunten', let: 'Zoek in elke route één rustplek.', doe: 'Zoek in elke route één plek waar je een arm kunt losschudden.', goed: 'je weer rustig ademt voordat je verder klimt.' },
+};
+// Waar je twee weken aan werkt: één of twee technieken die bij elkaar horen (tech). kort: wat het is, in één zin.
+// een: bij twee technieken let je de eerste week per route op één ding. mee: waar je bij iets moeilijks ook aan denkt
+const LES = {
+  voeten: { titel: 'Voetenwerk', tech: [1, 2], kort: 'Stille voeten, precies op je tenen.', let: 'Zet je voet stil neer, op je tenen.', een: 'Bij de eerste route let je op stille voeten, bij de tweede op je tenen.', mee: 'stille voeten', goed: 'je een hele route klimt zonder je voeten te horen.', vraag: 'Zette je je voeten stil en precies neer?' },
+  hangen: { titel: 'Hangen en draaien', tech: [3, 4], kort: 'Gestrekte armen, en je heup naar de wand.', let: 'Armen gestrekt, heup naar de wand.', een: 'Bij de eerste route let je op gestrekte armen, bij de tweede op je heup.', mee: 'gestrekte armen', goed: 'je pas trekt als je heup al naar de wand staat.', vraag: 'Klom je met gestrekte armen en je heup naar de wand?' },
+  overhang: { titel: 'Vast op een overhang', tech: [5, 6], waar: ' op een overhang', kort: 'Voeten die blijven staan, en je been als tegengewicht.', let: 'Voeten vast, vrije been gestrekt.', een: 'Bij de eerste route let je op je voeten, bij de tweede op je vrije been.', mee: 'vaste voeten', goed: 'je voeten blijven staan en je niet wegdraait.', vraag: 'Bleven je voeten staan?' },
+  hoog: { titel: 'Hoge voeten', tech: [8], mee: 'hoge voeten', vraag: 'Deden je benen het meeste werk?' },
+  vaart: { titel: 'Vaart gebruiken', tech: [11], mee: 'je afzet', vraag: 'Landde je hand stil op de greep?' },
+  minst: { titel: 'Nog een keer', beeld: 't6', kort: 'De techniek die tot dan toe het minst goed ging. Steil kiest hem voor je.' },
+  rust: { titel: 'Rustweek', kaart: 'Rustig klimmen', beeld: 't9', klim: 'Klim rustig, alleen makkelijke routes.', let: 'Kies een techniek die je leuk vindt.', doe: 'Klim alleen makkelijke routes. Kies zelf een techniek die je leuk vindt.', goed: 'je fris naar huis gaat.', vraag: 'Ging je fris naar huis?', midden: 'Een beetje' },
+  project: { titel: 'Eindproject', beeld: 't13', klim: 'Kies een route die in week 1 onmogelijk leek. Neem veel rust.', let: 'Oefen hem stukje voor stukje.', doe: 'Kies een route die in week 1 onmogelijk leek. Oefen hem stukje voor stukje.', goed: 'je elke poging iets verder komt.', vraag: 'Kwam je steeds iets verder?', midden: 'Een beetje' },
+  // deze stonden eerst los in het schema
+  lezen: { titel: 'Route lezen', tech: [7] }, hiel: { titel: 'Hiel als haak', tech: [10] }, rustpunt: { titel: 'Rustpunten', tech: [12] },
+};
+for (const L of Object.values(LES)) if (L.tech && L.tech.length === 1) for (const [k, v] of Object.entries(TECHNIEK[L.tech[0]])) if (L[k] == null) L[k] = v;
+const EXTRA = [10, 12]; // voor de donderdag
+const FILMEN = 'en kijk hem meteen terug. Doe je het zoals Dyno? Je telefoon kan tegen je tas staan.';
 
 const OEFENINGEN = {
   pull: {
@@ -790,15 +830,16 @@ const setsUitleg = (k, n, oef) => (n > 1 ? `Doe er ${k.herh}${oef === 'split' ? 
 const setMinder = (was, nWas, wordt, nWordt) => (nWordt < nWas && wordt.herh > was.herh ? `Een set minder, maar per set ${inWoord(wordt.herh - was.herh)} meer.` : '');
 
 // ---- de kaart van een blok: titel, hoelang ongeveer, wat je doet en waar je op let.
-// o: { week, soort, wanden, zwak, oranje, eerste, cijfer, duw, vallen }
+// o: { week, soort, les, wanden, zwak, oranje, eerste, cijfer, duw, vallen }
 // welke twee routes. Weet Steil je zwakste type (zwak), dan staat die voorop
 const tweeRoutes = ([a, b], zwak) => (a === b ? `, ${TYPE[a].op}` : zwak ? `: eerst ${TYPE[a].een}, dan ${TYPE[b].een}` : `: ${TYPE[a].een} en ${TYPE[b].een}`);
 function blokTekst(id, o = {}) {
-  const t = thema(o.week), thuis = ['thuis', 'krachtthuis'].includes(o.soort);
+  const l = o.les || {}, t = LES[l.id] || LES.voeten, waar = t.waar || '', thuis = ['thuis', 'krachtthuis'].includes(o.soort);
+  const routes = `${l.stap === 2 ? 'Twee iets moeilijkere routes' : 'Klim twee makkelijke routes'}${waar}`, oefen = o.oranje ? 'Klim rustig. Alleen grote grepen, op een rechte wand.' : t.klim || (l.stap === 2 && !waar ? `${routes}, weer een paar keer.` : waar ? `${routes}, een paar keer.` : OEFEN);
   return {
-    warm: () => (thuis ? { titel: 'Opwarmen', duur: '5 min', zin: 'Tot je het warm hebt.' } : { titel: 'Opwarmen', duur: o.vallen ? '20 min' : '10 min', zin: o.vallen ? 'Vier heel makkelijke routes, en tien keer vallen.' : 'En vier heel makkelijke routes.' }),
-    techniek: () => ({ titel: t.kaart || t.titel, duur: o.week === 13 ? 'uurtje' : 'half uur', zin: o.oranje ? 'Klim rustig. Alleen grote grepen, op een rechte wand.' : t.klim || OEFEN, let: t.let }),
-    hard: () => ({ titel: 'Iets moeilijks', duur: '20 min', zin: `Twee routes die net niet lukken${tweeRoutes(o.wanden || ['recht', 'steil'], o.zwak)}.`, let: 'Neem veel rust tussendoor.' }),
+    warm: () => (thuis ? { titel: 'Opwarmen', duur: '5 min', zin: 'Tot je het warm hebt.' } : { titel: 'Opwarmen', duur: o.vallen ? '20 min' : '10 min', zin: o.vallen ? 'Vier heel makkelijke routes, en tien keer vallen.' : 'En vier heel makkelijke routes.', let: o.soort === 'kort' && t.mee ? `Denk aan ${t.mee}.` : l.terug && ['vol', 'kort', 'test'].includes(o.soort) ? `Herhaal: ${TECHNIEK[l.terug].kort || TECHNIEK[l.terug].titel.toLowerCase()}.` : '', terug: l.terug }),
+    techniek: () => ({ titel: t.kaart || t.titel, duur: o.week === 13 ? 'uurtje' : 'half uur', zin: l.film && !o.oranje ? `${routes}${waar ? '' : l.stap === 2 ? ', weer een paar keer' : ' een paar keer'}. Film één poging.` : oefen, kaal: oefen, let: t.let }),
+    hard: () => ({ titel: 'Iets moeilijks', duur: '20 min', zin: `Twee routes die net niet lukken${tweeRoutes(o.wanden || ['recht', 'steil'], o.zwak)}.`, let: l.stap === 2 && t.mee ? `Denk ook nu aan ${t.mee}.` : 'Neem veel rust tussendoor.', mee: l.stap === 2 && t.mee ? `Denk ook nu aan ${t.mee}.` : '' }),
     vrij: () => ({ titel: 'Klimmen', duur: o.soort === 'kort' ? '25 min' : 'uurtje', zin: o.oranje ? 'Klim rustig. Alleen grote grepen, op een rechte wand.' : 'Klim waar je zin in hebt.' }),
     kracht: () => ({ titel: 'Kracht', duur: o.soort === 'krachtthuis' ? '10 min' : o.soort === 'kort' || o.half ? 'kwartier' : thuis ? '20 min' : 'half uur' }),
     pulltest: () => ({ titel: 'Pull-ups', duur: '5 min', zin: 'Zoveel als je netjes achter elkaar kunt.' }),
@@ -808,7 +849,7 @@ function blokTekst(id, o = {}) {
 }
 // ---- de vragen na afloop. Links is nog niet, rechts is gelukt
 const VRAAG = {
-  techniek: week => ({ vraag: thema(week).vraag, kies: ['Nog niet', thema(week).midden || 'Soms', 'Ja'] }),
+  techniek: id => ({ vraag: LES[id].vraag, kies: ['Nog niet', LES[id].midden || 'Soms', 'Ja'] }),
   hard: () => ({ vraag: 'Haalde je iets wat eerst niet lukte?', kies: ['Nog niet', 'Bijna', 'Ja'] }),
   kracht: () => ({ vraag: 'Haalde je al je sets?', kies: ['Niet alles', 'Ja', 'Makkelijk'] }),
 };
@@ -1505,7 +1546,7 @@ function h(tag, a, ...kids) {
 }
 const ICOON = {
   terug: '<path d="M15 5L8 12L15 19"/>', verder: '<path d="M8.5 4.5L16 12L8.5 19.5"/>', omlaag: '<path d="M4.5 8.5L12 16L19.5 8.5"/>', sluit: '<path d="M6 6L18 18M18 6L6 18"/>', vink: '<path d="M4.5 12.5L10 18L19.5 7"/>', streep: '<path d="M6 12H18"/>',
-  deel: '<path d="M12 15V3.5M7.5 7.5L12 3L16.5 7.5M5 11.5V20H19V11.5"/>', info: '<path d="M12 11V18M12 6V6.2"/>',
+  deel: '<path d="M12 15V3.5M7.5 7.5L12 3L16.5 7.5M5 11.5V20H19V11.5"/>', info: '<path d="M12 11V18M12 6V6.2"/>', camera: '<path style="fill:currentColor;stroke-width:2" d="M3 8.6C3 7.2 4 6.2 5.4 6.2H12.8C14.2 6.2 15.2 7.2 15.2 8.6V15.4C15.2 16.8 14.2 17.8 12.8 17.8H5.4C4 17.8 3 16.8 3 15.4ZM18 11.4L21.4 9V15L18 12.6Z"/>',
   tand: '<path d="M4 7H13M17.5 7H20M4 17H6.5M11 17H20"/><circle cx="15.2" cy="7" r="2.4"/><circle cx="8.8" cy="17" r="2.4"/>',
   vandaag: '<path class="vlak" d="M4 10.5C3.4 6 8 3.4 12.4 3.8S21 6.4 21 11.4S18.2 20.8 11.8 20.6S4.6 15 4 10.5Z"/><circle class="bout" cx="12.4" cy="12.2" r="2.5"/>',
   schema: '<path class="weg" d="M5 18.6C11.5 18.4 17 14.4 19 5.6"/><circle class="vlak" cx="4.9" cy="18.5" r="3.1"/><circle class="vlak" cx="14.2" cy="14.2" r="3.1"/><circle class="vlak" cx="19" cy="5.4" r="3.1"/>',
@@ -1655,7 +1696,7 @@ const eersteTest = () => !st.sessies.some(s => s.soort === 'test');
 const DUUR = { vol: '1 uur 45', test: '1 uur 45', lol: '1 uur 15', kort: '45 min', thuis: '25 min', krachtthuis: '15 min' };
 const duurVan = (soort, o = {}) => (soort === 'vol' && o.half ? '1 uur' : DUUR[soort]);
 const blokkenVan = p => R.blokken(st, p.soort, { half: p.half, week: p.week, open: p.open });
-const blokInfo = (b, p, dag) => blokTekst(b.id, { week: p.week, soort: p.soort, half: p.half, wanden: R.wanden(p.week, dag, R.zwakste(st)), zwak: R.zwakste(st), oranje: !!st.klacht, eerste: eersteTest(), cijfer: st.klimniveau, duw: TESTDUW(), vallen: b.delen.includes('vallen') });
+const blokInfo = (b, p, dag) => blokTekst(b.id, { week: p.week, soort: p.soort, les: lesOp(p.week, dag, p.half), half: p.half, wanden: R.wanden(p.week, dag, R.zwakste(st)), zwak: R.zwakste(st), oranje: !!st.klacht, eerste: eersteTest(), cijfer: st.klimniveau, duw: TESTDUW(), vallen: b.delen.includes('vallen') });
 // de oefeningen van het blok kracht, met hoeveel je er vandaag doet. Voor je eerste testdag is dat nog niet bekend (k is dan leeg)
 const krachtRijen = (b, p) => b.delen.map(deel => {
   const oef = deel === 'pushextra' ? 'push' : deel, k = st.kracht[oef]; if (!k) return { deel, oef, k, n: 0, naam: kortNaam(oef), bij: '', tekst: '', klein: '' };
@@ -1671,7 +1712,7 @@ function blokKaart(b, p, dag, o = {}) {
   return h('li', { class: `blokje b-${BLOKKLEUR[b.id]} ${af ? (o.antw === false ? 'af niet' : 'af') : ''}` },
     h('button', { class: 'blok-in', type: 'button', onclick: af && o.doe ? o.doe : () => blokVel(b, p, dag) }, h('span', { class: 'rondje', 'aria-hidden': 'true', html: Plaat.mini(BLOKBEELD[b.id] || b.id) }),
       h('span', { class: 'blok-tekst' }, h('span', { class: 'blok-kop' }, h('b', { text: i.titel }), af ? null : o.noot ? h('em', { class: `nootje${o.nieuw ? ' nieuw' : ''}` }, b.id === 'klimtest' ? null : h('i', { 'aria-hidden': 'true', html: Plaat.greepje() }), o.noot) : h('em', { text: i.duur })),
-        af ? h('span', { class: 'hoe', text: Training.zeg(b.id, o.antw, p.week) }) : o.kort ? null : [i.zin ? h('span', { text: i.zin }) : null, i.let ? h('span', { class: 'let', text: i.let }) : null,
+        af ? h('span', { class: 'hoe', text: Training.zeg(b.id, o.antw, lesOp(p.week, dag).id) }) : o.kort ? null : [i.zin ? h('span', { text: i.zin }) : null, i.let ? h('span', { class: 'let', text: i.let }) : null,
           b.id === 'kracht' ? h('span', { class: 'sets' }, krachtRijen(b, p).map(r => h('span', {}, h('span', {}, r.naam, r.klein ? h('small', { text: ` ${r.klein}` }) : null), h('strong', { text: r.tekst })))) : null]), af ? vakje(o.antw === false ? 'streep' : 'vink', o.antw === false ? 'grijs' : 'groen') : pijltje()));
 }
 const plankaarten = (p, dag, o = () => ({})) => h('ol', { class: 'plan' }, blokkenVan(p).map(b => blokKaart(b, p, dag, o(b))));
@@ -1683,14 +1724,14 @@ function blokVel(b, p, dag) {
   const oefeningen = l => h('div', { class: 'regels' }, l.map(([deel, naam, sub, doe]) => regel(naam, sub, doe, { voor: plaatje(deel) })));
   const maxRegel = oef => [oef, kortNaam(oef), 'Zoveel als je netjes kunt', () => uitlegVel(oef, null, null, 'Doe er zoveel als je netjes kunt. Nul mag ook.')];
   return {
-    warm: () => (p.soort === 'thuis' || p.soort === 'krachtthuis' ? vel('Opwarmen', acht(OPWARMEN_THUIS)) : vel('Opwarmen', acht(OPWARMEN), b.delen.includes('vallen') ? h('div', { class: 'regels', style: 'margin-top:12px' }, regel('Vallen', 'Tien keer, van laag naar hoog', () => valVel(true), { voor: plaatje('vallen') })) : null)),
-    techniek: () => themaVel(p.week, h('p', { class: 'groot', text: i.zin }), p.week === 13 || st.klacht ? null : houvast(n - 1)),
+    warm: () => (p.soort === 'thuis' || p.soort === 'krachtthuis' ? vel('Opwarmen', acht(OPWARMEN_THUIS)) : vel('Opwarmen', acht(OPWARMEN), b.delen.includes('vallen') ? h('div', { class: 'regels', style: 'margin-top:12px' }, regel('Vallen', 'Tien keer, van laag naar hoog', () => valVel(true), { voor: plaatje('vallen') })) : i.terug ? h('div', { class: 'regels', style: 'margin-top:12px' }, techRegel(i.terug, `Herhaal: ${TECHNIEK[i.terug].titel.toLowerCase()}`, 'Bij je vier makkelijke routes')) : null)),
+    techniek: () => { const l = lesOp(p.week, dag, p.half); return lesVel(l, { zin: i.kaal, onder: p.week === 13 || st.klacht ? null : houvast(l.stap === 2 ? n : n - 1) }); },
     hard: () => {
       const z = R.zwakste(st), top = Object.fromEntries(R.types(st).map(x => [x.t, x.top])), haalde = [...new Set(R.wanden(p.week, dag, z))].filter(t => top[t]).map((t, j) => `${TYPE[t].op} ${j ? '' : 'haalde je tot nu toe '}een\u00a0${top[t]}`);
       return vel(i.titel, hout('t8', 'Een moeilijke route'), h('p', { class: 'groot', text: i.zin }), z ? h('div', { class: 'regels', style: 'margin-top:13px' }, regel(`Eerst ${TYPE[z].een}`, 'Daar valt het meest te winnen, en nu ben je nog fris.', () => typeVel(z), { voor: typePrent(z) })) : null,
-        lijst([...MOEILIJKTIPS, GEHAALD]), haalde.length ? h('p', { class: 'sub', text: `Houvast: ${haalde.join(', ')}.` }) : houvast(n + 1));
+        lijst([...MOEILIJKTIPS, i.mee, GEHAALD]), haalde.length ? h('p', { class: 'sub', text: `Houvast: ${haalde.join(', ')}.` }) : houvast(n + 1));
     },
-    vrij: () => vel(i.titel, hout('t6', 'Klimmen'), h('p', { class: 'groot', text: i.zin })),
+    vrij: () => vel(i.titel, hout('t6', 'Klimmen'), h('p', { class: 'groot', text: i.zin }), p.soort === 'lol' && !st.klacht ? [h('h3', { text: 'Zin in iets extra’s?' }), h('div', { class: 'regels', style: 'margin-top:9px' }, EXTRA.map(x => techRegel(x)))] : null),
     kracht: () => { const r = krachtRijen(b, p); return vel(i.titel, h('p', { class: 'duurtje', text: 'Rust een minuut of twee tussen je sets.' }), oefeningen(r.map(x => [x.deel, x.naam, [x.tekst || 'Hoeveel weet je na je testdag', x.bij].filter(Boolean).join(', '), () => uitlegVel(x.oef, x.k, x.n, x.deel === 'pushextra' ? st.dipPijn ? 'Hiermee oefen je het opdrukken zonder pijn.' : 'Tot je meer dips haalt, doe je er push-ups bij.' : null)]))); },
     pulltest: () => uitlegVel('pull', null, null, i.zin),
     klimtest: () => vel(i.titel, hout('makkelijk', 'Een route met een cijfer erbij'), h('p', { class: 'groot', text: i.zin }), lijst([i.let, GEHAALD, ...(eersteTest() ? ['Elke route mag je een paar keer proberen.', NIVEAU_UITLEG[1]] : ['Neem veel rust tussen je pogingen.', 'Volgende testdag doe je dit weer. Zo zie je of je minder pogingen nodig hebt.'])])),
@@ -1726,11 +1767,27 @@ function uitlegVel(oef, k, sets, zin) {
     k && sets ? h('p', { class: 'setuitleg kaart' }, h('b', { text: `${setsKort(k, sets)}${oef === 'split' ? ' per been' : ''}${setsBij(oef, k) ? `, ${setsBij(oef, k)}` : ''}` }), setsUitleg(k, sets, oef)) : null,
     oef === 'dip' ? h('div', { class: 'regels', style: 'margin-top:14px' }, dipRegel()) : null);
 }
-// week 6 laat je zien hoe het fout en hoe het goed gaat
-const themaFilm = week => (themaNr(week) === 6 ? h('div', { class: 'duo' }, [['zonder', 'Je draait weg', 'fout-t', 'M-4-4L4 4M4-4L-4 4'], ['met', 'Je blijft hangen', 'goed-t', 'M-5 0.5L-1.5 4L5-4']].map(([f, t, kl, d]) => h('figure', {}, hout(f, t), h('figcaption', {}, h('span', { 'aria-hidden': 'true', html: `<svg viewBox="-12 -12 24 24"><g class="teken ${kl}"><circle r="11"/><path d="${d}"/></g></svg>` }), t)))) : hout('t' + themaNr(week), `Zo doe je het: ${thema(week).titel.toLowerCase()}`));
-const goedVak = (...k) => h('p', { class: 'goedals' }, icoon('vink'), h('span', {}, k)), goedAls = week => goedVak(h('b', { text: 'Goed als ' }), thema(week).goed);
-// boven: hoe je hem vandaag oefent. Zonder dat staat er in welke week hij aan de beurt is
-const themaVel = (week, boven, onder) => { const t = thema(week); return vel(t.titel, themaFilm(week), boven || h('p', { class: 'groot', text: t.doe }), boven ? h('p', { text: t.doe }) : null, t.extra ? h('p', { class: 'sub', text: t.extra }) : null, letopVak(t.letop), goedAls(week), onder || (boven ? null : h('p', { class: 'sub', text: `Techniek van week ${themaNr(week)}. ${t.klim || OEFEN}` }))); };
+// een been als tegengewicht: je ziet hoe het fout en hoe het goed gaat
+const techFilm = id => (id === 6 ? h('div', { class: 'duo' }, [['zonder', 'Je draait weg', 'fout-t', 'M-4-4L4 4M4-4L-4 4'], ['met', 'Je blijft hangen', 'goed-t', 'M-5 0.5L-1.5 4L5-4']].map(([f, t, kl, d]) => h('figure', {}, hout(f, t), h('figcaption', {}, h('span', { 'aria-hidden': 'true', html: `<svg viewBox="-12 -12 24 24"><g class="teken ${kl}"><circle r="11"/><path d="${d}"/></g></svg>` }), t)))) : hout(`t${id}`, `Zo doe je het: ${TECHNIEK[id].titel.toLowerCase()}`));
+const goedVak = (...k) => h('p', { class: 'goedals' }, icoon('vink'), h('span', {}, k)), goedAls = t => goedVak(h('b', { text: 'Goed als ' }), t.goed);
+const beeldNaam = id => (id === 6 ? 'met' : `t${id}`);
+// één techniek, met wanneer hij aan de beurt is
+const lesweken = id => R.LESSEN.map((x, i) => (x === id ? i + 1 : 0)).filter(Boolean), wekenZin = l => `week ${l.join(' en ')}`;
+const techVel = id => { const t = TECHNIEK[id], w = lesweken(Object.keys(R.LESTECH).find(x => R.LESTECH[x].includes(id))); return vel(t.titel, techFilm(id), h('p', { class: 'groot', text: t.doe }), t.extra ? h('p', { class: 'sub', text: t.extra }) : null, letopVak(t.letop), goedAls(t), h('p', { class: 'sub', text: w.length ? `Aan de beurt in ${wekenZin(w)}. Daarna komt hij terug in je opwarmroutes.` : id === 7 ? 'Doe dit voor elke route.' : 'Een extraatje, bijvoorbeeld voor een donderdag.' })); };
+const techRegel = (id, titel, sub) => regel(titel || TECHNIEK[id].titel, sub || TECHNIEK[id].let, () => techVel(id), { voor: techprent(id) });
+// Het onderwerp van een training. Horen er twee technieken bij, dan staan ze naast elkaar
+const lesFilm = (id, tik) => { const L = LES[id]; return L.tech && L.tech.length > 1 ? h('div', { class: 'duo' }, L.tech.map(x => (tik ? h('button', { type: 'button', class: 'duoknop', onclick: () => techVel(x) }, hout(beeldNaam(x), ''), h('b', { text: TECHNIEK[x].titel })) : h('figure', {}, hout(beeldNaam(x), TECHNIEK[x].titel), h('figcaption', { text: TECHNIEK[x].titel }))))) : L.tech ? techFilm(L.tech[0]) : hout(L.beeld, L.titel); };
+const lesPrent = id => (LES[id].tech ? techprent(LES[id].tech[0]) : h('span', { class: 'techprent', 'aria-hidden': 'true', html: Tekening.stil(LES[id].beeld) }));
+// Wat je die dag oefent. Na een pauze of met iets gevoeligs blijf je op makkelijke routes.
+// Week 12 hangt af van hoe het ging, dus tot die tijd staat dat nog open
+const lesOp = (week, dag, half) => { const l = R.les(st, week, dag); if (half || st.klacht) Object.assign(l, { stap: 1, film: false }); return R.LESSEN[week - 1] === 'minst' && !(st.basis && R.weekNr(st, vandaag()) >= week) ? Object.assign(l, { id: 'minst', stap: 1, om: null }) : l; };
+// vandaag: { zin, onder } bij een training. Zonder dat: waar het over gaat
+function lesVel(l, nu) {
+  const L = LES[l.id], twee = L.tech && L.tech.length > 1, w = lesweken(l.id), makkelijker = 'Lukt het niet netjes? Neem dan een makkelijkere route.';
+  if (!nu) return L.tech && !twee ? techVel(L.tech[0]) : vel(L.titel, lesFilm(l.id, true), h('p', { class: 'groot', text: L.kort || L.doe }), L.goed ? goedAls(L) : null, w.length > 1 ? h('p', { class: 'sub', text: `${hoofd(wekenZin(w))}. Eerst op makkelijke routes, dan op iets moeilijkere.` }) : null);
+  return vel(L.titel, lesFilm(l.id, true), h('p', { class: 'groot', text: nu.zin }), l.om ? h('p', { text: { nieuw: 'Deze sloeg je eerder over.', minst: 'Dit ging tot nu toe het minst, dus je doet het nog een keer.', lang: 'Dit is het langst geleden, dus je doet het nog een keer.' }[l.om] }) : null, twee ? h('p', { text: l.stap === 2 ? `Nu allebei tegelijk. ${makkelijker}` : L.een }) : L.doe ? h('p', { text: L.doe }) : null, twee || !L.extra ? null : h('p', { class: 'sub', text: L.extra }), !twee && l.stap === 2 ? h('p', { text: makkelijker }) : null, letopVak(L.letop), L.goed ? goedAls(L) : null,
+    l.film ? h('p', { class: 'filmen' }, icoon('camera'), h('span', {}, h('b', { text: 'Film één poging ' }), FILMEN)) : null, L.klim ? null : h('div', { class: 'regels', style: 'margin-top:14px' }, techRegel(7, null, 'Doe dit voor elke route')), nu.onder);
+}
 const valVel = oefenen => vel('Zo val je', blauw('vallen', 'Zo land je en rol je door'), h('ul', { class: 'lijstje' }, VALREGELS.map(x => h('li', { text: x }))), oefenen === true ? [h('h3', { text: 'Tien keer oefenen' }), h('ol', { class: 'genummerd', style: 'margin-top:10px' }, VALLEN.map(([a, b]) => h('li', {}, h('b', { text: a }), h('br'), b)))] : null);
 const acht = lijst => h('div', { class: 'acht' }, lijst.map(([film, groot, kleintje, titel, uitleg, goed]) => h('button', { type: 'button', onclick: () => vel(titel, blauw(film, titel), h('p', { class: 'groot', text: `${hoofd(groot)} ${kleintje}` }), h('p', { text: uitleg }), goed ? goedVak(goed) : null) }, Tekening.film(film, '', { langzaam: true }), h('span', {}, h('b', { text: groot }), h('small', { text: kleintje })))));
 
@@ -1745,7 +1802,7 @@ const pijnRegel = uitleg => regel('Doet er iets pijn?', uitleg ? 'Doorgaan, rust
 
 // ---------- Een gelukte route noteren ----------
 // Eén knop op je trainingsblad: tik aan wat er lukte, Dyno juicht even, en je telefoon kan weer weg
-const techprent = week => { const w = themaNr(week); return h('span', { class: 'techprent', 'aria-hidden': 'true', html: Tekening.stil(w === 6 ? 'met' : `t${w}`) }); };
+const techprent = id => h('span', { class: 'techprent', 'aria-hidden': 'true', html: Tekening.stil(beeldNaam(id)) });
 const typeBeeld = t => (t === 'dyn' ? 'sprong' : Plaat.wandsoort(t)), typePrent = t => h('span', { class: `typeprent${t === 'dyn' ? ' bord-achter' : ''}`, 'aria-hidden': 'true', html: Tekening.stil(typeBeeld(t)) });
 // Bij elk type staat het cijfer van je vorige route van dat type, en de eerste keer iets boven je niveau. Klopt dat, dan is één tik genoeg.
 // Was het een ander cijfer, dan tik je dat eerst aan en geldt het voor alle vier
@@ -1775,16 +1832,16 @@ function noteerVel(dag, p) {
       w[y] = n; gelukt(e, dicht, 'klimtest', 'wanden', w, `${TYPE[y].naam} in ${n > 2 ? '3 of meer' : n}.`);
     }));
   }
-  const alle = () => noot().routes || [], keer = () => noot().techniek || 0, eind = p.week === 13;
+  const alle = () => noot().routes || [], keer = () => noot().techniek || 0, eind = p.week === 13, id = lesOp(p.week, dag).id, L = LES[id];
   // wat je vandaag al noteerde. Verkeerd getikt? Dan tik je hem hier weer weg
   const lijst = h('div', {}), weg = (tekst, doe) => h('button', { type: 'button', class: 'chip weghaal', 'aria-label': `Haal weg: ${tekst}`, onclick: () => { doe(); vul(); teken(); } }, tekst, icoon('sluit'));
   const vul = () => {
-    const l = alle().map((x, i) => weg(`${TYPE[x.t].naam} ${x.c}`, () => Training.noteer(dag, p, 'routes', alle().filter((_, j) => j !== i)))); if (keer()) l.unshift(weg(`${thema(p.week).titel}${keer() > 1 ? `, ${keer()} keer` : ''}`, () => Training.noteer(dag, p, 'techniek', keer() - 1)));
+    const l = alle().map((x, i) => weg(`${TYPE[x.t].naam} ${x.c}`, () => Training.noteer(dag, p, 'routes', alle().filter((_, j) => j !== i)))); if (keer()) l.unshift(weg(`${L.titel}${keer() > 1 ? `, ${keer()} keer` : ''}`, () => Training.noteer(dag, p, 'techniek', keer() - 1)));
     lijst.replaceChildren(...(l.length ? [h('h3', { text: 'Vandaag genoteerd' }), h('div', { class: 'chips' }, l)] : []));
   };
   vul();
   vel('Wat lukte er?',
-    dicht => (wat.techniek ? h('div', { class: 'regels' }, regel(thema(p.week).titel, eind ? 'Je haalde hem helemaal.' : `Goed als ${thema(p.week).goed}`, e => gelukt(e, dicht, 'techniek', 'techniek', keer() + 1, eind ? 'Je eindproject zit erin.' : 'Genoteerd. En door!'), { voor: techprent(p.week), kaal: true })) : null),
+    dicht => (wat.techniek ? h('div', { class: 'regels' }, regel(L.titel, eind ? 'Je haalde hem helemaal.' : `Goed als ${L.goed}`, e => gelukt(e, dicht, 'techniek', 'techniek', keer() + 1, eind ? 'Je eindproject zit erin.' : 'Genoteerd. En door!'), { voor: lesPrent(id), kaal: true })) : null),
     wat.techniek && wat.routes ? h('h3', { text: eind ? 'Een andere route' : 'Iets moeilijks' }) : null,
     dicht => (wat.routes ? typeKeuze(p, (t, c, e) => {
       const eerder = R.behaald(st).concat(alle()).filter(x => x.t === t).map(x => x.c), record = eerder.length && c > Math.max(...eerder);
@@ -1845,7 +1902,7 @@ function vTraining(dag, p, o = {}) {
   if (o.oud) return h('main', { class: 'dag' }, held(Object.assign(kop, { titel: ['Hoe ging het', `${dagNaam(dag)}?`], klas: 'smal', beeld: Tekening.film('welkom', '') })), h('div', { class: 'blad' }, kaarten), voet(grijp('Vul in', null, () => Training.rond(dag, p)), h('div', { class: 'midden' }, link('Toch niet getraind', () => Training.weg(dag)))));
   const waarom = p.soort === 'test' ? (eerste ? 'Kijk wat je kunt. Je kunt het niet fout doen.' : null) : { 'dinsdag-gemist': 'Vandaag in plaats van dinsdag.', terug: 'Je bent net terug, dus kort en rustig.', 'gitaarles-onbekend': 'Alleen als je vandaag kunt.', 'test-later': 'Je testdag schuift op. Eerst een rustige training.' }[p.reden] || (p.half === 'rustweek' ? 'Rustweek: je doet minder.' : p.half === 'pauze' ? 'Na je pauze begin je rustig.' : null);
   const titel = SOORTEN[p.soort].kop, klaar = grijp('Klaar', 'vul in hoe het ging', () => Training.rond(dag, p));
-  return h('main', { class: 'dag' }, held(Object.assign(kop, net ? { titel: titel.length > 1 ? ['Lekker,', net.kop] : hoofd(net.kop), sub: net.zin, klas: 'klimt gelukt', beeld: Tekening.film('danst', '') } : { titel, sub: waarom || `Telefoon weg en ${thuis ? 'beginnen' : 'klimmen'}.`, klas: thuis ? 'mat' : 'klimt', beeld: thuis ? Tekening.film('thuis', '') : Plaat.klim(Math.max(1, p.week)) })), h('div', { class: 'blad' },
+  return h('main', { class: 'dag' }, held(Object.assign(kop, net ? { titel: titel.length > 1 ? ['Lekker,', net.kop] : hoofd(net.kop), sub: net.zin, klas: 'klimt gelukt', beeld: Tekening.film('danst', '') } : { titel, sub: waarom || (thuis ? 'Telefoon weg en beginnen.' : 'Kijk eerst, klim dan.'), klas: thuis ? 'mat' : 'klimt', beeld: thuis ? Tekening.film('thuis', '') : Plaat.klim(Math.max(1, p.week)) })), h('div', { class: 'blad' },
     vergetenVak(dag), klachtVak(dag), kaarten,
     h('div', { class: 'onderaan' }, b ? klein('Toch niet getraind', () => Training.weg(dag)) : p.reden === 'zelf' ? klein('Toch niet', () => kiesDag(dag)) : klein('Lukt het niet helemaal?', () => lukNiet(dag, p)), thuis ? null : klein('Vraag iemand mee', () => meevragen(dag, p.soort))), h('div', { class: 'regels', style: 'margin-top:12px' }, pijnRegel())),
     Training.noteerbaar(p) ? h('div', { class: 'voet twee' }, grijp('Route gelukt', 'noteer hem', () => noteerVel(dag, p), 'goed'), klaar) : voet(klaar));
@@ -1940,7 +1997,7 @@ const Training = {
   // het groene briefje op de kaart van een blok
   briefje(id, b) {
     const n = (b && b.noot) || {};
-    if (id === 'techniek' && n.techniek) return b.week === 13 ? 'gehaald' : this.zeg('techniek', 2, b.week, n.techniek);
+    if (id === 'techniek' && n.techniek) return b.week === 13 ? 'gehaald' : this.zeg('techniek', 2, '', n.techniek);
     if ((id === 'hard' || id === 'vrij') && n.routes) return `${n.routes.length} gehaald`;
     if (id === 'klimtest' && (n.cijfer || n.wanden)) return n.cijfer ? `een ${n.cijfer}` : `${Object.keys(n.wanden).length} van 3`;
     return '';
@@ -1967,7 +2024,7 @@ const Training = {
     if (b.soort === 'test') s.test = {};
     for (const x of this.blokken()) {
       const v = this.antwoord(x.id); if (v === false) { s.over.push(...x.delen); continue; }
-      if (x.id === 'techniek') { s.techniek = { week: themaNr(b.week), hoe: v }; if (n.techniek > 1) s.techniek.keer = n.techniek; if (n.techniek && b.week === 13) s.project = true; }
+      if (x.id === 'techniek') { s.techniek = { week: Math.max(1, Math.min(R.WEKEN, b.week || 1)), les: R.les(st, b.week, b.datum).id, hoe: v }; if (n.techniek > 1) s.techniek.keer = n.techniek; if (n.techniek && b.week === 13) s.project = true; }
       else if (x.id === 'hard') s.moeilijk = v;
       else if (x.id === 'kracht') for (const r of krachtRijen(x, b)) { if (v[r.deel] === 'niet') s.over.push(r.deel); else s.kracht[r.deel] = Object.assign({ uitkomst: v[r.deel], aantal: r.n, doel: r.k }, r.deel === 'pushextra' ? { extra: true } : {}); }
       else if (x.id === 'pulltest') s.test.pull = v;
@@ -1986,9 +2043,9 @@ const Training = {
   weg(dag) { vel('Toch niet getraind?', h('p', { text: 'Wat je hebt ingevuld, gaat weg.' }), dicht => kleintjes(klein('Gooi weg', () => { dicht(); st.bezig = this.nu = null; if (dag < vandaag()) st.dagen[dag] = { keuze: 'niet' }; bewaar(); ga('vandaag'); }, 'gevaar'), klein('Toch bewaren', dicht))); },
 
   // hoe het ging, in een paar woorden
-  zeg(id, v, week, keer) {
+  zeg(id, v, les, keer) {
     if (v === false) return 'niet gedaan';
-    if (id === 'techniek') return ['nog niet', (thema(week).midden || 'Soms').toLowerCase(), keer > 1 ? `${keer} keer gelukt` : 'gelukt'][v];
+    if (id === 'techniek') return ['nog niet', ((LES[les] || {}).midden || 'Soms').toLowerCase(), keer > 1 ? `${keer} keer gelukt` : 'gelukt'][v];
     if (id === 'hard') return ['nog niet gehaald', 'bijna gehaald', 'gehaald'][v];
     if (id === 'kracht') { const per = w => Object.entries(v).filter(([d, u]) => u === w && d !== 'pushextra').map(([d]) => kortNaam(d).toLowerCase()), m = per('minder'), n = per('niet'), z = per('makkelijk'); return m.length || n.length ? [m.length ? `${opsom(m)} niet alles` : '', n.length ? `${opsom(n)} niet gedaan` : ''].filter(Boolean).join(', ') : z.length ? 'gehaald, ging makkelijk' : 'alles gehaald'; }
     if (id === 'pulltest') return `${v} achter elkaar`;
@@ -2060,7 +2117,7 @@ function vVraag(arg) {
     h('p', { class: 'vraagkop', text: i.titel }), h('h1', { text: vraag })), h('section', { class: `podium ${klas}` }, midden), onder);
   const drie = (v, waarden) => mat(...v.kies.map((k, n) => [k, e => { if (n === 2 && v.ja) { Feest.uit(e, 24, { breed: 150, kracht: 620 }); v.ja(); } else zet(waarden[n], e); }, ['leeg', '', 'goed'][n]]));
 
-  if (id === 'techniek') { const v = VRAAG.techniek(b.week); return toon(v.vraag, themaFilm(b.week), drie(v, [0, 1, 2])); }
+  if (id === 'techniek') { const l = R.les(st, b.week, b.datum).id, v = VRAAG.techniek(l); return toon(v.vraag, lesFilm(l), drie(v, [0, 1, 2])); }
   if (id === 'hard' && stap.welke) return toon('Wat voor route was het?', Tekening.film(Plaat.vraag('hard'), ''), h('footer', { class: 'matte welke' }, typeKeuze(b, (t, c) => { Training.noteer(b.datum, b, 'routes', [{ t, c }]); Training.verder(); }), link('Weet ik niet meer', () => zet(2))));
   if (id === 'hard') { const v = VRAAG.hard(); v.ja = () => naar({ welke: true }); return toon(v.vraag, Tekening.film(Plaat.vraag('hard'), ''), drie(v, [0, 1, 2])); }
   if (id === 'kracht') {
@@ -2124,7 +2181,7 @@ function vKlaar(id) {
   const titel = eerste ? ['Je schema', 'is klaar'] : test ? ['Testdag', 'zit erop'] : [`Training ${nr}`, 'zit erop'], oefs = ['pull', DUWOEF(), 'split'];
   const lijst = pijn ? [letopVak(`${STOPLICHT.rood.kop}. ${STOPLICHT.rood.nu}`)] : [];
   if (st.klacht && s.na && s.na.kleur === 'oranje') lijst.push(letopVak(`Je ${opsom(st.klacht.waar.map(x => PLEKKEN[x].toLowerCase()))} zijn gevoelig, dus je volgende training is rustig.`));
-  if (R.klimt(s)) lijst.push(muurKaart(s.id, h('p', { class: 'muurzin', text: test ? 'De greep met de ster is je testdag.' : s.techniek ? s.project ? 'Je haalde je eindproject!' : `${thema(s.techniek.week).titel}: ${Training.zeg('techniek', s.techniek.hoe, s.techniek.week, s.techniek.keer)}.` : 'Er hangt een greep bij.' })));
+  if (R.klimt(s)) lijst.push(muurKaart(s.id, h('p', { class: 'muurzin', text: test ? 'De greep met de ster is je testdag.' : s.techniek ? s.project ? 'Je haalde je eindproject!' : `${LES[R.lesVan(s.techniek)].titel}: ${Training.zeg('techniek', s.techniek.hoe, R.lesVan(s.techniek), s.techniek.keer)}.` : 'Er hangt een greep bij.' })));
   if (test) {
     const l = logRegels(s).filter(([a]) => a !== 'Overgeslagen'); if (l.length && !eerste) lijst.push(h('ul', { class: 'delen' }, l.map(logRij)));
     if (st.kracht.pull) lijst.push(h('h2', { text: volg ? `${hoofd(wanneer(volg.dag))} begin je met` : 'Hiermee ga je verder' }), h('ul', { class: 'delen' }, oefs.map(o => [setsRij(o, k[o], R.aantalSets(o, k[o], week), setsBij(o, k[o])), o === 'dip' && R.pushErbij(k.dip) ? setsRij('push', k.push, R.pushErbij(k.dip), 'na de dips, tot je meer dips haalt') : null])));
@@ -2169,7 +2226,7 @@ function vSchema() {
   };
   const lijst = dagen.map(rij);
   if (testdag && w === 1 && testdag[0] < ma) { const [d, p] = testdag; lijst.unshift(regel('Testdag', 'vooraf', () => dagVel(d, p, dagKnoppen(d, p)), { klas: `dagrij ${d === dag ? 'nu' : ''}`, voor: wd(d), na: duurVan('test') })); }
-  const th = thema(w), vraagVrij = st.gitaar == null && st.basis && R.weekNr(st, dag) <= 13 && (R.weekNr(st, dag) >= 5 || ([R.WO, R.DO].includes(R.weekdag(dag)) && R.gemistDinsdag(st, dag)));
+  const les = lesOp(w, R.plus(ma, 1)).id, th = LES[les], vraagVrij = st.gitaar == null && st.basis && R.weekNr(st, dag) <= 13 && (R.weekNr(st, dag) >= 5 || ([R.WO, R.DO].includes(R.weekdag(dag)) && R.gemistDinsdag(st, dag)));
   const naarWeek = st.basis ? Math.max(1, R.weekNr(st, dag)) : 0, periode = ma.slice(5, 7) === dagen[6].slice(5, 7) ? `${+ma.slice(8)} tot ${datumKort(dagen[6])}` : `${datumKort(ma)} tot ${datumKort(dagen[6])}`;
   // de weg: elke week een greep, en het pad wordt steeds steiler
   const pad = h('div', { class: 'latten' }, h('span', { class: 'spoorlijn', 'aria-hidden': 'true', html: `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M${Plaat.WEG.map(q => q.map(x => x.toFixed(1)).join(' ')).join('L')}"/><path class="gehad" d="M${Plaat.WEG.slice(0, Math.max(1, Math.min(13, naarWeek))).map(q => q.map(x => x.toFixed(1)).join(' ')).join('L')}"/></svg>` }),
@@ -2178,7 +2235,7 @@ function vSchema() {
     h('div', { class: 'weekrij' }, knopje('terug', 'Vorige week', () => naar(w - 1), { disabled: w <= 1 }), h('div', {}, h('h1', { text: `Week ${w}` }), h('p', { text: periode })), knopje('verder', 'Volgende week', () => naar(w + 1), { disabled: w >= 13 })), pad,
     h('p', { class: 'held-sub', text: w >= 6 && w !== 9 && !vraagVrij ? 'Vanaf week 6 mag je ook op donderdag.' : st.basis ? `${FASEZIN[R.fase(Math.max(1, R.weekNr(st, dag)))]}.` : `${FASEZIN.start}.` })),
   h('div', { class: 'blad' }, h('div', { class: 'regels dagen' }, lijst), vraagVrij ? vrijVraag() : null,
-    h('button', { class: 'themakaart pop', type: 'button', onclick: () => themaVel(w) }, h('span', {}, h('small', { text: `Techniek van week ${w}` }), h('b', { text: th.titel }), h('p', { text: th.doe })), hout(w === 6 ? 'met' : `t${w}`, '')),
+    h('button', { class: 'themakaart pop', type: 'button', onclick: () => lesVel({ id: les }) }, h('span', {}, h('small', { text: `Techniek van ${wekenZin(lesweken(R.LESSEN[w - 1]))}` }), h('b', { text: th.titel }), h('p', { text: th.kort || th.doe })), hout(th.tech ? beeldNaam(th.tech[0]) : th.beeld, '')),
     h('div', { class: 'regels' }, regel('Alle uitleg', 'Oefeningen, techniek, eten en slapen', () => ga('uitleg'), { voor: vakje('boek', 'blauw') }))));
 }
 
@@ -2194,12 +2251,12 @@ function lijn(punten, o = {}) {
   e.addEventListener('click', ev => { const c = ev.target.closest('.raak'); if (!c) return; const p = punten[+c.dataset.i]; uit.textContent = `${datumKort(p.x)}: ${fmt(p.y)}`; });
   return [e, uit];
 }
-// de technieken die je geoefend hebt, met per training hoe het ging. De nieuwste bovenaan
+// waar je aan werkte en hoe het de laatste keer ging. Het nieuwste bovenaan
 function techniekRijen(alles) {
-  const per = {}; for (const s of st.sessies) if (s.techniek) (per[themaNr(s.techniek.week)] = per[themaNr(s.techniek.week)] || []).push(s);
-  const w0 = st.basis ? R.weekNr(st, vandaag()) : 1, nu = Math.max(1, w0); if (nu <= 13 && !per[nu]) per[nu] = [];
-  const l = Object.keys(per).map(Number).sort((a, b) => b - a);
-  return { meer: l.length > 3, rijen: (alles ? l : l.slice(0, 3)).map(w => regel(thema(w).titel, per[w].length ? hoofd(per[w].map(s => `${dagNaam(s.datum)} ${Training.zeg('techniek', s.techniek.hoe, w, s.techniek.keer)}`).join(', ')) : w0 < 1 || !st.basis ? 'Hier begin je mee' : 'Deze week aan de beurt', () => themaVel(w), { voor: techprent(w) })) };
+  const per = {}; for (const s of st.sessies) if (s.techniek && R.lesVan(s.techniek) !== 'rust') { const id = R.lesVan(s.techniek); per[id] = (per[id] || []).concat(s); } // de rustweek is geen techniek
+  const w0 = st.basis ? R.weekNr(st, vandaag()) : 1, nu = w0 <= R.WEKEN ? lesOp(Math.max(1, w0), vandaag()).id : null, laatst = id => (id === nu ? '9' : per[id][per[id].length - 1].datum); if (nu && nu !== 'rust' && !per[nu]) per[nu] = [];
+  const l = Object.keys(per).sort((a, b) => (laatst(a) < laatst(b) ? 1 : -1)), zin = (id, x = per[id][per[id].length - 1]) => { const hoe = x.project ? 'gehaald' : Training.zeg('techniek', x.techniek.hoe, id, x.techniek.keer); return per[id].length > 1 ? `${per[id].length} keer geoefend, laatst: ${hoe}` : `${hoofd(dagNaam(x.datum))} ${hoe}`; };
+  return { meer: l.length > 3, rijen: (alles ? l : l.slice(0, 3)).map(id => regel(LES[id].titel, per[id].length ? zin(id) : w0 < 1 || !st.basis ? 'Hier begin je mee' : 'Deze week aan de beurt', () => lesVel({ id }), { voor: lesPrent(id) })) };
 }
 // per type boulder hoe ver je komt, het sterkste bovenaan. Elk blokje is een cijfer
 function typeKaart() {
@@ -2216,7 +2273,7 @@ function typeVel(t) {
   for (const x of l) { per[x.c] = (per[x.c] || 0) + 1; hoog = Math.max(hoog, x.c); const p = punten[punten.length - 1]; if (p && p.x === x.dag) p.y = hoog; else punten.push({ x: x.dag, y: hoog }); }
   vel(T.naam, hout(typeBeeld(t), T.naam), h('p', { class: 'groot', text: T.zin }), R.zwakste(st) === t ? h('p', { text: `Hier valt nu het meest te winnen. Daarom begin je bij Iets moeilijks met ${T.een}.` }) : null,
     l.length ? [h('h3', { text: 'Wat je haalde' }), punten.length > 1 ? lijn(punten, { naam: 'Hoogste cijfer', trap: true, minBereik: 3 }) : null, h('ul', { class: 'delen kaart', style: 'margin-top:8px' }, Object.keys(per).map(Number).sort((a, b) => b - a).map(c => h('li', {}, h('span', { text: `Een ${c}` }), h('b', { text: `${per[c]} keer` }))))] : null,
-    h('h3', { text: 'Deze technieken helpen hier' }), h('div', { class: 'regels', style: 'margin-top:9px' }, T.tech.map(w => regel(thema(w).titel, thema(w).let, () => themaVel(w), { voor: techprent(w) }))));
+    h('h3', { text: 'Deze technieken helpen hier' }), h('div', { class: 'regels', style: 'margin-top:9px' }, T.tech.map(x => techRegel(x))));
 }
 // ---------- Op weg naar een muscle-up ----------
 // Eerst kracht: tien pull-ups en acht dips. De beweging zelf komt na week 13. st.muscle: de stap waar je bent, 1 tot en met 5
@@ -2255,7 +2312,7 @@ function dipVel() {
 function vVoortgang() {
   const dag = vandaag(), n = st.sessies.length, tests = st.sessies.filter(s => s.soort === 'test'), w = R.weekNr(st, dag), k = st.kracht, week = Math.max(1, Math.min(13, w));
   const boven = held({ klas: 'smal', beeld: Tekening.film(n ? 'trots' : 'welkom', ''), kop: w >= 1 && w <= 13 ? `Week ${w} van 13` : hoofd(datumLang(dag)), sub: n ? `${n} ${n === 1 ? 'training' : 'trainingen'} gedaan` : 'Hier zie je straks wat er verandert.', titel: 'Voortgang' });
-  if (!n) return h('main', { class: 'vol' }, boven, h('div', { class: 'blad' }, h('p', { text: 'Na je testdag staat hier hoe het gaat:' }), h('ul', { class: 'lijstje' }, ['Hoe netjes je klimt, elke week met een andere techniek', 'Hoeveel pull-ups en dips je achter elkaar doet', 'Je gewicht, als je dat invult'].map(x => h('li', { text: x })))));
+  if (!n) return h('main', { class: 'vol' }, boven, h('div', { class: 'blad' }, h('p', { text: 'Na je testdag staat hier hoe het gaat:' }), h('ul', { class: 'lijstje' }, ['Hoe netjes je klimt, elke twee weken met iets nieuws', 'Hoeveel pull-ups en dips je achter elkaar doet', 'Je gewicht, als je dat invult'].map(x => h('li', { text: x })))));
   const meer = tests.length > 1, metSplit = [...st.sessies].reverse().find(s => s.kracht && R.deed(s.kracht.split)), spl = metSplit && metSplit.kracht.split;
   const reeks = veld => tests.filter(s => s.test && s.test[veld] != null).map(s => ({ x: s.datum, y: s.test[veld] }));
   const naam2 = (naam, sub, klas) => h('span', { class: klas || '' }, h('b', { text: naam }), sub ? h('small', { text: sub }) : null);
@@ -2295,9 +2352,9 @@ function niveauVel() {
 }
 // wat er bij een training staat: [naam, hoe het ging, wat je deed]
 function logRegels(s) {
-  const l = [], over = d => ({ warm: 'opwarmen', warmthuis: 'opwarmen', vallen: 'vallen', techniek: thema(s.week).titel.toLowerCase(), hard: 'iets moeilijks', vrij: 'klimmen', pullmax: 'pull-ups', klimtest: 'klimmen', dipmax: kortNaam(TESTDUW()).toLowerCase(), splittest: 'split squats' }[d] || (d === 'pushextra' ? 'push-ups' : kortNaam(d).toLowerCase()));
+  const l = [], over = d => ({ warm: 'opwarmen', warmthuis: 'opwarmen', vallen: 'vallen', techniek: 'techniek', hard: 'iets moeilijks', vrij: 'klimmen', pullmax: 'pull-ups', klimtest: 'klimmen', dipmax: kortNaam(TESTDUW()).toLowerCase(), splittest: 'split squats' }[d] || (d === 'pushextra' ? 'push-ups' : kortNaam(d).toLowerCase()));
   if (s.check && s.check.kleur !== 'groen') l.push(['Gevoelig', opsom((s.check.waar || []).map(x => PLEKKEN[x].toLowerCase()))]);
-  if (s.techniek) l.push([thema(s.techniek.week).titel, s.project ? 'gehaald' : Training.zeg('techniek', s.techniek.hoe, s.techniek.week, s.techniek.keer)]);
+  if (s.techniek) l.push([LES[R.lesVan(s.techniek)].titel, s.project ? 'gehaald' : Training.zeg('techniek', s.techniek.hoe, R.lesVan(s.techniek), s.techniek.keer)]);
   if (s.gehaald) l.push([s.moeilijk != null ? 'Iets moeilijks' : 'Routes', `${s.gehaald.length} gehaald`, routesZin(s.gehaald)]);
   else if (s.moeilijk != null) l.push(['Iets moeilijks', Training.zeg('hard', s.moeilijk)]);
   if (s.test) { const t = s.test; if (t.pull != null) l.push(['Pull-ups', `${t.pull} achter elkaar`]); if (t.wanden) l.push([`Drie routes van een ${t.cijfer}`, pogingenZin(t.wanden)]); else if (t.cijfer) l.push(['Hoogste cijfer', String(t.cijfer)]); if (t.dip != null) l.push(['Dips', `${t.dip} achter elkaar`]); if (t.push != null) l.push(['Push-ups', `${t.push} achter elkaar`]); if (t.split) l.push(['Split squats', OEFENINGEN.split.stappen[t.split].kort]); }
@@ -2319,10 +2376,10 @@ function etenVel() {
     h('h3', { text: 'Voorbeeld: een dag met ongeveer 150 gram eiwit' }), g && (b < 150 || a > 150) ? h('p', { class: 'sub', text: b < 150 ? 'Jij hebt minder nodig, dus kleinere porties zijn genoeg.' : 'Jij hebt meer nodig, dus neem grotere porties.' }) : null, h('ul', { class: 'delen hoog kaart', style: 'margin-top:8px' }, ETEN_DAG.map(([x, y]) => h('li', {}, h('b', { text: x }), y))));
 }
 function vUitleg() {
-  const w = Math.max(1, Math.min(13, R.weekNr(st, vandaag()) || 1)), vak = (html, t, f, klas = '') => h('li', {}, h('button', { class: 'zes-in', type: 'button', onclick: f }, h('span', { class: `prentje ${klas}`, 'aria-hidden': 'true', html }), h('b', {}, t)));
+  const nu = R.LESTECH[lesOp(Math.max(1, Math.min(13, R.weekNr(st, vandaag()) || 1)), vandaag()).id] || [], vak = (html, t, f, klas = '') => h('li', {}, h('button', { class: 'zes-in', type: 'button', onclick: f }, h('span', { class: `prentje ${klas}`, 'aria-hidden': 'true', html }), h('b', {}, t)));
   return h('main', { class: 'vol' }, terugKop('Uitleg', 'schema'), h('div', { class: 'blad' }, h('div', { class: 'regels' }, pijnRegel(true)),
     h('div', { class: 'kopje' }, h('h2', { text: 'Oefeningen' })), h('ul', { class: 'zes' }, vak(Tekening.stil('touw'), 'Opwarmen', () => vel('Opwarmen', acht(OPWARMEN))), vak(Tekening.stil('val'), 'Vallen', valVel), vak(Tekening.stil('pull', 1), 'Pull-ups', () => uitlegVel('pull', st.kracht.pull)), vak(Tekening.stil('dip', 0), 'Dips', () => uitlegVel('dip', st.kracht.dip)), vak(Tekening.stil('push', 0), 'Push-ups', () => uitlegVel('push')), vak(Tekening.stil('split1', 1), 'Split squats', () => uitlegVel('split'))),
-    h('div', { class: 'kopje' }, h('h2', { text: 'Klimtechniek' })), h('ul', { class: 'zes' }, THEMAS.map((t, i) => (i === 8 ? null : vak(Tekening.stil(i === 5 ? 'met' : `t${i + 1}`), [t.titel, i + 1 === w ? h('small', { text: 'deze week' }) : null], () => themaVel(i + 1), 'bord-achter')))),
+    h('div', { class: 'kopje' }, h('h2', { text: 'Klimtechniek' })), h('ul', { class: 'zes' }, [7, 1, 2, 3, 4, 5, 6, 8, 11, ...EXTRA].map(x => vak(Tekening.stil(beeldNaam(x)), [TECHNIEK[x].titel, nu.includes(x) ? h('small', { text: 'nu' }) : x === 7 ? h('small', { text: 'elke route' }) : EXTRA.includes(x) ? h('small', { text: 'extra' }) : null], () => techVel(x), 'bord-achter'))),
     h('div', { class: 'regels', style: 'margin-top:26px' }, regel('Eten en slapen', 'Voor wie spier wil opbouwen', etenVel, { voor: vakje('eten', 'groen') }), regel('Cijfers', 'Wat het cijfer bij een route betekent', () => vel('Cijfers', hout('makkelijk', 'Een route met een cijfer erbij'), NIVEAU_UITLEG.map(x => h('p', { text: x })), h('p', { class: 'sub', text: 'Klim je ergens met andere cijfers? Zo reken je om:' }), h('ul', { class: 'delen kaart', style: 'margin-top:8px' }, Object.entries(R.NIVEAUS).map(([n, g]) => h('li', {}, h('span', { text: n }), h('b', { text: g }))))), { voor: vakje('cijfer', 'paars') }))));
 }
 

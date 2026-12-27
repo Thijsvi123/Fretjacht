@@ -1,25 +1,38 @@
 // ---------- Teksten ----------
 // Vaste woorden: set, keer, moeilijk, gehaald, nog niet, techniek, schema, pijn, overhang, poging.
-// Een techniek per week. klim: hoe je hem oefent, staat er niets dan geldt OEFEN. let: het ene ding waar je op let.
-// 'goed' sluit aan op "Goed als", 'vraag' krijg je na afloop.
+// De losse technieken. t1 tot en met t12 in techniek.js zijn de films erbij. let: het ene ding waar je op let. 'goed' sluit aan op "Goed als", 'vraag' krijg je na afloop.
+// klim: hoe je iets oefent, staat er niets dan geldt OEFEN
 const OEFEN = 'Klim twee makkelijke routes een paar keer, steeds iets netter.';
-const THEMAS = [
-  { titel: 'Stille voeten', let: 'Kijk naar je voet tot hij staat.', doe: 'Kijk naar je voet tot hij staat. Hoor je hem landen? Doe de pas over.', goed: 'je een hele route klimt zonder je voeten te horen.', vraag: 'Klom je een route zonder je voeten te horen?' },
-  { titel: 'Precies op je tenen', let: 'Sta op de punt van je schoen.', doe: 'Zet de punt van je schoen op de tree, niet je middenvoet.', goed: 'je op je tenen kunt draaien zonder je voet te verzetten.', vraag: 'Stond je op je tenen?' },
-  { titel: 'Gestrekte armen', let: 'Hang aan gestrekte armen.', doe: 'Hang aan gestrekte armen zodra je nadenkt of uitrust.', goed: 'je armen pas buigen als je beweegt.', vraag: 'Hing je aan gestrekte armen?' },
-  { titel: 'Heup naar de wand', let: 'Draai eerst je heup naar de wand.', doe: 'Pak je iets met rechts? Draai eerst je rechterheup naar de wand. En andersom.', extra: 'Zo kom je verder met minder kracht.', goed: 'de greep dichterbij lijkt dan toen je er recht voor hing.', vraag: 'Draaide je je heup naar de wand?' },
-  { titel: 'Voeten vast op een overhang', klim: 'Klim twee makkelijke routes op een overhang, allebei een paar keer.', let: 'Trek met je tenen aan de tree.', doe: 'Trek met je tenen aan de tree en span je buik en billen aan.', goed: 'je voeten blijven staan terwijl je een hand verplaatst.', vraag: 'Bleven je voeten staan?' },
-  { titel: 'Been als tegengewicht', let: 'Ver opzij? Strek je andere been.', doe: 'Moet je ver naar rechts? Strek je linkerbeen naar links. En andersom.', extra: 'Klimmers noemen dit flaggen.', goed: 'je niet meer wegdraait van de wand.', vraag: 'Bleef je hangen zonder weg te draaien?' },
-  { titel: 'Route lezen', klim: 'Klim makkelijke routes die je nog niet kent. Maak eerst een plan.', let: 'Wijs eerst elke hand en voet aan.', doe: 'Wijs vanaf de grond aan waar elke hand en voet komt. Klim daarna precies zo.', goed: 'je onderweg niet hoeft te stoppen om te zoeken.', vraag: 'Klom je zonder onderweg te zoeken?' },
-  { titel: 'Hoge voeten', let: 'Zet elke voet één tree hoger.', doe: 'Zet elke voet één tree hoger dan makkelijk voelt.', goed: 'je benen het werk doen en je armen weinig.', vraag: 'Deden je benen het meeste werk?' },
-  { titel: 'Rustweek', kaart: 'Rustig klimmen', klim: 'Klim rustig, alleen makkelijke routes.', let: 'Kies een techniek die je leuk vindt.', doe: 'Klim alleen makkelijke routes. Kies zelf een techniek die je leuk vindt.', goed: 'je fris naar huis gaat.', vraag: 'Ging je fris naar huis?', midden: 'Een beetje' },
-  { titel: 'Hiel als haak', klim: 'Klim twee makkelijke routes met grote grepen een paar keer.', let: 'Haak je hiel op een grote greep.', doe: 'Haak je hiel op een grote greep en trek rustig steeds iets harder.', letop: 'Voel je iets in je knieholte? Haal je hiel eraf.', goed: 'je een hand kunt loslaten terwijl je hiel je vasthoudt.', vraag: 'Hield je hiel je vast?' },
-  { titel: 'Vaart gebruiken', let: 'Zet af met je benen.', doe: 'Zet af met je benen en pak de greep als je op je hoogst bent.', goed: 'je hand stil op de greep landt.', vraag: 'Landde je hand stil op de greep?' },
-  { titel: 'Rustpunten', let: 'Zoek in elke route één rustplek.', doe: 'Zoek in elke route één plek waar je een arm kunt losschudden.', goed: 'je weer rustig ademt voordat je verder klimt.', vraag: 'Kwam je onderweg op adem?' },
-  { titel: 'Eindproject', klim: 'Kies een route die in week 1 onmogelijk leek. Neem veel rust.', let: 'Oefen hem stukje voor stukje.', doe: 'Kies een route die in week 1 onmogelijk leek. Oefen hem stukje voor stukje.', goed: 'je elke poging iets verder komt.', vraag: 'Kwam je steeds iets verder?', midden: 'Een beetje' },
-];
-const themaNr = week => Math.max(1, Math.min(13, week || 1));
-const thema = week => THEMAS[themaNr(week) - 1];
+const TECHNIEK = {
+  1: { titel: 'Stille voeten', let: 'Kijk naar je voet tot hij staat.', doe: 'Kijk naar je voet tot hij staat. Hoor je hem landen? Doe de pas over.', goed: 'je een hele route klimt zonder je voeten te horen.' },
+  2: { titel: 'Precies op je tenen', let: 'Sta op de punt van je schoen.', doe: 'Zet de punt van je schoen op de tree, niet je middenvoet.', goed: 'je op je tenen kunt draaien zonder je voet te verzetten.' },
+  3: { titel: 'Gestrekte armen', let: 'Hang aan gestrekte armen.', doe: 'Hang aan gestrekte armen zodra je nadenkt of uitrust.', goed: 'je armen pas buigen als je beweegt.' },
+  4: { titel: 'Heup naar de wand', let: 'Draai eerst je heup naar de wand.', doe: 'Pak je iets met rechts? Draai eerst je rechterheup naar de wand. En andersom.', extra: 'Zo kom je verder met minder kracht.', goed: 'de greep dichterbij lijkt dan toen je er recht voor hing.' },
+  5: { titel: 'Voeten vast op een overhang', kort: 'voeten die blijven staan', let: 'Trek met je tenen aan de tree.', doe: 'Trek met je tenen aan de tree en span je buik en billen aan.', goed: 'je voeten blijven staan terwijl je een hand verplaatst.' },
+  6: { titel: 'Been als tegengewicht', let: 'Ver opzij? Strek je andere been.', doe: 'Moet je ver naar rechts? Strek je linkerbeen naar links. En andersom.', extra: 'Klimmers noemen dit flaggen.', goed: 'je niet meer wegdraait van de wand.' },
+  7: { titel: 'Route lezen', let: 'Wijs eerst elke hand en voet aan.', doe: 'Wijs vanaf de grond aan waar elke hand en voet komt. Klim daarna precies zo.', goed: 'je onderweg niet hoeft te stoppen om te zoeken.' },
+  8: { titel: 'Hoge voeten', let: 'Zet elke voet één tree hoger.', doe: 'Zet elke voet één tree hoger dan makkelijk voelt.', goed: 'je benen het werk doen en je armen weinig.' },
+  10: { titel: 'Hiel als haak', let: 'Haak je hiel op een grote greep.', doe: 'Haak je hiel op een grote greep en trek rustig steeds iets harder.', letop: 'Voel je iets in je knieholte? Haal je hiel eraf.', goed: 'je een hand kunt loslaten terwijl je hiel je vasthoudt.' },
+  11: { titel: 'Vaart gebruiken', let: 'Zet af met je benen.', doe: 'Zet af met je benen en pak de greep als je op je hoogst bent.', goed: 'je hand stil op de greep landt.' },
+  12: { titel: 'Rustpunten', let: 'Zoek in elke route één rustplek.', doe: 'Zoek in elke route één plek waar je een arm kunt losschudden.', goed: 'je weer rustig ademt voordat je verder klimt.' },
+};
+// Waar je twee weken aan werkt: één of twee technieken die bij elkaar horen (tech). kort: wat het is, in één zin.
+// een: bij twee technieken let je de eerste week per route op één ding. mee: waar je bij iets moeilijks ook aan denkt
+const LES = {
+  voeten: { titel: 'Voetenwerk', tech: [1, 2], kort: 'Stille voeten, precies op je tenen.', let: 'Zet je voet stil neer, op je tenen.', een: 'Bij de eerste route let je op stille voeten, bij de tweede op je tenen.', mee: 'stille voeten', goed: 'je een hele route klimt zonder je voeten te horen.', vraag: 'Zette je je voeten stil en precies neer?' },
+  hangen: { titel: 'Hangen en draaien', tech: [3, 4], kort: 'Gestrekte armen, en je heup naar de wand.', let: 'Armen gestrekt, heup naar de wand.', een: 'Bij de eerste route let je op gestrekte armen, bij de tweede op je heup.', mee: 'gestrekte armen', goed: 'je pas trekt als je heup al naar de wand staat.', vraag: 'Klom je met gestrekte armen en je heup naar de wand?' },
+  overhang: { titel: 'Vast op een overhang', tech: [5, 6], waar: ' op een overhang', kort: 'Voeten die blijven staan, en je been als tegengewicht.', let: 'Voeten vast, vrije been gestrekt.', een: 'Bij de eerste route let je op je voeten, bij de tweede op je vrije been.', mee: 'vaste voeten', goed: 'je voeten blijven staan en je niet wegdraait.', vraag: 'Bleven je voeten staan?' },
+  hoog: { titel: 'Hoge voeten', tech: [8], mee: 'hoge voeten', vraag: 'Deden je benen het meeste werk?' },
+  vaart: { titel: 'Vaart gebruiken', tech: [11], mee: 'je afzet', vraag: 'Landde je hand stil op de greep?' },
+  minst: { titel: 'Nog een keer', beeld: 't6', kort: 'De techniek die tot dan toe het minst goed ging. Steil kiest hem voor je.' },
+  rust: { titel: 'Rustweek', kaart: 'Rustig klimmen', beeld: 't9', klim: 'Klim rustig, alleen makkelijke routes.', let: 'Kies een techniek die je leuk vindt.', doe: 'Klim alleen makkelijke routes. Kies zelf een techniek die je leuk vindt.', goed: 'je fris naar huis gaat.', vraag: 'Ging je fris naar huis?', midden: 'Een beetje' },
+  project: { titel: 'Eindproject', beeld: 't13', klim: 'Kies een route die in week 1 onmogelijk leek. Neem veel rust.', let: 'Oefen hem stukje voor stukje.', doe: 'Kies een route die in week 1 onmogelijk leek. Oefen hem stukje voor stukje.', goed: 'je elke poging iets verder komt.', vraag: 'Kwam je steeds iets verder?', midden: 'Een beetje' },
+  // deze stonden eerst los in het schema
+  lezen: { titel: 'Route lezen', tech: [7] }, hiel: { titel: 'Hiel als haak', tech: [10] }, rustpunt: { titel: 'Rustpunten', tech: [12] },
+};
+for (const L of Object.values(LES)) if (L.tech && L.tech.length === 1) for (const [k, v] of Object.entries(TECHNIEK[L.tech[0]])) if (L[k] == null) L[k] = v;
+const EXTRA = [10, 12]; // voor de donderdag
+const FILMEN = 'en kijk hem meteen terug. Doe je het zoals Dyno? Je telefoon kan tegen je tas staan.';
 
 const OEFENINGEN = {
   pull: {
@@ -103,15 +116,16 @@ const setsUitleg = (k, n, oef) => (n > 1 ? `Doe er ${k.herh}${oef === 'split' ? 
 const setMinder = (was, nWas, wordt, nWordt) => (nWordt < nWas && wordt.herh > was.herh ? `Een set minder, maar per set ${inWoord(wordt.herh - was.herh)} meer.` : '');
 
 // ---- de kaart van een blok: titel, hoelang ongeveer, wat je doet en waar je op let.
-// o: { week, soort, wanden, zwak, oranje, eerste, cijfer, duw, vallen }
+// o: { week, soort, les, wanden, zwak, oranje, eerste, cijfer, duw, vallen }
 // welke twee routes. Weet Steil je zwakste type (zwak), dan staat die voorop
 const tweeRoutes = ([a, b], zwak) => (a === b ? `, ${TYPE[a].op}` : zwak ? `: eerst ${TYPE[a].een}, dan ${TYPE[b].een}` : `: ${TYPE[a].een} en ${TYPE[b].een}`);
 function blokTekst(id, o = {}) {
-  const t = thema(o.week), thuis = ['thuis', 'krachtthuis'].includes(o.soort);
+  const l = o.les || {}, t = LES[l.id] || LES.voeten, waar = t.waar || '', thuis = ['thuis', 'krachtthuis'].includes(o.soort);
+  const routes = `${l.stap === 2 ? 'Twee iets moeilijkere routes' : 'Klim twee makkelijke routes'}${waar}`, oefen = o.oranje ? 'Klim rustig. Alleen grote grepen, op een rechte wand.' : t.klim || (l.stap === 2 && !waar ? `${routes}, weer een paar keer.` : waar ? `${routes}, een paar keer.` : OEFEN);
   return {
-    warm: () => (thuis ? { titel: 'Opwarmen', duur: '5 min', zin: 'Tot je het warm hebt.' } : { titel: 'Opwarmen', duur: o.vallen ? '20 min' : '10 min', zin: o.vallen ? 'Vier heel makkelijke routes, en tien keer vallen.' : 'En vier heel makkelijke routes.' }),
-    techniek: () => ({ titel: t.kaart || t.titel, duur: o.week === 13 ? 'uurtje' : 'half uur', zin: o.oranje ? 'Klim rustig. Alleen grote grepen, op een rechte wand.' : t.klim || OEFEN, let: t.let }),
-    hard: () => ({ titel: 'Iets moeilijks', duur: '20 min', zin: `Twee routes die net niet lukken${tweeRoutes(o.wanden || ['recht', 'steil'], o.zwak)}.`, let: 'Neem veel rust tussendoor.' }),
+    warm: () => (thuis ? { titel: 'Opwarmen', duur: '5 min', zin: 'Tot je het warm hebt.' } : { titel: 'Opwarmen', duur: o.vallen ? '20 min' : '10 min', zin: o.vallen ? 'Vier heel makkelijke routes, en tien keer vallen.' : 'En vier heel makkelijke routes.', let: o.soort === 'kort' && t.mee ? `Denk aan ${t.mee}.` : l.terug && ['vol', 'kort', 'test'].includes(o.soort) ? `Herhaal: ${TECHNIEK[l.terug].kort || TECHNIEK[l.terug].titel.toLowerCase()}.` : '', terug: l.terug }),
+    techniek: () => ({ titel: t.kaart || t.titel, duur: o.week === 13 ? 'uurtje' : 'half uur', zin: l.film && !o.oranje ? `${routes}${waar ? '' : l.stap === 2 ? ', weer een paar keer' : ' een paar keer'}. Film één poging.` : oefen, kaal: oefen, let: t.let }),
+    hard: () => ({ titel: 'Iets moeilijks', duur: '20 min', zin: `Twee routes die net niet lukken${tweeRoutes(o.wanden || ['recht', 'steil'], o.zwak)}.`, let: l.stap === 2 && t.mee ? `Denk ook nu aan ${t.mee}.` : 'Neem veel rust tussendoor.', mee: l.stap === 2 && t.mee ? `Denk ook nu aan ${t.mee}.` : '' }),
     vrij: () => ({ titel: 'Klimmen', duur: o.soort === 'kort' ? '25 min' : 'uurtje', zin: o.oranje ? 'Klim rustig. Alleen grote grepen, op een rechte wand.' : 'Klim waar je zin in hebt.' }),
     kracht: () => ({ titel: 'Kracht', duur: o.soort === 'krachtthuis' ? '10 min' : o.soort === 'kort' || o.half ? 'kwartier' : thuis ? '20 min' : 'half uur' }),
     pulltest: () => ({ titel: 'Pull-ups', duur: '5 min', zin: 'Zoveel als je netjes achter elkaar kunt.' }),
@@ -121,7 +135,7 @@ function blokTekst(id, o = {}) {
 }
 // ---- de vragen na afloop. Links is nog niet, rechts is gelukt
 const VRAAG = {
-  techniek: week => ({ vraag: thema(week).vraag, kies: ['Nog niet', thema(week).midden || 'Soms', 'Ja'] }),
+  techniek: id => ({ vraag: LES[id].vraag, kies: ['Nog niet', LES[id].midden || 'Soms', 'Ja'] }),
   hard: () => ({ vraag: 'Haalde je iets wat eerst niet lukte?', kies: ['Nog niet', 'Bijna', 'Ja'] }),
   kracht: () => ({ vraag: 'Haalde je al je sets?', kies: ['Niet alles', 'Ja', 'Makkelijk'] }),
 };

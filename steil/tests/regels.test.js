@@ -40,13 +40,53 @@ eq('je zwakste type staat elke training voorop, met een overhang erbij', [zwak(2
 eq('ook als dat de overhang is', [zwak(2, di(2), 'steil'), zwak(2, zo(2), 'steil'), zwak(6, di(6), 'steil'), zwak(7, zo(7), 'steil')], ['steil recht', 'steil slab', 'steil steil', 'steil recht']);
 for (const z of [null, ...R.TYPES]) for (let w = 1; w <= 13; w++) for (const d of [di(w), R.plus(di(w), 2), zo(w)]) { const l = R.wanden(w, d, z); eq(`week ${w} ${z}: twee routes`, l.length === 2 && l.every(x => R.TYPES.includes(x)) && l.includes('steil') && (!z || l[0] === z), true); }
 
+// ---- techniek: twee weken per onderwerp, en wat je al kunt komt terug
+{
+  const leeg = () => ({ basis: '2026-12-28', sessies: [] }), les = (st, w, d) => R.les(st, w, d);
+  const doe = (st, w, d, hoe) => { const l = les(st, w, d); st.sessies.push({ id: d, datum: d, soort: 'vol', week: w, kracht: {}, over: [], techniek: { week: w, les: l.id, hoe } }); return l; };
+  const alles = (hoe = () => 1, mist = () => false) => { const st = leeg(), uit = []; for (let w = 1; w <= 13; w++) for (const d of [di(w), zo(w)]) { const test = d === zo(w) && R.TESTWEKEN.includes(w); if (!mist(w, d)) uit.push(Object.assign({ w, d, test }, test ? les(st, w, d) : doe(st, w, d, hoe(w, d)))); } return { st, uit }; };
+  const { uit } = alles(), gewoon = uit.filter(x => !x.test), tel = l => l.reduce((o, x) => (o[x] = (o[x] || 0) + 1, o), {});
+  eq('het schema', R.LESSEN, ['voeten', 'voeten', 'hangen', 'hangen', 'overhang', 'overhang', 'hoog', 'hoog', 'rust', 'vaart', 'vaart', 'minst', 'project']);
+  eq('elk onderwerp minstens drie trainingen', Object.entries(tel(gewoon.map(x => x.id))).filter(([id, n]) => R.LESTECH[id] && n < 3), []);
+  eq('alle vijf komen aan bod', Object.keys(R.LESTECH).filter(id => !gewoon.some(x => x.id === id)), []);
+  const terug = tel(uit.map(x => x.terug).filter(Boolean)); waar('elke techniek komt minstens twee keer terug in je opwarming', Object.values(R.LESTECH).flat().every(n => terug[n] >= 2), JSON.stringify(terug));
+  waar('nooit wat je die week al oefent, en alleen wat je al deed', uit.every(x => !x.terug || !(R.LESTECH[x.id] || []).includes(x.terug) && uit.some(y => y.d < x.d && !y.test && (R.LESTECH[y.id] || []).includes(x.terug))));
+  eq('de eerste twee weken is er nog niets om te herhalen, daarna altijd', uit.filter(x => !x.terug).map(x => x.w), [1, 1, 2, 2]);
+  for (const [a, b] of [[1, 2], [3, 4], [5, 6], [7, 8], [10, 11]]) eq(`week ${a} en ${b}: een tussenstap`, [a, b].map(w => [...new Set(gewoon.filter(x => x.w === w).map(x => x.stap))]), [[1], [2]]);
+  eq('filmen: de laatste training van elk onderwerp', gewoon.filter(x => x.film).map(x => x.d), [zo(2), di(4), zo(6), di(8), zo(11), zo(12)]);
+  { const s = leeg(); doe(s, 1, di(1), 1); doe(s, 1, zo(1), 0); eq('lukt het nog niet, dan blijf je op makkelijke routes', les(s, 2, di(2)).stap, 1); doe(s, 2, di(2), 1); eq('en daarna alsnog iets moeilijker', les(s, 2, zo(2)).stap, 2); }
+  eq('de eerste week gemist: dan begin je makkelijk', les(leeg(), 4, di(4)).stap, 1);
+  eq('niets geoefend: niets om te herhalen', les(leeg(), 8, zo(8)).terug, null);
+  { const s = leeg(); doe(s, 3, di(3), 2); eq('je herhaalt alleen wat je deed', [les(s, 5, di(5)).terug, les(s, 6, di(6)).terug, les(s, 4, di(4)).terug], [3, 3, null]); }
+  // week 12: wat het minst goed ging
+  const minst = hoe => { const x = alles((w, d) => (w >= 12 ? 1 : hoe(R.LESSEN[w - 1], w, d))); return x.uit.filter(y => y.w === 12).map(y => y.id); };
+  eq('week 12 is wat het minst ging', ['voeten', 'hangen', 'overhang', 'hoog', 'vaart'].map(z => minst(id => (id === z ? 1 : 2))), ['voeten', 'hangen', 'overhang', 'hoog', 'vaart'].map(z => [z, z]));
+  eq('ging alles even goed, dan wat het langst geleden is', minst(() => 2), ['voeten', 'voeten']);
+  const waarom = (hoe, mist) => { const x = alles(hoe, mist).uit.find(y => y.w === 12); return [x.id, x.om]; };
+  eq('nooit gedaan gaat voor', waarom(() => 0, w => w === 10 || w === 11), ['vaart', 'nieuw']);
+  eq('en Steil zegt erbij waarom', [waarom(() => 2), waarom(w => (w === 7 ? 0 : 2)), waarom(() => 1)], [['voeten', 'lang'], ['hoog', 'minst'], ['voeten', 'lang']]);
+  waar('in andere weken staat er niets bij', uit.every(x => (x.w === 12) === !!x.om));
+  eq('de laatste drie keren tellen', minst((id, w, d) => (id === 'voeten' ? (d === di(1) ? 0 : 2) : id === 'hoog' ? 1 : 2)), ['hoog', 'hoog']);
+  // na week 13 gaat het door, steeds met iets anders
+  { const s = alles(() => 2).st, na = []; for (let w = 14; w <= 23; w++) for (const d of [di(w), zo(w)]) na.push(doe(s, w, d, 2)); eq('na week 13 wisselen ze elkaar af', Object.keys(tel(na.map(x => x.id))).length, 5); waar('en komt er altijd iets terug', na.every(x => x.terug && !R.LESTECH[x.id].includes(x.terug) && x.stap === 2 && !x.film)); }
+  // trainingen uit de tijd dat er elke week een andere techniek was
+  eq('oude trainingen houden hun techniek', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(week => R.lesVan({ week, hoe: 2 })), ['voeten', 'voeten', 'hangen', 'hangen', 'overhang', 'overhang', 'lezen', 'hoog', 'rust', 'hiel', 'vaart', 'rustpunt', 'project']);
+  waar('en alles daarvan heeft een naam', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, undefined, 40].every(week => typeof R.lesVan({ week }) === 'string'));
+  for (const w of [undefined, -3, 0]) eq(`week ${w}: je begint met je voeten`, les(leeg(), w, '2026-12-20'), { id: 'voeten', om: undefined, stap: 1, film: false, terug: null });
+}
+
 // ---- teksten
-const T = new Function(require('fs').readFileSync(require('path').join(__dirname, '../src/inhoud.js'), 'utf8') + ';return { THEMAS, OPWARMEN, OEFEN, blokTekst, VRAAG, setsKort, setsBij, setsKlein, setsUitleg, setMinder, eiwit };')();
-eq('dertien technieken', T.THEMAS.length, 13);
-waar('goed-zinnen sluiten aan op "Goed als"', T.THEMAS.every(t => /^(je|de|jij) /.test(t.goed) && t.goed.endsWith('.')));
-waar('elke techniek heeft een vraag en één ding om op te letten', T.THEMAS.every(t => t.vraag.endsWith('?') && t.let.length <= 38 && t.let.endsWith('.')), T.THEMAS.filter(t => t.let.length > 38).map(t => t.let));
-for (let w = 1; w <= 13; w++) { const b = T.blokTekst('techniek', { week: w, soort: 'vol' }); waar(`week ${w}: kort genoeg voor twee regels`, b.zin.length <= 68, b.zin); eq(`week ${w}: drie antwoorden`, T.VRAAG.techniek(w).kies.length, 3); }
-waar('nergens een cijfer in een gewone training', ['warm', 'techniek', 'hard', 'vrij', 'kracht'].every(id => !/niveau|cijfer|van een \d/.test(JSON.stringify(T.blokTekst(id, { week: 1, soort: 'vol', cijfer: 5 })))));
+const T = new Function(require('fs').readFileSync(require('path').join(__dirname, '../src/inhoud.js'), 'utf8') + ';return { TECHNIEK, LES, EXTRA, TYPE, OPWARMEN, OEFEN, blokTekst, VRAAG, setsKort, setsBij, setsKlein, setsUitleg, setMinder, eiwit };')();
+const elk = Object.entries(T.TECHNIEK), LESSEN = [...new Set(R.LESSEN)].filter(x => x !== 'minst');
+eq('elf losse technieken', elk.length, 11);
+eq('elke techniek zit in het schema, geldt voor elke route of is een extraatje', elk.map(([n]) => +n).filter(n => !Object.values(R.LESTECH).flat().includes(n) && n !== 7 && !T.EXTRA.includes(n)), []);
+waar('elke les heeft tekst, een vraag en één ding om op te letten', LESSEN.every(id => { const L = T.LES[id]; return L && L.titel && L.let && L.goed && L.vraag.endsWith('?') && JSON.stringify(L.tech || []) === JSON.stringify(R.LESTECH[id] || []); }));
+const goed = elk.map(([, t]) => t).concat(LESSEN.map(id => T.LES[id]));
+waar('goed-zinnen sluiten aan op "Goed als"', goed.every(t => /^(je|de|jij) /.test(t.goed) && t.goed.endsWith('.')));
+waar('waar je op let past op één regel', goed.every(t => t.let.length <= 36 && t.let.endsWith('.')), goed.filter(t => t.let.length > 36).map(t => t.let));
+waar('bij elk type boulder staan technieken die bestaan', Object.values(T.TYPE).every(x => x.tech.length && x.tech.every(n => T.TECHNIEK[n])));
+for (const id of LESSEN) for (const stap of [1, 2]) for (const film of [false, true]) { const b = T.blokTekst('techniek', { week: 1, soort: 'vol', les: { id, stap, film } }); waar(`${id} ${stap} ${film}: kort genoeg`, b.zin.length <= 74, `${b.zin.length} ${b.zin}`); eq(`${id}: filmen staat erbij`, [/Film één poging/.test(b.zin), /Film/.test(b.kaal)], [film, false]); eq(`${id}: drie antwoorden`, T.VRAAG.techniek(id).kies.length, 3); }
+waar('nergens een cijfer in een gewone training', ['warm', 'techniek', 'hard', 'vrij', 'kracht'].every(id => !/niveau|cijfer|van een \d/.test(JSON.stringify(T.blokTekst(id, { week: 1, soort: 'vol', les: { id: 'voeten', stap: 1 }, cijfer: 5 })))));
 eq('testdag: drie routes met hetzelfde cijfer', T.blokTekst('klimtest', { cijfer: 5 }).titel, 'Drie routes van een 5');
 eq('sets', [T.setsKort({ herh: 2 }, 3), T.setsKort({ herh: 10 }, 1)], ['3 sets van 2', '10 keer']);
 eq('erbij', [T.setsBij('pull', { modus: 'zakken', kg: 0 }), T.setsBij('pull', { modus: 'gewicht', kg: 2.5 }), T.setsBij('split', { modus: 'stap3', kg: 5 }), T.setsBij('dip', { modus: 'gewoon', kg: 0 })], ['alleen omlaag', 'met 2,5 kilo extra', '5 kilo per hand', '']);
@@ -236,7 +276,7 @@ function loop(naam, klimmer, zaad) {
         if (p.fase === 'rust') waar(`${naam} ${dag}: rustweek is lichter`, n <= 2, n);
         waar(`${naam} ${dag}: doel is een getal`, Number.isFinite(doel.herh) && doel.herh >= 1 && doel.herh <= 15 && doel.kg >= 0 && doel.kg <= 60, JSON.stringify(doel));
       }
-      if (delen.includes('techniek')) ses.techniek = { week: p.week, hoe: Math.floor(kans() * 3) };
+      if (delen.includes('techniek')) { const l = R.les(st, p.week, dag); ses.techniek = { week: p.week, les: l.id, hoe: Math.floor(kans() * 3) }; const tech = R.LESTECH[l.id] || []; waar(`${naam} ${dag}: je oefent iets, en herhaalt iets anders`, l.id !== 'minst' && [1, 2].includes(l.stap) && !tech.includes(l.terug), JSON.stringify(l)); if (l.stap === 2) waar(`${naam} ${dag}: moeilijker pas als het eerder lukte`, st.sessies.some(s => s.techniek && s.techniek.les === l.id && s.techniek.hoe > 0)); }
       if (delen.includes('hard')) ses.moeilijk = kans() < klimmer.haalt ? 2 : 1;
       if (delen.includes('hard')) waar(`${naam} ${dag}: niets moeilijks als er iets gevoelig is of in een rustige week`, check.kleur === 'groen' && !p.half);
       if (check.kleur === 'oranje' && (check.waar || []).includes('vingers')) waar(`${naam} ${dag}: oranje zonder pull-ups`, !ses.kracht.pull);
