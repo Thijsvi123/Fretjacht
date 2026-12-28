@@ -205,7 +205,7 @@ function blokVel(b, p, dag) {
   const maxRegel = oef => [oef, kortNaam(oef), 'Zoveel als je netjes kunt', () => uitlegVel(oef, null, null, 'Doe er zoveel als je netjes kunt. Nul mag ook.')];
   return {
     warm: () => (p.soort === 'thuis' || p.soort === 'krachtthuis' ? vel('Opwarmen', acht(OPWARMEN_THUIS)) : vel('Opwarmen', acht(OPWARMEN), b.delen.includes('vallen') ? h('div', { class: 'regels', style: 'margin-top:12px' }, regel('Vallen', 'Tien keer, van laag naar hoog', () => valVel(true), { voor: plaatje('vallen') })) : i.terug ? h('div', { class: 'regels', style: 'margin-top:12px' }, techRegel(i.terug, `Herhaal: ${TECHNIEK[i.terug].titel.toLowerCase()}`, 'Bij je vier makkelijke routes')) : null)),
-    techniek: () => { const l = lesOp(p.week, dag, p.half); return lesVel(l, { zin: i.kaal, onder: p.week === 13 || st.klacht ? null : houvast(l.stap === 2 ? n : n - 1) }); },
+    techniek: () => { const l = lesOp(p.week, dag, p.half); return lesVel(l, { zin: i.kaal, onder: p.week === 13 || st.klacht || l.id === 'minst' ? null : houvast(l.stap === 2 ? n : n - 1) }); },
     hard: () => {
       const z = R.zwakste(st), top = Object.fromEntries(R.types(st).map(x => [x.t, x.top])), haalde = [...new Set(R.wanden(p.week, dag, z))].filter(t => top[t]).map((t, j) => `${TYPE[t].op} ${j ? '' : 'haalde je tot nu toe '}een\u00a0${top[t]}`);
       return vel(i.titel, hout('t8', 'Een moeilijke route'), h('p', { class: 'groot', text: i.zin }), z ? h('div', { class: 'regels', style: 'margin-top:13px' }, regel(`Eerst ${TYPE[z].een}`, 'Daar valt het meest te winnen, en nu ben je nog fris.', () => typeVel(z), { voor: typePrent(z) })) : null,
@@ -260,12 +260,16 @@ const lesFilm = (id, tik) => { const L = LES[id]; return L.tech && L.tech.length
 const lesPrent = id => (LES[id].tech ? techprent(LES[id].tech[0]) : h('span', { class: 'techprent', 'aria-hidden': 'true', html: Tekening.stil(LES[id].beeld) }));
 // Wat je die dag oefent. Na een pauze of met iets gevoeligs blijf je op makkelijke routes.
 // Week 12 hangt af van hoe het ging, dus tot die tijd staat dat nog open
-const lesOp = (week, dag, half) => { const l = R.les(st, week, dag); if (half || st.klacht) Object.assign(l, { stap: 1, film: false }); return R.LESSEN[week - 1] === 'minst' && !(st.basis && R.weekNr(st, vandaag()) >= week) ? Object.assign(l, { id: 'minst', stap: 1, om: null }) : l; };
+const lesOp = (week, dag, half) => {
+  const komt = !(st.basis && R.weekNr(st, vandaag()) >= week), l = R.les(st, week, dag, komt);
+  if (half || st.klacht) Object.assign(l, { stap: 1, film: false });
+  return komt && R.LESSEN[week - 1] === 'minst' ? Object.assign(l, { id: 'minst', om: null, stap: 1, film: false }) : l;
+};
 // vandaag: { zin, onder } bij een training. Zonder dat: waar het over gaat
 function lesVel(l, nu) {
   const L = LES[l.id], twee = L.tech && L.tech.length > 1, w = lesweken(l.id), makkelijker = 'Lukt het niet netjes? Neem dan een makkelijkere route.';
   if (!nu) return L.tech && !twee ? techVel(L.tech[0]) : vel(L.titel, lesFilm(l.id, true), h('p', { class: 'groot', text: L.kort || L.doe }), L.goed ? goedAls(L) : null, w.length > 1 ? h('p', { class: 'sub', text: `${hoofd(wekenZin(w))}. Eerst op makkelijke routes, dan op iets moeilijkere.` }) : null);
-  return vel(L.titel, lesFilm(l.id, true), h('p', { class: 'groot', text: nu.zin }), l.om ? h('p', { text: { nieuw: 'Deze sloeg je eerder over.', minst: 'Dit ging tot nu toe het minst, dus je doet het nog een keer.', lang: 'Dit is het langst geleden, dus je doet het nog een keer.' }[l.om] }) : null, twee ? h('p', { text: l.stap === 2 ? `Nu allebei tegelijk. ${makkelijker}` : L.een }) : L.doe ? h('p', { text: L.doe }) : null, twee || !L.extra ? null : h('p', { class: 'sub', text: L.extra }), !twee && l.stap === 2 ? h('p', { text: makkelijker }) : null, letopVak(L.letop), L.goed ? goedAls(L) : null,
+  return vel(L.titel, lesFilm(l.id, true), h('p', { class: 'groot', text: nu.zin }), l.om ? h('p', { text: { nieuw: 'Deze sloeg je eerder over.', minst: 'Dit ging tot nu toe het minst, dus je doet het nog een keer.', lang: 'Dit is het langst geleden, dus je doet het nog een keer.' }[l.om] }) : null, twee ? h('p', { text: l.stap === 2 ? `Nu allebei tegelijk. ${makkelijker}` : L.een }) : h('p', { text: L.klim ? L.let : L.doe }), twee || !L.extra ? null : h('p', { class: 'sub', text: L.extra }), !twee && l.stap === 2 ? h('p', { text: makkelijker }) : null, letopVak(L.letop), L.goed ? goedAls(L) : null,
     l.film ? h('p', { class: 'filmen' }, icoon('camera'), h('span', {}, h('b', { text: 'Film één poging ' }), FILMEN)) : null, L.klim ? null : h('div', { class: 'regels', style: 'margin-top:14px' }, techRegel(7, null, 'Doe dit voor elke route')), nu.onder);
 }
 const valVel = oefenen => vel('Zo val je', blauw('vallen', 'Zo land je en rol je door'), h('ul', { class: 'lijstje' }, VALREGELS.map(x => h('li', { text: x }))), oefenen === true ? [h('h3', { text: 'Tien keer oefenen' }), h('ol', { class: 'genummerd', style: 'margin-top:10px' }, VALLEN.map(([a, b]) => h('li', {}, h('b', { text: a }), h('br'), b)))] : null);

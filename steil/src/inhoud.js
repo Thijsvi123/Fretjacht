@@ -24,7 +24,7 @@ const LES = {
   overhang: { titel: 'Vast op een overhang', tech: [5, 6], waar: ' op een overhang', kort: 'Voeten die blijven staan, en je been als tegengewicht.', let: 'Voeten vast, vrije been gestrekt.', een: 'Bij de eerste route let je op je voeten, bij de tweede op je vrije been.', mee: 'vaste voeten', goed: 'je voeten blijven staan en je niet wegdraait.', vraag: 'Bleven je voeten staan?' },
   hoog: { titel: 'Hoge voeten', tech: [8], mee: 'hoge voeten', vraag: 'Deden je benen het meeste werk?' },
   vaart: { titel: 'Vaart gebruiken', tech: [11], mee: 'je afzet', vraag: 'Landde je hand stil op de greep?' },
-  minst: { titel: 'Nog een keer', beeld: 't6', kort: 'De techniek die tot dan toe het minst goed ging. Steil kiest hem voor je.' },
+  minst: { titel: 'Nog een keer', beeld: 't6', klim: 'De techniek die tot dan toe het minst goed ging.', let: 'Steil kiest hem voor je.', kort: 'De techniek die tot dan toe het minst goed ging. Steil kiest hem voor je.' },
   rust: { titel: 'Rustweek', kaart: 'Rustig klimmen', beeld: 't9', klim: 'Klim rustig, alleen makkelijke routes.', let: 'Kies een techniek die je leuk vindt.', doe: 'Klim alleen makkelijke routes. Kies zelf een techniek die je leuk vindt.', goed: 'je fris naar huis gaat.', vraag: 'Ging je fris naar huis?', midden: 'Een beetje' },
   project: { titel: 'Eindproject', beeld: 't13', klim: 'Kies een route die in week 1 onmogelijk leek. Neem veel rust.', let: 'Oefen hem stukje voor stukje.', doe: 'Kies een route die in week 1 onmogelijk leek. Oefen hem stukje voor stukje.', goed: 'je elke poging iets verder komt.', vraag: 'Kwam je steeds iets verder?', midden: 'Een beetje' },
   // deze stonden eerst los in het schema

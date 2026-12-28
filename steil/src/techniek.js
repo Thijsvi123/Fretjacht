@@ -1,4 +1,4 @@
-// ---------- Films bij de techniek van elke week ----------
+// ---------- Films bij de technieken ----------
 // Het deel met een blauwe rand is waar je op let.
 (() => {
   const B = Tekening.BEELD, C = Decor, van = (a, b) => Object.assign({}, a, b), wand = { zicht: 'rug', schaduw: true, k: 'hout', techniek: true, staart: [78, 0.12] };

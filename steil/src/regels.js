@@ -362,12 +362,13 @@ const Regels = (() => {
       .sort((a, b) => a.hoe - b.hoe || (a.op < b.op ? -1 : a.op > b.op ? 1 : 0));
     return { id: a.id, om: a.hoe < 0 ? 'nieuw' : a.hoe < b.hoe ? 'minst' : 'lang' };
   }
-  function les(st, week, dag) {
+  // vooruit: een week die nog moet komen, dan laat hij zien hoe het gaat als je alles volgt
+  function les(st, week, dag, vooruit = false) {
     const na = week > WEKEN, w = na ? 12 : inPlan(week), vast = LESSEN[w - 1], kies = vast === 'minst' ? minst(st, maandag(dag)) : { id: vast }, { id } = kies, leer = LESTECH[id] || [], l = geoefend(st, dag);
     const eerder = l.filter(s => lesVan(s.techniek) === id), tweede = leer.length > 0 && (vast === 'minst' || LESSEN[w - 2] === vast);
-    const kan = [...new Set(l.flatMap(s => LESTECH[lesVan(s.techniek)] || []))].filter(t => !leer.includes(t)).sort((a, b) => a - b), wil = na ? kan[klaar(st).length % kan.length] : (TERUG[w] || [])[weekdag(dag) === ZO ? 1 : 0];
+    const kan = [...new Set([...l.map(s => lesVan(s.techniek)), ...(vooruit ? LESSEN.slice(0, w - 1) : [])].flatMap(x => LESTECH[x] || []))].filter(t => !leer.includes(t)).sort((a, b) => a - b), wil = na ? kan[klaar(st).length % kan.length] : (TERUG[w] || [])[weekdag(dag) === ZO ? 1 : 0];
     return {
-      id, om: kies.om, stap: tweede && eerder.length && eerder[eerder.length - 1].techniek.hoe > 0 ? 2 : 1, // ging het nog niet, dan blijf je op makkelijke routes
+      id, om: kies.om, stap: tweede && (eerder.length ? eerder[eerder.length - 1].techniek.hoe > 0 : vooruit) ? 2 : 1, // ging het nog niet, dan blijf je op makkelijke routes
       film: tweede && !na && (weekdag(dag) === ZO || TESTWEKEN.includes(w)), // de laatste training van een onderwerp: laat je filmen
       terug: !TERUG[w] || !kan.length ? null : kan.includes(wil) ? wil : kan[0],
     };

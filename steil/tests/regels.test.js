@@ -72,6 +72,9 @@ for (const z of [null, ...R.TYPES]) for (let w = 1; w <= 13; w++) for (const d o
   // trainingen uit de tijd dat er elke week een andere techniek was
   eq('oude trainingen houden hun techniek', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(week => R.lesVan({ week, hoe: 2 })), ['voeten', 'voeten', 'hangen', 'hangen', 'overhang', 'overhang', 'lezen', 'hoog', 'rust', 'hiel', 'vaart', 'rustpunt', 'project']);
   waar('en alles daarvan heeft een naam', [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 0, undefined, 40].every(week => typeof R.lesVan({ week }) === 'string'));
+  // vooruit kijken in het schema: zo loopt het als je alles volgt
+  eq('het schema laat zien wat er komt', uit.filter(x => x.w !== 12).map(x => { const l = R.les(leeg(), x.w, x.d, true); return [x.d, l.id, l.stap, l.film, l.terug]; }), uit.filter(x => x.w !== 12).map(x => [x.d, x.id, x.stap, x.film, x.terug]));
+  { const s = leeg(); doe(s, 1, di(1), 0); eq('maar ging het nog niet, dan zie je dat meteen', [R.les(s, 2, di(2), true).stap, R.les(s, 4, di(4), true).stap], [1, 2]); }
   for (const w of [undefined, -3, 0]) eq(`week ${w}: je begint met je voeten`, les(leeg(), w, '2026-12-20'), { id: 'voeten', om: undefined, stap: 1, film: false, terug: null });
 }
 
